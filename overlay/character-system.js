@@ -864,6 +864,9 @@
   // drawn live from their images.
   const layers = globalThis.BuffyLayerCache && typeof document !== 'undefined'
     ? globalThis.BuffyLayerCache.createLayerCache({
+      // Two whole looks fit while one is warmed; the old one then ages out.
+      limit: 32,
+      maxIdleMs: 30000,
       createCanvas: (width, height) => {
         const canvas = document.createElement('canvas');
         canvas.width = width;

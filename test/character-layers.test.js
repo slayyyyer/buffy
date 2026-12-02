@@ -41,7 +41,7 @@ const code = fs.readFileSync(new URL('../overlay/character-system.js', import.me
 
 const cacheCode = fs.readFileSync(new URL('../overlay/layer-cache.js', import.meta.url), 'utf8');
 
-function load({ failing = new Set(), legacy = null, cache = false } = {}) {
+function load({ failing = new Set(), legacy = null, cache = false, idleQueue = null } = {}) {
   const requested = [];
   class FakeImage {
     set src(value) {
@@ -55,6 +55,8 @@ function load({ failing = new Set(), legacy = null, cache = false } = {}) {
   }
   const created = [];
   const sandbox = { console, Image: FakeImage, BUFFY_MANIFEST: manifest, BuffyCharacter: legacy, setTimeout };
+  // Warm waits on setTimeout when there is no requestIdleCallback; a test can drive it by hand.
+  if (idleQueue) sandbox.setTimeout = (fn) => idleQueue.push(fn);
   if (cache) {
     sandbox.document = {
       createElement: () => {
@@ -183,6 +185,48 @@ test('warming builds the bitmaps a look needs, so the next draw builds none', as
   assert.ok(built >= 8);
   characters.draw(ctx, options);
   assert.equal(created.length, built);
+});
+
+test('warming a new look while the old one keeps drawing leaves the next draw nothing to build', async () => {
+  const big = doll('big', {
+    head: 'big/head.svg',
+    poses: { idle: 'big/idle.svg', typingLeft: 'big/left.svg', typingRight: 'big/right.svg' },
+    posesFront: { typingLeft: 'big/front-left.svg', typingRight: 'big/front-right.svg' },
+  });
+  manifest.characters.push(big);
+  try {
+    const idleQueue = [];
+    const { characters, created } = load({ cache: true, idleQueue });
+    await characters.preload('doll');
+    await characters.preload('big');
+    const { ctx } = recordingContext();
+    const size = { width: 512, height: 640 / 0.96 };
+    const lookA = { characterId: 'doll', look: LOOK, poseOverride: 'idle', ...size };
+    const lookB = { characterId: 'big', look: LOOK, state: 'working', ...size };
+
+    characters.draw(ctx, lookA);
+    const builtForA = created.length;
+    let done = false;
+    const warming = characters.warm(ctx, lookB).then(() => {
+      done = true;
+    });
+    while (!done) {
+      characters.draw(ctx, lookA); // the old look keeps drawing between idle slots
+      idleQueue.shift()?.();
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    await warming;
+    const builtAfterWarm = created.length;
+    // Both looks together are more than 16 bitmaps, so a 16-entry cache would have dropped some.
+    assert.ok(builtAfterWarm > 16);
+    assert.ok(builtAfterWarm > builtForA);
+    characters.draw(ctx, lookA);
+    assert.equal(created.length, builtAfterWarm, 'drawing the old look rebuilt something');
+    characters.draw(ctx, lookB);
+    assert.equal(created.length, builtAfterWarm, 'the new look was not fully warmed');
+  } finally {
+    manifest.characters.pop();
+  }
 });
 
 test('warming skips an image that failed to load', async () => {

@@ -64,6 +64,44 @@ test('the oldest bitmap is dropped past the limit, and a hit keeps one fresh', (
   assert.equal(made.length, 4);
 });
 
+test('bitmaps unused for maxIdleMs are dropped', () => {
+  let time = 0;
+  const made = [];
+  const cache = createLayerCache({
+    createCanvas: (width, height) => {
+      const { ctx } = recordingContext();
+      made.push(1);
+      return { width, height, getContext: () => ctx };
+    },
+    maxIdleMs: 1000,
+    now: () => time,
+  });
+  cache.bitmap(image, { ...spec, key: 'old' });
+  time = 800;
+  cache.bitmap(image, { ...spec, key: 'fresh' });
+  time = 1500;
+  cache.bitmap(image, { ...spec, key: 'fresh' });
+  assert.equal(cache.size(), 1);
+  assert.equal(made.length, 2);
+  cache.bitmap(image, { ...spec, key: 'old' });
+  assert.equal(made.length, 3);
+});
+
+test('a look being drawn survives while another look is warmed', () => {
+  const { cache, made } = setup(32);
+  const keys = (letter) => Array.from({ length: 13 }, (_, i) => `${letter}${i + 1}`);
+  const a = keys('A');
+  const b = keys('B');
+  a.forEach((key) => cache.bitmap(image, { ...spec, key }));
+  b.forEach((key) => {
+    a.forEach((k) => cache.bitmap(image, { ...spec, key: k })); // a frame of the old look
+    cache.bitmap(image, { ...spec, key }); // one warmed layer
+  });
+  assert.equal(made.length, 26);
+  [...a, ...b].forEach((key) => cache.bitmap(image, { ...spec, key }));
+  assert.equal(made.length, 26);
+});
+
 test('clear empties the cache', () => {
   const { cache } = setup();
   cache.bitmap(image, spec);
