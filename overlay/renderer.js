@@ -70,6 +70,8 @@
   const state = {
     snapshot: null,
     prefs: null,
+    shown: null, // the character and look the canvas draws; follows prefs once warmed
+    warmTicket: 0,
     catalog: null,
     offline: false,
     mode: 'full',
@@ -700,6 +702,24 @@
     }
   }
 
+  const liveTarget = () => ({ characterId: characterId(), look: look(), clothing: clothing() });
+
+  // Build the new look's bitmaps off the frame loop. Frames keep drawing the
+  // look on screen (state.shown) until they are ready, then switch to it.
+  function warmLook() {
+    const target = liveTarget();
+    const ticket = ++state.warmTicket;
+    const now = performance.now();
+    const options = drawOptions(
+      { local: localState(now), hobby: null, now, greeting: false, waiting: false, celebrating: false, poseOverride: null },
+      target,
+    );
+    const shown = () => {
+      if (ticket === state.warmTicket) state.shown = target;
+    };
+    BuffyCharacters.warm(ctx, options).then(shown, shown);
+  }
+
   function applyPrefs(next) {
     if (!next?.prefs) {
       if (next?.companion) state.prefs = next;
@@ -712,6 +732,7 @@
       sleepAfterMs: state.prefs.personality?.sleepy === false ? 24 * 60 * 60 * 1000 : state.prefs.personality?.sleepAfterMs || 120000,
     });
     BuffyCharacters.preload(characterId()).then(schedulePillLayout, schedulePillLayout);
+    warmLook();
     document.documentElement.style.setProperty('--accent', BuffyCharacters.themeAccent(look().theme));
     updatePill();
     if (state.cardsOpen) renderCards();
@@ -834,14 +855,39 @@
     }
   }
 
+  // The one place draw options are built, for the frame loop and for warming,
+  // so a warmed look is cached at exactly the size the frames ask for.
+  function drawOptions({ local, hobby, now, greeting, waiting, celebrating, poseOverride }, target = state.shown || liveTarget()) {
+    const height = window.innerHeight;
+    return {
+      ...target,
+      state: local,
+      category: currentCategory(),
+      hobby: local === 'idle' ? hobby : null,
+      now,
+      width: window.innerWidth,
+      height,
+      baseY: height - (state.mode === 'compact' ? 24 : 44),
+      compact: state.mode === 'compact',
+      cursor: state.cursor,
+      reducedMotion: personality().reducedMotion === true,
+      thoughtBubbles: personality().thoughtBubbles || 'off',
+      greeting,
+      pending: pendingCount(),
+      waiting,
+      celebration: celebrating,
+      stateSince: local === 'hello' ? state.helloAt : local === 'wave' ? state.greetingAt : 0,
+      customImage: state.customImage,
+      poseOverride,
+    };
+  }
+
   function frame(now) {
     state.frameId = null;
     if (!state.visible) return;
     state.frameId = requestAnimationFrame(frame);
     if (SHOT_NOW !== null) now = SHOT_NOW;
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    ctx.clearRect(0, 0, width, height);
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     const base = baseState();
     const busy =
       state.offline ||
@@ -882,29 +928,7 @@
     const poseOverride =
       settledPose === 'typingLeft' || settledPose === 'typingRight' ? null : settledPose;
 
-    BuffyCharacters.draw(ctx, {
-      characterId: characterId(),
-      look: look(),
-      clothing: clothing(),
-      state: local,
-      category: currentCategory(),
-      hobby: local === 'idle' ? hobby : null,
-      now,
-      width,
-      height,
-      baseY: height - (state.mode === 'compact' ? 24 : 44),
-      compact: state.mode === 'compact',
-      cursor: state.cursor,
-      reducedMotion: personality().reducedMotion === true,
-      thoughtBubbles: personality().thoughtBubbles || 'off',
-      greeting,
-      pending: pendingCount(),
-      waiting,
-      celebration: celebrating,
-      stateSince: local === 'hello' ? state.helloAt : local === 'wave' ? state.greetingAt : 0,
-      customImage: state.customImage,
-      poseOverride,
-    });
+    BuffyCharacters.draw(ctx, drawOptions({ local, hobby, now, greeting, waiting, celebrating, poseOverride }));
     drawTrail(now);
     updatePillTop(local);
     if (state.bubbleUntil && now > state.bubbleUntil) hideBubble();

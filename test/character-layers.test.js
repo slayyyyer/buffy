@@ -39,7 +39,9 @@ const manifest = {
 
 const code = fs.readFileSync(new URL('../overlay/character-system.js', import.meta.url), 'utf8');
 
-function load({ failing = new Set(), legacy = null } = {}) {
+const cacheCode = fs.readFileSync(new URL('../overlay/layer-cache.js', import.meta.url), 'utf8');
+
+function load({ failing = new Set(), legacy = null, cache = false } = {}) {
   const requested = [];
   class FakeImage {
     set src(value) {
@@ -51,9 +53,22 @@ function load({ failing = new Set(), legacy = null } = {}) {
       return this._src;
     }
   }
-  const context = vm.createContext({ console, Image: FakeImage, BUFFY_MANIFEST: manifest, BuffyCharacter: legacy });
+  const created = [];
+  const sandbox = { console, Image: FakeImage, BUFFY_MANIFEST: manifest, BuffyCharacter: legacy, setTimeout };
+  if (cache) {
+    sandbox.document = {
+      createElement: () => {
+        const { ctx } = recordingContext();
+        const canvas = { width: 0, height: 0, getContext: () => ctx };
+        created.push(canvas);
+        return canvas;
+      },
+    };
+  }
+  const context = vm.createContext(sandbox);
+  if (cache) vm.runInContext(cacheCode, context);
   vm.runInContext(code, context);
-  return { characters: context.BuffyCharacters, requested };
+  return { characters: context.BuffyCharacters, requested, created };
 }
 
 const drawn = (calls) => calls.filter((c) => c.name === 'drawImage').map((c) => c.args[0].src);
@@ -126,4 +141,53 @@ test('a missing head layer falls back to the drawn character', async () => {
   const { calls: recorded } = await render('doll', {}, { failing: new Set(['characters/doll/head.svg']), legacy: spy });
   assert.equal(spy.calls.length, 1);
   assert.equal(drawn(recorded).length, 0);
+});
+
+const sizes = (created) => [...new Set(created.map((c) => `${c.width},${c.height}`))];
+
+test('bitmaps are built at device pixels', async () => {
+  const { characters, created } = load({ cache: true });
+  await characters.preload('doll');
+  const { ctx } = recordingContext({ scale: 2 });
+  characters.draw(ctx, { characterId: 'doll', look: LOOK, width: 512, height: 640 / 0.96, poseOverride: 'idle' });
+  assert.ok(created.length > 0);
+  assert.deepEqual(sizes(created), ['1024,1280']);
+});
+
+test('alternating typing poses reuses their bitmaps', async () => {
+  const typing = doll('typer', { poses: { idle: 'typer/idle.svg', typingLeft: 'typer/left.svg', typingRight: 'typer/right.svg' } });
+  manifest.characters.push(typing);
+  try {
+    const { characters, created } = load({ cache: true });
+    await characters.preload('typer');
+    const { ctx } = recordingContext();
+    const frame = (now) => characters.draw(ctx, { characterId: 'typer', look: LOOK, state: 'working', now, width: 512, height: 640 / 0.96 });
+    frame(0);
+    frame(300);
+    const afterTwo = created.length;
+    frame(600);
+    frame(900);
+    assert.equal(created.length, afterTwo);
+  } finally {
+    manifest.characters.pop();
+  }
+});
+
+test('warming builds the bitmaps a look needs, so the next draw builds none', async () => {
+  const { characters, created } = load({ cache: true });
+  const { ctx, calls } = recordingContext();
+  const options = { characterId: 'doll', look: LOOK, width: 512, height: 640 / 0.96, poseOverride: 'wave' };
+  await characters.warm(ctx, options);
+  assert.equal(calls.filter((c) => c.name === 'drawImage').length, 0);
+  const built = created.length;
+  assert.ok(built >= 8);
+  characters.draw(ctx, options);
+  assert.equal(created.length, built);
+});
+
+test('warming skips an image that failed to load', async () => {
+  const { characters, created } = load({ cache: true, failing: new Set(['characters/doll/tiara.svg']) });
+  const { ctx } = recordingContext();
+  await characters.warm(ctx, { characterId: 'doll', look: LOOK, width: 512, height: 640 / 0.96, poseOverride: 'wave' });
+  assert.ok(created.length > 0);
 });

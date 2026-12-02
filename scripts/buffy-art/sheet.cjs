@@ -57,6 +57,8 @@ async function run(args) {
         all: sum(metrics),
         renderer: sum(metrics.filter((m) => m.pid === pid)),
         gpu: sum(metrics.filter((m) => m.type === 'GPU')),
+        // workingSetSize is in KB; the renderer's bitmaps are what the cache costs.
+        memory: metrics.filter((m) => m.pid === pid).reduce((total, m) => total + (m.memory?.workingSetSize || 0), 0) / 1024,
       });
     }, 1000);
     const result = await wc.executeJavaScript(`runPerf(${JSON.stringify(cell)}, ${args.seconds})`);
@@ -76,6 +78,7 @@ async function run(args) {
         cpuPercent: round(mean('all')),
         rendererCpuPercent: round(mean('renderer')),
         gpuCpuPercent: round(mean('gpu')),
+        rendererMemoryMB: round(mean('memory')),
       }),
     );
     return;

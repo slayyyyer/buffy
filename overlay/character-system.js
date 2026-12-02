@@ -1,4 +1,4 @@
-/* global window, document, Image, globalThis, BuffyCharacter */
+/* global window, document, Image, globalThis, BuffyCharacter, requestIdleCallback */
 (function characterSystem() {
   'use strict';
 
@@ -860,30 +860,175 @@
     }
   }
 
+  // One bitmap cache per page; without one (or without a document) layers are
+  // drawn live from their images.
+  const layers = globalThis.BuffyLayerCache && typeof document !== 'undefined'
+    ? globalThis.BuffyLayerCache.createLayerCache({
+      createCanvas: (width, height) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        return canvas;
+      },
+    })
+    : null;
+
+  // Where and how big the character goes, shared by draw() and warm() so both
+  // ask the cache for the same bitmaps. Read the device-pixel ratio from ctx
+  // before the character's own transforms.
+  function geometry(character, ctx, { width = 380, height = 520, baseY = null, compact = false, crop = null }) {
+    const style = character.renderer === 'atlas' ? 'atlas' : 'layered';
+    const atlasCell = character.cell || { width: 256, height: 320 };
+    const atlasCompactCell = character.compactCell || {
+      x: 0,
+      y: 0,
+      width: atlasCell.width,
+      height: atlasCell.height * 0.7,
+    };
+    // Compact frames the whole character; a caller can ask for a tighter one
+    // instead (settings thumbnails want head and torso).
+    let source = { x: 0, y: 0, width: character.size?.width || 512, height: character.size?.height || 640 };
+    if (style === 'atlas') {
+      source = compact ? atlasCompactCell : { x: 0, y: 0, width: atlasCell.width, height: atlasCell.height };
+    } else if (crop) {
+      source = crop;
+    }
+    const aspect = source.width / source.height;
+    const targetHeight = compact ? height * 0.98 : height * 0.96;
+    const drawHeight = Math.min(targetHeight, width / aspect);
+    const drawWidth = drawHeight * aspect;
+    const transform = ctx.getTransform();
+    const ratio = Math.max(1, Math.hypot(transform.a, transform.b));
+    return {
+      style,
+      source,
+      atlasCell,
+      atlasCompactCell,
+      drawWidth,
+      drawHeight,
+      originX: (width - drawWidth) / 2,
+      originY: (baseY ?? height) - drawHeight,
+      bitmapWidth: Math.round(drawWidth * ratio),
+      bitmapHeight: Math.round(drawHeight * ratio),
+    };
+  }
+
+  // Atlas overlays are cell-sized images, so they are cropped from the origin.
+  function layerSource({ style, source }) {
+    return style === 'atlas' ? { x: 0, y: 0, width: source.width, height: source.height } : source;
+  }
+
+  function layerBitmap(characterId, image, rel, geo, filter) {
+    if (!layers) return null;
+    return layers.bitmap(image, {
+      key: `${characterId}/${rel}`,
+      source: layerSource(geo),
+      width: geo.bitmapWidth,
+      height: geo.bitmapHeight,
+      filter,
+    });
+  }
+
+  function resolvePoses(style, { state = 'idle', category = 'thinking', hobby = null, now = 0, greeting = false, waiting = false, celebration = false, poseOverride = null }) {
+    const resolvedPose = poseFor({ state, category, hobby, greeting, waiting, celebration });
+    // The reaction itself outlives the body cell: an atlas companion borrows
+    // its nearest drawn mood, but motion, effects, and the face still use the
+    // reaction, so an error or a waiting turn reads the same on every friend.
+    const reactionPose = poseOverride || resolvedPose;
+    const pose = style === 'atlas'
+      ? atlasPose(reactionPose)
+      : poseOverride
+        ? poseOverride
+        : state === 'working' && !waiting && !celebration && category !== 'compacting'
+          ? typingPose(now, category)
+          : resolvedPose;
+    return { pose, reactionPose };
+  }
+
+  // The layers draw() would ask the cache for, in draw order. Typing alternates
+  // between two poses, so both are listed.
+  function layersFor(character, style, { look = {}, clothing = {}, compact = false, hobby = null }, pose) {
+    const theme = themeOf(look.theme);
+    const list = [];
+    const add = (rel, filter = null) => {
+      if (rel) list.push({ rel, filter });
+    };
+    const posesFor = (key) => (key === 'typingLeft' || key === 'typingRight' ? ['typingLeft', 'typingRight'] : [key]);
+    const addPoses = (table, key) => posesFor(key).forEach((k) => add(table?.[k]));
+    const addOutfit = () => {
+      if (clothing.outfit !== false && look.outfit && look.outfit !== 'none') {
+        add(character.outfitAssets?.[look.outfit], style === 'atlas' ? null : theme.filter);
+      }
+    };
+    const addAccessory = (slot) => {
+      if (clothing[slot] !== false && look[slot] && look[slot] !== 'none') add(character.accessoryAssets?.[slot]?.[look[slot]]);
+    };
+    const wandShows = !compact && pose === 'idle' && !hobby;
+
+    if (style === 'atlas') {
+      if (compact) return list;
+      addOutfit();
+      ['glasses', 'hat', 'bow'].forEach(addAccessory);
+      if (wandShows) addAccessory('wand');
+      return list;
+    }
+    add(character.base);
+    if (character.head) {
+      addPoses(character.poses, compact ? character.compactPose : pose);
+      addOutfit();
+      add(character.head);
+      if (!compact) addPoses(character.posesFront, pose);
+    } else {
+      addOutfit();
+      if (!compact) addPoses(character.poses, pose);
+    }
+    ['glasses', 'hat', 'bow'].forEach(addAccessory);
+    if (wandShows) addAccessory('wand');
+    return list;
+  }
+
+  function idle() {
+    return new Promise((resolve) => {
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(() => resolve());
+      else setTimeout(resolve, 0);
+    });
+  }
+
+  // Build the bitmaps draw(ctx, options) will want, one layer per idle slot,
+  // without drawing anything on ctx.
+  async function warm(ctx, options) {
+    const character = getCharacter(options.characterId);
+    await preload(character.id);
+    if (!layers) return;
+    const geo = geometry(character, ctx, options);
+    const { pose } = resolvePoses(geo.style, options);
+    for (const { rel, filter } of layersFor(character, geo.style, options, pose)) {
+      const image = imageFor(character.id, rel);
+      if (!image) continue;
+      await idle();
+      layerBitmap(character.id, image, rel, geo, filter);
+    }
+  }
+
   function draw(ctx, options) {
     const {
       characterId,
       look = {},
       clothing = {},
       state = 'idle',
-      category = 'thinking',
       hobby = null,
       now = 0,
       width = 380,
       height = 520,
       baseY = null,
       compact = false,
-      crop = null,
       cursor = null,
       reducedMotion = false,
       thoughtBubbles = 'off',
-      greeting = false,
       pending = 0,
-      waiting = false,
       celebration = false,
       stateSince = 0,
       customImage = null,
-      poseOverride = null,
     } = options;
     const character = getCharacter(characterId);
     const ready = entry(character.id);
@@ -932,41 +1077,9 @@
     }
 
     const theme = themeOf(look.theme);
-    const style = character.renderer === 'atlas' ? 'atlas' : 'layered';
-    const atlasCell = character.cell || { width: 256, height: 320 };
-    const atlasCompactCell = character.compactCell || {
-      x: 0,
-      y: 0,
-      width: atlasCell.width,
-      height: atlasCell.height * 0.7,
-    };
-    // Compact frames the whole character; a caller can ask for a tighter one
-    // instead (settings thumbnails want head and torso).
-    let source = { x: 0, y: 0, width: character.size?.width || 512, height: character.size?.height || 640 };
-    if (style === 'atlas') {
-      source = compact ? atlasCompactCell : { x: 0, y: 0, width: atlasCell.width, height: atlasCell.height };
-    } else if (crop) {
-      source = crop;
-    }
-    const aspect = source.width / source.height;
-    const targetHeight = compact ? height * 0.98 : height * 0.96;
-    const drawHeight = Math.min(targetHeight, width / aspect);
-    const drawWidth = drawHeight * aspect;
-    const originX = (width - drawWidth) / 2;
-    const originY = (baseY ?? height) - drawHeight;
-
-    const resolvedPose = poseFor({ state, category, hobby, greeting, waiting, celebration });
-    // The reaction itself outlives the body cell: an atlas companion borrows
-    // its nearest drawn mood, but motion, effects, and the face still use the
-    // reaction, so an error or a waiting turn reads the same on every friend.
-    const reactionPose = poseOverride || resolvedPose;
-    const pose = style === 'atlas'
-      ? atlasPose(reactionPose)
-      : poseOverride
-        ? poseOverride
-        : state === 'working' && !waiting && !celebration && category !== 'compacting'
-          ? typingPose(now, category)
-          : resolvedPose;
+    const geo = geometry(character, ctx, options);
+    const { style, source, atlasCell, atlasCompactCell, drawWidth, drawHeight, originX, originY } = geo;
+    const { pose, reactionPose } = resolvePoses(style, options);
 
     const bobAmplitude = reducedMotion ? 0 : state === 'sleepy' ? 1 : 2.4;
     const bob = Math.sin(now / 1000) * bobAmplitude + (reducedMotion ? 0 : Math.sin(now / 2600) * 0.8);
@@ -1016,7 +1129,9 @@
       if (!image) return;
       ctx.save();
       ctx.globalAlpha = alpha;
-      if (filter) ctx.filter = filter;
+      // The bitmap already carries the filter; only a live draw sets it on ctx.
+      const bitmap = layerBitmap(character.id, image, rel, geo, filter);
+      if (filter && !bitmap) ctx.filter = filter;
       if (pivot) {
         const px = ((pivot.x - source.x) / source.width) * drawWidth;
         const py = ((pivot.y - source.y) / source.height) * drawHeight;
@@ -1025,17 +1140,12 @@
         if (scale !== 1) ctx.scale(scale, scale);
         ctx.translate(-px, -py);
       }
-      ctx.drawImage(
-        image,
-        style === 'atlas' ? 0 : source.x,
-        style === 'atlas' ? 0 : source.y,
-        style === 'atlas' ? source.width : source.width,
-        style === 'atlas' ? source.height : source.height,
-        0,
-        0,
-        drawWidth,
-        drawHeight,
-      );
+      if (bitmap) {
+        ctx.drawImage(bitmap, 0, 0, geo.bitmapWidth, geo.bitmapHeight, 0, 0, drawWidth, drawHeight);
+      } else {
+        const from = layerSource(geo);
+        ctx.drawImage(image, from.x, from.y, from.width, from.height, 0, 0, drawWidth, drawHeight);
+      }
       ctx.restore();
     };
 
@@ -1216,6 +1326,7 @@
     poseFor,
     atlasPose,
     draw,
+    warm,
     drawSparkle,
     drawHeart,
     roundRect,
