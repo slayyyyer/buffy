@@ -1,7 +1,7 @@
 'use strict';
 // Dev-only review sheets and frame-cost probe. Not packaged.
 //   npm run art:sheet -- --sheet <name> [--scale n] [--no-cache] [--out file]
-//   npm run art:sheet -- --perf --seconds 10 --scale n [--no-cache]
+//   npm run art:sheet -- --perf --seconds 10 --scale n [--no-cache] [--gpu]
 const path = require('node:path');
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
@@ -11,7 +11,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const COLUMNS = { faces: 6, icon: 1 };
 
 function parseArgs(argv) {
-  const args = { sheet: null, scale: 1, cache: true, out: null, perf: false, seconds: 10 };
+  const args = { sheet: null, scale: 1, cache: true, out: null, perf: false, seconds: 10, gpu: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--sheet') args.sheet = argv[++i];
@@ -20,6 +20,7 @@ function parseArgs(argv) {
     else if (arg === '--seconds') args.seconds = Number(argv[++i]);
     else if (arg === '--no-cache') args.cache = false;
     else if (arg === '--perf') args.perf = true;
+    else if (arg === '--gpu') args.gpu = true;
   }
   return args;
 }
@@ -50,20 +51,31 @@ async function run(args) {
     const samples = [];
     const pid = wc.getOSProcessId();
     const timer = setInterval(() => {
-      const metric = app.getAppMetrics().find((m) => m.pid === pid);
-      if (metric) samples.push(metric.cpu.percentCPUUsage);
+      const metrics = app.getAppMetrics();
+      const sum = (list) => list.reduce((total, m) => total + m.cpu.percentCPUUsage, 0);
+      samples.push({
+        all: sum(metrics),
+        renderer: sum(metrics.filter((m) => m.pid === pid)),
+        gpu: sum(metrics.filter((m) => m.type === 'GPU')),
+      });
     }, 1000);
     const result = await wc.executeJavaScript(`runPerf(${JSON.stringify(cell)}, ${args.seconds})`);
     clearInterval(timer);
-    const cpu = samples.length > 1 ? samples.slice(1) : samples; // the first sample has no interval behind it
-    const mean = cpu.length ? cpu.reduce((a, b) => a + b, 0) / cpu.length : 0;
+    const kept = samples.length > 1 ? samples.slice(1) : samples; // skip the first second as warm-up
+    const mean = (key) => (kept.length ? kept.reduce((a, s) => a + s[key], 0) / kept.length : 0);
+    const fps = result.frames / args.seconds;
+    if (fps < 50) console.error(`warning: ${round(fps)} fps is below 50; the run was throttled and means little`);
     console.log(
       JSON.stringify({
         scale: args.scale,
         cache: args.cache,
+        gpu: args.gpu,
+        fps: round(fps),
         medianMs: round(result.medianMs),
         p95Ms: round(result.p95Ms),
-        cpuPercent: round(mean),
+        cpuPercent: round(mean('all')),
+        rendererCpuPercent: round(mean('renderer')),
+        gpuCpuPercent: round(mean('gpu')),
       }),
     );
     return;
@@ -82,10 +94,13 @@ async function run(args) {
   console.log(out);
 }
 
+const cliArgs = parseArgs(process.argv.slice(2));
+// Perf runs go through the CPU rasteriser so filters and compositing show up in the numbers.
+if (cliArgs.perf && !cliArgs.gpu) app.disableHardwareAcceleration();
 app.commandLine.appendSwitch('force-device-scale-factor', '1');
 app.whenReady().then(async () => {
   try {
-    await run(parseArgs(process.argv.slice(2)));
+    await run(cliArgs);
     app.exit(0);
   } catch (error) {
     console.error(error.message || error);

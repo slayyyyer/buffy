@@ -91,6 +91,7 @@
         ctx.clearRect(0, 0, cell.width, cell.height);
         const before = performance.now();
         drawCell(ctx, { ...cell, options: { ...cell.options, now } });
+        ctx.getImageData(0, 0, 1, 1); // forces the queued drawing to raster inside the timed window
         times.push(performance.now() - before);
         if (now - startedAt < seconds * 1000) {
           requestAnimationFrame(frame);
