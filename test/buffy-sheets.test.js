@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+import { loadClassic } from './helpers/classic.js';
+import { SHEET_NAMES, sheetCells } from '../scripts/buffy-art/sheets.mjs';
+
+const require = createRequire(import.meta.url);
+const catalog = require('../overlay/catalog.cjs');
+
+const { BUFFY_MANIFEST: manifest } = loadClassic(new URL('../overlay/characters/manifest.js', import.meta.url));
+const buffy = manifest.characters.find((c) => c.id === 'buffy');
+
+test('the poses sheet shows every Buffy pose', () => {
+  assert.deepEqual(
+    sheetCells('poses', { manifest }).map((c) => c.label).sort(),
+    [...buffy.supportedPoses].sort(),
+  );
+});
+
+test('the outfits sheet shows every outfit', () => {
+  assert.deepEqual(sheetCells('outfits', { manifest }).map((c) => c.label), [...buffy.outfits]);
+});
+
+test('the accessories sheet shows every accessory', () => {
+  const expected = [];
+  for (const [slot, values] of Object.entries(buffy.accessories)) {
+    for (const value of values) if (value !== 'none') expected.push(`${slot}:${value}`);
+  }
+  assert.deepEqual(sheetCells('accessories', { manifest }).map((c) => c.label).sort(), expected.sort());
+});
+
+test('every sheet dresses Buffy in a look she can wear', () => {
+  for (const name of SHEET_NAMES) {
+    for (const cell of sheetCells(name, { manifest })) {
+      if (!cell.fallback) {
+        assert.equal(catalog.isLookAvailable(cell.options.look, 'buffy'), true, `${name}/${cell.label}`);
+      }
+    }
+  }
+});
+
+test('the faces sheet draws one cell per expression, and none when there are none', () => {
+  assert.deepEqual(sheetCells('faces', { manifest }), []);
+  const expressions = {
+    calm: { state: 'idle', pose: 'idle', blink: false, gaze: { x: 0, y: 0 } },
+    blinking: { state: 'idle', blink: true, gaze: { x: 1, y: 0 } },
+  };
+  const cells = sheetCells('faces', { manifest, expressions });
+  assert.deepEqual(cells.map((c) => c.label), ['calm', 'blinking']);
+  const blink = cells[1].options;
+  assert.equal(blink.reducedMotion, false);
+  assert.ok(blink.now % 4300 < 115);
+  assert.ok(blink.cursor.x > cells[1].width / 2);
+  assert.equal(cells[0].options.poseOverride, 'idle');
+});
+
+test('the fallback sheet uses the fallback renderer, and the sizes and icon sheets have their frames', () => {
+  assert.ok(sheetCells('fallback', { manifest }).every((c) => c.fallback === true));
+  assert.deepEqual(
+    sheetCells('sizes', { manifest }).map((c) => [c.width, c.height]),
+    [[234, 300], [150, 64], [300, 300], [380, 650], [665, 1138]],
+  );
+  const icon = sheetCells('icon', { manifest });
+  assert.equal(icon.length, 1);
+  assert.deepEqual([icon[0].width, icon[0].height], [512, 512]);
+});

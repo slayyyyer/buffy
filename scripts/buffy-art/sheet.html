@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Buffy review sheet</title>
+    <base href="../../overlay/" />
+    <style>
+      html, body { margin: 0; background: #f4efe6; }
+      canvas { display: block; }
+    </style>
+  </head>
+  <body>
+    <script src="characters/manifest.js"></script>
+    <script>
+      // The layer cache can be switched off (?cache=off) to measure the renderer without it.
+      // A script that is not there yet (layer-cache.js, pixel-face.js) just leaves its global absent.
+      (function load() {
+        const cacheOff = new URLSearchParams(location.search).get('cache') === 'off';
+        const scripts = [
+          cacheOff ? null : 'layer-cache.js',
+          'pixel-face.js',
+          'character.js',
+          'character-system.js',
+          '../scripts/buffy-art/sheet-page.js',
+        ].filter(Boolean);
+        for (const src of scripts) document.write('<script src="' + src + '"><\/script>');
+      })();
+    </script>
+  </body>
+</html>
