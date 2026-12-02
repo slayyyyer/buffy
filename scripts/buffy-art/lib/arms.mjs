@@ -8,6 +8,8 @@ import { arms } from './palette.mjs';
 
 // The arm's thickness: a capsule 22 reference pixels in radius.
 const RADIUS = 22;
+// How far the hot-pink cuff runs in from the shoulder's end, as on the idle arm.
+const CUFF_LENGTH = 32;
 
 // One arm from the shoulder (the middle of the round end under the sleeve) to
 // the hand (the middle of the mitten's round end). Like the mock's idle arm, it
@@ -23,8 +25,11 @@ export function arm({ shoulder, hand, seed = 8, id = uid('arm', `${pt(toRef(shou
   const h = -Math.hypot(sx - hx, sy - hy) / 2; // the mitten end of the straight part
   const over = Math.cos(turn) < 0 ? ' scale(1 -1)' : '';
   const ARM = `M${n(h)} -22 L${n(-h)} -22 A22 22 0 0 1 ${n(-h)} 22 L${n(h)} 22 A22 22 0 0 1 ${n(h)} -22 Z`;
-  // The cuff's wavy edge crosses the arm at the mitten's middle.
-  const CUFF_EDGE = `M${n(h + 4)} -30 Q${n(h - 3)} -22.5 ${n(h + 3.5)} -15 Q${n(h - 3.5)} -7.5 ${n(h + 3.5)} 0 Q${n(h - 3.5)} 7.5 ${n(h + 3.5)} 15 Q${n(h - 3)} 22.5 ${n(h + 4)} 30`;
+  // The cuff's wavy edge crosses the arm CUFF_LENGTH in from the shoulder's
+  // end: on the idle arm that is the mitten's middle, and a longer arm is all
+  // mitten beyond its cuff.
+  const e = -h + RADIUS - CUFF_LENGTH;
+  const CUFF_EDGE = `M${n(e + 4)} -30 Q${n(e - 3)} -22.5 ${n(e + 3.5)} -15 Q${n(e - 3.5)} -7.5 ${n(e + 3.5)} 0 Q${n(e - 3.5)} 7.5 ${n(e + 3.5)} 15 Q${n(e - 3)} 22.5 ${n(e + 4)} 30`;
   const CUFF = `${CUFF_EDGE} L${n(-h + 35)} 30 L${n(-h + 35)} -30 Z`;
   const markup = `<defs>
 ${felt(`${id}Felt`, { fuzz: 1, blur: 6, lift: 4.5, shadow: arms.shade, shadowAlpha: 0.45, shine: 0.38, rim: 0.2, seed, grain: 0.9, lite: 0.05, dark: 0.06 })}
@@ -47,16 +52,19 @@ ${blurFilter(`${id}Soft`, 2.2)}
 }
 
 // Cuts an arm in two: the part behind her head and the part in front of it.
-// The clip goes outside the arm's felt filter, so the felt is worked out once
-// over the whole arm and the two halves meet without a seam. `frontClipPath`
-// is one closed canvas-space outline around what goes in front; it must not
-// cross itself, since the back is everything else.
+// The cut goes outside the arm's felt filter, so the felt is worked out once
+// over the whole arm and the two halves match where they meet. The back half
+// reaches 3 units under the front one, a device pixel even in a small preview,
+// so their antialiased edges leave no hairline along the cut.
+// `frontClipPath` is one closed canvas-space outline around what goes in
+// front; it must not cross itself, since the back is everything else.
+// Cut each arm on its own: a <use> of the arm's id would draw it uncut.
+const UNDERLAP = 3;
 export function cut(markup, frontClipPath) {
   const id = uid('cut', `${frontClipPath} ${markup}`);
-  const half = (side, clip) =>
-    `<defs><clipPath id="${id}${side}">${clip}</clipPath></defs><g clip-path="url(#${id}${side})">${markup}</g>`;
+  const back = `<mask id="${id}Back" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="640"><rect width="512" height="640" fill="#fff"/><path d="${frontClipPath}" fill="#000" stroke="#fff" stroke-width="${2 * UNDERLAP}"/></mask>`;
   return {
-    back: half('Back', `<path d="M0 0 H512 V640 H0 Z ${frontClipPath}" clip-rule="evenodd"/>`),
-    front: half('Front', `<path d="${frontClipPath}"/>`),
+    back: `<defs>${back}</defs><g mask="url(#${id}Back)">${markup}</g>`,
+    front: `<defs><clipPath id="${id}Front"><path d="${frontClipPath}"/></clipPath></defs><g clip-path="url(#${id}Front)">${markup}</g>`,
   };
 }

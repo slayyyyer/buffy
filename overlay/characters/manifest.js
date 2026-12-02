@@ -89,11 +89,14 @@
         size: { width: 512, height: 640 },
         // Her art comes from scripts/buffy-art (npm run art:buffy). The base is
         // her torso and boots; the head is its own layer over her outfit, and a
-        // pose's front part (none yet) goes over the head.
+        // pose's front part (her raised mittens) goes over the head.
         base: 'buffy/base.svg',
         head: 'buffy/head.svg',
         poses: buffyPoseFiles,
-        posesFront: {},
+        posesFront: {
+          wave: 'buffy/poses/wave-front.svg',
+          celebrate: 'buffy/poses/celebrate-front.svg',
+        },
         compactPose: 'idle',
         // Thumbnails are wide and short (150x64): a square crop keeps the head
         // and apron in frame at the atlas companions' head-and-torso scale.

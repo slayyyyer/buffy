@@ -8,8 +8,22 @@ Probe: `npm run art:sheet -- --perf --seconds 10 --scale <n>`, hardware accelera
 |---|---|---|---|---|---|---|---|---|
 | Baseline | 1 | off | 60.2 | 9.4 | 10 | 4.47 | 0.0743 | 152.15 |
 | Baseline | 1.75 | off | 37.7 | 26.1 | 27.4 | 6.78 | 0.1798 | 156.3 |
+| Baseline (single run) | 3.5 | off | 9.3 | 108.2 | 112.6 | 6.46 | 0.6946 | 191.15 |
 | Old art, cached | 1 | on | 60.2 | 2.7 | 3.1 | 2 | 0.0332 | 106.13 |
 | Old art, cached | 1.75 | on | 60.1 | 6.9 | 7.6 | 3.72 | 0.0619 | 131.28 |
+| Old art, cached (single run) | 3.5 | on | 36.5 | 25.8 | 27.2 | 6.99 | 0.1915 | 215.2 |
+| Felt base (Task 6), cached | 1 | on | 60 | 3.3 | 3.8 | 2.26 | 0.0377 | 128.47 |
+| Felt base (Task 6), cached | 1.75 | on | 59.7 | 8.6 | 9.2 | 4.25 | 0.0712 | 177.4 |
+| Felt base, cached | 1 | on | 60 | 3 | 3.5 | 2.11 | 0.0352 | 130.61 |
+| Felt base, cached | 1.75 | on | 59.6 | 7.6 | 8.5 | 3.99 | 0.0669 | 178.63 |
+| Felt base, cached | 3.5 | on | 29.8 | 30.9 | 33.1 | 6.88 | 0.2309 | 266.95 |
+
+Scale 3.5 is about a 2× display at window scale 1.75. It is recorded for the high-DPI picture only; the bar gates scales 1 and 1.75.
+
+Checkpoint 1 (Task 8): "Felt base, cached" is inside the bar at both gated scales.
+- Scale 1: medianMs 3 ≤ 10.34, p95Ms 3.5 ≤ 11, CPU per frame 0.0352 ≤ 0.0817, and cpuPercent 2.11 ≤ 4.92 (both runs hold 60 fps, so raw CPU counts).
+- Scale 1.75: medianMs 7.6 ≤ 28.71, p95Ms 8.5 ≤ 30.14, CPU per frame 0.0669 ≤ 0.1978. Raw cpuPercent doesn't count, since the baseline holds only 37.7 fps.
+- Scale 3.5, not gated: 30.9 ms a frame against 25.8 for old art cached and 108.2 for the baseline. Renderer memory is 267 MB against 215 and 191.
 
 Raw runs (baseline rows use `--no-cache`; the "Old art, cached" rows use the default cache). Baseline was taken on today's art after adding `rendererMemoryMB` to the probe, which is a probe change only.
 
@@ -39,6 +53,43 @@ Old art, cached, scale 1.75:
 {"scale":1.75,"cache":true,"gpu":false,"fps":60.1,"medianMs":7,"p95Ms":7.7,"cpuPercent":3.72,"rendererCpuPercent":2.89,"gpuCpuPercent":0.38,"rendererMemoryMB":126.14}
 {"scale":1.75,"cache":true,"gpu":false,"fps":60.1,"medianMs":6.9,"p95Ms":7.6,"cpuPercent":3.72,"rendererCpuPercent":2.88,"gpuCpuPercent":0.38,"rendererMemoryMB":131.28}
 {"scale":1.75,"cache":true,"gpu":false,"fps":60,"medianMs":6.9,"p95Ms":7.5,"cpuPercent":3.69,"rendererCpuPercent":2.87,"gpuCpuPercent":0.38,"rendererMemoryMB":125.3}
+```
+
+Baseline, scale 3.5 (Task 3, a single run):
+```
+{"scale":3.5,"cache":false,"gpu":false,"fps":9.3,"medianMs":108.2,"p95Ms":112.6,"cpuPercent":6.46,"rendererCpuPercent":6.21,"gpuCpuPercent":0.14,"rendererMemoryMB":191.15}
+```
+
+Old art, cached, scale 3.5 (Task 3, a single run):
+```
+{"scale":3.5,"cache":true,"gpu":false,"fps":36.5,"medianMs":25.8,"p95Ms":27.2,"cpuPercent":6.99,"rendererCpuPercent":6.24,"gpuCpuPercent":0.45,"rendererMemoryMB":215.2}
+```
+
+Felt base (Task 6), cached, scales 1 and 1.75. These are the median runs, as Task 6 reported them. The other runs' medianMs were 3.3 and 3.4 at scale 1, and 8.4 and 8.6 at 1.75.
+```
+{"scale":1,"cache":true,"gpu":false,"fps":60,"medianMs":3.3,"p95Ms":3.8,"cpuPercent":2.26,"rendererCpuPercent":1.53,"gpuCpuPercent":0.26,"rendererMemoryMB":128.47}
+{"scale":1.75,"cache":true,"gpu":false,"fps":59.7,"medianMs":8.6,"p95Ms":9.2,"cpuPercent":4.25,"rendererCpuPercent":3.53,"gpuCpuPercent":0.38,"rendererMemoryMB":177.4}
+```
+
+Felt base, cached, scale 1 (Task 8, checkpoint 1):
+```
+{"scale":1,"cache":true,"gpu":false,"fps":60.1,"medianMs":3,"p95Ms":3.4,"cpuPercent":2.09,"rendererCpuPercent":1.4,"gpuCpuPercent":0.24,"rendererMemoryMB":130.61}
+{"scale":1,"cache":true,"gpu":false,"fps":60,"medianMs":3,"p95Ms":3.5,"cpuPercent":2.11,"rendererCpuPercent":1.41,"gpuCpuPercent":0.25,"rendererMemoryMB":130.61}
+{"scale":1,"cache":true,"gpu":false,"fps":60,"medianMs":3.1,"p95Ms":3.5,"cpuPercent":2.12,"rendererCpuPercent":1.41,"gpuCpuPercent":0.25,"rendererMemoryMB":130.2}
+```
+
+Felt base, cached, scale 1.75 (Task 8, checkpoint 1):
+```
+{"scale":1.75,"cache":true,"gpu":false,"fps":59.6,"medianMs":7.6,"p95Ms":8.4,"cpuPercent":4.02,"rendererCpuPercent":3.18,"gpuCpuPercent":0.37,"rendererMemoryMB":175.99}
+{"scale":1.75,"cache":true,"gpu":false,"fps":59.7,"medianMs":7.7,"p95Ms":8.3,"cpuPercent":4,"rendererCpuPercent":3.18,"gpuCpuPercent":0.37,"rendererMemoryMB":181.78}
+{"scale":1.75,"cache":true,"gpu":false,"fps":59.6,"medianMs":7.6,"p95Ms":8.5,"cpuPercent":3.99,"rendererCpuPercent":3.18,"gpuCpuPercent":0.37,"rendererMemoryMB":178.63}
+```
+
+Felt base, cached, scale 3.5 (Task 8, checkpoint 1). The probe warns below 50 fps, but these runs are CPU-bound rather than throttled: a frame takes about 31 ms.
+```
+{"scale":3.5,"cache":true,"gpu":false,"fps":29.9,"medianMs":30.9,"p95Ms":32.7,"cpuPercent":6.86,"rendererCpuPercent":6.24,"gpuCpuPercent":0.37,"rendererMemoryMB":266.59}
+{"scale":3.5,"cache":true,"gpu":false,"fps":29.8,"medianMs":30.9,"p95Ms":33.1,"cpuPercent":6.88,"rendererCpuPercent":6.25,"gpuCpuPercent":0.38,"rendererMemoryMB":266.95}
+{"scale":3.5,"cache":true,"gpu":false,"fps":29.5,"medianMs":31.1,"p95Ms":34.7,"cpuPercent":6.9,"rendererCpuPercent":6.26,"gpuCpuPercent":0.37,"rendererMemoryMB":269.62}
 ```
 
 ## Sign-offs

@@ -5,12 +5,45 @@ import fs from 'node:fs';
 import { loadClassic } from './helpers/classic.js';
 import { drawAll } from '../scripts/buffy-art/draw.mjs';
 import { arm, cut } from '../scripts/buffy-art/lib/arms.mjs';
-import { FACE_BOX, HEAD_BOX, IDLE_ARM, IDLE_HANDS, PIXEL_GRID } from '../scripts/buffy-art/lib/geometry.mjs';
+import { CROWN, EYES, FACE_BOX, HEAD_BOX, IDLE_ARM, IDLE_HANDS, PIXEL_GRID, flip, toCanvas } from '../scripts/buffy-art/lib/geometry.mjs';
 import poses from '../scripts/buffy-art/poses/index.mjs';
 
 const { BUFFY_MANIFEST: manifest } = loadClassic(new URL('../overlay/characters/manifest.js', import.meta.url));
 // The manifest comes from another realm: copy it into this one for strict comparisons.
 const buffy = JSON.parse(JSON.stringify(manifest.characters.find((c) => c.id === 'buffy')));
+
+// How far a point lies outside a box given by its centre and size (0 inside it).
+function distanceToBox({ x, y }, box) {
+  const dx = Math.max(0, Math.abs(x - box.x) - box.width / 2);
+  const dy = Math.max(0, Math.abs(y - box.y) - box.height / 2);
+  return Math.hypot(dx, dy);
+}
+
+// Where a point of an arm's own drawing (around its middle, mitten towards -x)
+// lands on the canvas, through the arm's placing transform.
+function onCanvas(markup, [x, y]) {
+  const [, tx, ty, deg, over] = markup.match(/<g transform="translate\((\S+) (\S+)\) rotate\(([^)]+)\)( scale\(1 -1\))?">/);
+  const turn = (Number(deg) * Math.PI) / 180;
+  const v = over ? -y : y;
+  return toCanvas([Number(tx) + x * Math.cos(turn) - v * Math.sin(turn), Number(ty) + x * Math.sin(turn) + v * Math.cos(turn)]);
+}
+
+// The ids that sit inside a clipped or masked group: a <use> of one draws it
+// without that cut.
+function clippedIds(svg) {
+  const open = [];
+  const ids = new Set();
+  for (const [, close, attrs, selfClosing] of svg.matchAll(/<(\/?)[\w:]+([^>]*?)(\/?)>/g)) {
+    if (close) {
+      open.pop();
+      continue;
+    }
+    const id = attrs.match(/\sid="([^"]+)"/)?.[1];
+    if (id && open.some((a) => /\s(clip-path|mask)="/.test(a))) ids.add(id);
+    if (!selfClosing) open.push(attrs);
+  }
+  return ids;
+}
 
 test('the art script reproduces every drawing it owns', async () => {
   for (const [rel, svg] of await drawAll()) {
@@ -79,12 +112,87 @@ test('an arm cut in two keeps the whole felted arm on both sides of the cut', ()
   const { markup } = arm({ ...IDLE_ARM, seed: 8 });
   const inFront = 'M100 440 H200 V520 H100 Z';
   const halves = cut(markup, inFront);
-  const clipOf = (half) => {
-    // The clip wraps the arm, so the felt filter inside sees the whole arm.
-    const [, id, inside] = half.match(/<g clip-path="url\(#([^)]+)\)">([\s\S]*)<\/g>$/) || [];
+  const cutOf = (half, attribute, element) => {
+    // The cut wraps the arm, so the felt filter inside sees the whole arm.
+    const [, id, inside] = half.match(new RegExp(`<g ${attribute}="url\\(#([^)]+)\\)">([\\s\\S]*)</g>$`)) || [];
     assert.equal(inside, markup);
-    return half.match(new RegExp(`<clipPath id="${id}">([\\s\\S]*?)</clipPath>`))[1];
+    return half.match(new RegExp(`<${element} id="${id}"([^>]*)>([\\s\\S]*?)</${element}>`)).slice(1);
   };
-  assert.equal(clipOf(halves.front), `<path d="${inFront}"/>`);
-  assert.equal(clipOf(halves.back), `<path d="M0 0 H512 V640 H0 Z ${inFront}" clip-rule="evenodd"/>`);
+  assert.deepEqual(cutOf(halves.front, 'clip-path', 'clipPath'), ['', `<path d="${inFront}"/>`]);
+  // The back is the whole canvas but the front, and runs 3 units under the
+  // front's edge so the two antialiased edges leave no hairline between them.
+  assert.deepEqual(cutOf(halves.back, 'mask', 'mask'), [
+    ' maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="640"',
+    `<rect width="512" height="640" fill="#fff"/><path d="${inFront}" fill="#000" stroke="#fff" stroke-width="6"/>`,
+  ]);
+});
+
+test('an arm reaching to her right is the mirror image of one reaching to her left', () => {
+  const left = arm({ ...IDLE_ARM, seed: 8 });
+  const right = arm({ shoulder: flip(IDLE_ARM.shoulder), hand: flip(IDLE_ARM.hand), seed: 8 });
+  const near = (p, q) => Math.hypot(p.x - q.x, p.y - q.y) < 0.05;
+  // The mitten's round end lands on the hand.
+  const end = (markup) => onCanvas(markup, [Number(markup.match(/<path d="M(\S+) -22 L/)[1]), 0]);
+  assert.ok(near(end(left.markup), IDLE_ARM.hand), 'the left mitten is at its hand');
+  assert.ok(near(end(right.markup), flip(IDLE_ARM.hand)), 'the right mitten is at its hand');
+  // It is drawn turned over, so its sheen lands where the left one's would in a mirror: on top.
+  const sheen = (markup) => onCanvas(markup, markup.match(/<ellipse cx="(\S+)" cy="(\S+)"/).slice(1).map(Number));
+  const [a, b] = [sheen(left.markup), sheen(right.markup)];
+  assert.ok(near(b, flip(a)), `the right sheen at ${b.x},${b.y} mirrors the left one at ${a.x},${a.y}`);
+  assert.ok(a.y < IDLE_ARM.hand.y, 'the sheen sits above the hand');
+  assert.ok(right.markup.includes(' scale(1 -1)">'), 'turned over');
+});
+
+test('her eyes, idle hands and crown sit where the plan puts them', () => {
+  const within = (p, [x, y], tolerance) => Math.hypot(p.x - x, p.y - y) <= tolerance;
+  assert.ok(within(EYES[0], [190, 350], 1) && within(EYES[1], [322, 350], 1), `eyes at ${JSON.stringify(EYES)}`);
+  // The plan's idle arms are the arms' middles; a hand is the middle of its
+  // mitten's round end, about 6 px further out along the arm. 8 px admits that.
+  const [left, right] = IDLE_HANDS;
+  assert.ok(within(left, [147, 482], 8) && left.x < 147, `left idle hand at ${left.x},${left.y}`);
+  assert.ok(within(right, [365, 482], 8) && right.x > 365, `right idle hand at ${right.x},${right.y}`);
+  // The crown is the top of her head, on her centre line (the head spans y 123-433).
+  assert.ok(within(CROWN, [256, 123], 1), `crown at ${CROWN.x},${CROWN.y}`);
+});
+
+test('no drawing carries an empty defs', async () => {
+  for (const [rel, svg] of await drawAll()) assert.ok(!svg.includes('<defs></defs>'), rel);
+});
+
+test('no drawing reuses a part from inside a cut', async () => {
+  // A <use> of a cut arm's own id would draw the whole arm, uncut.
+  const { markup } = arm({ ...IDLE_ARM, seed: 8, id: 'probe' });
+  for (const half of Object.values(cut(markup, 'M0 0 H10 V10 Z'))) assert.ok(clippedIds(half).has('probe'), 'the arm sits inside its cut');
+  for (const [rel, svg] of await drawAll()) {
+    const clipped = clippedIds(svg);
+    for (const [, target] of svg.matchAll(/<use href="#([^"]+)"/g)) {
+      assert.ok(!clipped.has(target), `${rel} draws #${target} without the cut around it`);
+    }
+  }
+});
+
+test('no pose puts a mitten on the screen', () => {
+  for (const [name, { default: pose }] of Object.entries(poses)) {
+    for (const m of pose.mittens) {
+      assert.ok(distanceToBox(m, FACE_BOX) > m.r, `${name} mitten at ${m.x},${m.y}`);
+    }
+  }
+});
+
+test('the art script draws wave and celebrate', async () => {
+  const all = await drawAll();
+  // Raised mittens cross in front of her head, so each has a front part too.
+  for (const pose of ['wave', 'celebrate']) {
+    for (const rel of [`poses/${pose}.svg`, `poses/${pose}-front.svg`]) assert.ok(all.has(rel), rel);
+  }
+});
+
+test('her raised mittens rest in front of her lower head', () => {
+  const lowerHead = { ...HEAD_BOX, y: HEAD_BOX.y + HEAD_BOX.height / 4, height: HEAD_BOX.height / 2 };
+  // Wave raises one mitten and celebrate both; a mitten left down hangs where idle's does.
+  for (const [name, count] of [['wave', 1], ['celebrate', 2]]) {
+    const raised = (poses[name]?.default.mittens ?? []).filter((m) => !IDLE_HANDS.some((h) => h.x === m.x && h.y === m.y));
+    assert.equal(raised.length, count, `${name} raises ${count}`);
+    for (const m of raised) assert.equal(distanceToBox(m, lowerHead), 0, `${name} mitten at ${m.x},${m.y}`);
+  }
 });

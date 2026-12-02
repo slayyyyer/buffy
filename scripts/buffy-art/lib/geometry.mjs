@@ -48,6 +48,15 @@ export const HEAD_BOX = { x: 256, y: 278, width: 448, height: 310 };
 const crown = toCanvas([C, RIM_STEPS[0][0]]);
 export const CROWN = { x: n(crown.x), y: n(crown.y) };
 
+// Everything on the canvas above the underside of her head, the line pushed
+// down past the felt fuzz of her rim. A raised arm is cut along it: the part
+// over her head and headphones goes in front of them, and the part under her
+// chin stays under her sleeve.
+const PAST_FUZZ = 3;
+const underside = RIM_BOTTOM.map(([y, hw]) => toCanvas([C + (hw && hw + PAST_FUZZ), y + PAST_FUZZ]));
+const chinLine = [...underside, ...underside.slice(0, -1).reverse().map(flip)];
+export const ABOVE_CHIN = `M512 0 V${n(chinLine[0].y)} L${chinLine.map(({ x, y }) => pt([x, y])).join(' L')} L0 ${n(chinLine[0].y)} V0 Z`;
+
 // ---------------------------------------------------------------- the screen
 // The screen sits on the face's pixel grid (canvas units).
 export const CELL = 4.5;
@@ -106,3 +115,8 @@ const alongIdleArm = (d) => toCanvas([198.5 + d * Math.cos(IDLE_TURN), 330 + d *
 export const IDLE_ARM = { shoulder: alongIdleArm(5), hand: alongIdleArm(-5) };
 // Her hands at rest, left then right.
 export const IDLE_HANDS = [IDLE_ARM.hand, flip(IDLE_ARM.hand)];
+
+// Her left arm raised: the shoulder tucked under her sleeve just above her idle
+// arm's, so its cuff still shows below the sleeve, and the mitten resting in
+// front of the lower inside corner of her headphone, clear of the screen.
+export const RAISED_ARM = { shoulder: { x: 150, y: 470 }, hand: { x: 82, y: 380 } };

@@ -6,7 +6,7 @@ export const n = (v) => Number(v.toFixed(2));
 export const pt = ([x, y]) => `${n(x)} ${n(y)}`;
 
 export const svg = (defs, body) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 640" width="512" height="640"><defs>${defs}</defs>${body}</svg>\n`;
+  `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 640" width="512" height="640">${defs ? `<defs>${defs}</defs>` : ''}${body}</svg>\n`;
 
 // A gradient's stops: the offsets as written ('0 .55 1') and a colour for each.
 export const stops = (offsets, colors) =>
