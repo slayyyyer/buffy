@@ -93,3 +93,12 @@ Felt base, cached, scale 3.5 (Task 8, checkpoint 1). The probe warns below 50 fp
 ```
 
 ## Sign-offs
+
+### Checkpoint 1: signed off 2026-12-02
+
+- Shown: the raised arms at 2×, a real overlay screenshot, and the themes, effects, faces, poses and sizes sheets, with the performance rows above.
+- Raised arms (wave, celebrate): keep them as drawn.
+- Themes on the blue princess dress: each theme gives the dress its own colour (sky light blue, mint green, butter yellow, rose pink, lavender purple, midnight deep navy). Plum keeps the blue as drawn, and other outfits keep today's tints.
+- Wave: add felt-style motion lines beside her waving mitten, and move the wave heart off her pink rim so it shows.
+- Touch-ups: make the thinking and needs-you faces read differently from idle, brighten the working face's >_ prompt, and keep confetti off her screen.
+- Accessories (decided the same day): Buffy's bows, beret, party hat, sun hat, glasses and wands are not redrawn. They are hidden for her, and she keeps the tiara.
