@@ -29,6 +29,8 @@
     } else {
       if (character.base) list.push(character.base);
       for (const file of Object.values(character.poses || {})) list.push(file);
+      if (character.head) list.push(character.head);
+      for (const file of Object.values(character.posesFront || {})) list.push(file);
     }
     for (const file of Object.values(character.outfitAssets || {})) list.push(file);
     for (const slot of Object.values(character.accessoryAssets || {})) {
@@ -919,7 +921,9 @@
       return;
     }
 
-    const hasArt = character.renderer === 'atlas' ? Boolean(imageFor(character.id, character.atlas)) : Boolean(imageFor(character.id, character.base));
+    const hasArt = character.renderer === 'atlas'
+      ? Boolean(imageFor(character.id, character.atlas))
+      : Boolean(imageFor(character.id, character.base)) && (!character.head || Boolean(imageFor(character.id, character.head)));
     if (!hasArt) {
       if (!ready.loading) preload(character.id);
       if (ready.failed.size) drawLegacy(ctx, options);
@@ -1081,14 +1085,29 @@
         });
       }
     } else {
-      drawImage(imageFor(character.id, character.base), character.base);
-      if (clothing.outfit !== false && look.outfit && look.outfit !== 'none') {
-        const outfitRel = character.outfitAssets?.[look.outfit];
-        drawImage(imageFor(character.id, outfitRel), outfitRel, { filter: theme.filter });
-      }
-      if (!compact) {
-        const poseRel = character.poses?.[pose];
+      const drawOutfit = () => {
+        if (clothing.outfit !== false && look.outfit && look.outfit !== 'none') {
+          const outfitRel = character.outfitAssets?.[look.outfit];
+          drawImage(imageFor(character.id, outfitRel), outfitRel, { filter: theme.filter });
+        }
+      };
+      const drawPoseLayer = (poseKey, table) => {
+        const poseRel = table?.[poseKey];
         drawImage(imageFor(character.id, poseRel), poseRel);
+      };
+
+      drawImage(imageFor(character.id, character.base), character.base);
+      if (character.head) {
+        // The head sits above the outfit, and the front arms above the head, so
+        // a raised hand can pass in front of her face. Compact keeps the idle
+        // arms behind the body and skips the front ones.
+        drawPoseLayer(compact ? character.compactPose : pose, character.poses);
+        drawOutfit();
+        drawImage(imageFor(character.id, character.head), character.head);
+        if (!compact) drawPoseLayer(pose, character.posesFront);
+      } else {
+        drawOutfit();
+        if (!compact) drawPoseLayer(pose, character.poses);
       }
 
       if (character.face) {
@@ -1144,7 +1163,7 @@
         drawImage(imageFor(character.id, bowRel), bowRel, {
           rotate: bowSwing,
           scale: 1,
-          pivot: { x: 389, y: 160 },
+          pivot: character.bowPivot || { x: 389, y: 160 },
         });
       }
       if (
