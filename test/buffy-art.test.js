@@ -29,6 +29,7 @@ test('every drawing is self-contained', async () => {
   for (const [rel, svg] of await drawAll()) {
     assert.ok(svg.startsWith('<svg'), `${rel} is an SVG`);
     assert.ok(svg.includes('viewBox="0 0 512 640"'), `${rel} is drawn on the 512x640 canvas`);
+    assert.ok(!/undefined|NaN/.test(svg), `${rel} has no undefined or NaN in it`);
     const ids = new Set([...svg.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
     for (const [, target] of svg.matchAll(/\bhref="([^"]*)"/g)) {
       assert.ok(target.startsWith('#') && ids.has(target.slice(1)), `${rel} links to ${target}`);

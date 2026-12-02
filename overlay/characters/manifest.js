@@ -59,6 +59,7 @@
       gold: 'buffy/accessories/bow-gold.svg',
     },
     hat: {
+      tiara: 'buffy/accessories/hat-tiara.svg',
       beret: 'buffy/accessories/hat-beret.svg',
       party: 'buffy/accessories/hat-party.svg',
       sunhat: 'buffy/accessories/hat-sunhat.svg',
@@ -129,16 +130,16 @@
         outfitAssets: buffyOutfits,
         accessories: {
           bow: ['none', 'pink', 'lavender', 'mint', 'gold'],
-          hat: ['none', 'beret', 'party', 'sunhat'],
+          hat: ['none', 'beret', 'party', 'sunhat', 'tiara'],
           glasses: ['none', 'round', 'heart', 'star'],
           wand: ['none', 'star', 'heart'],
         },
         accessoryAssets: buffyAccessories,
         themes: ['plum', 'rose', 'lavender', 'mint', 'sky', 'butter', 'midnight'],
         defaultLook: {
-          outfit: 'dress',
-          bow: 'pink',
-          hat: 'none',
+          outfit: 'blue-princess',
+          bow: 'none',
+          hat: 'tiara',
           glasses: 'none',
           wand: 'none',
           theme: 'plum',

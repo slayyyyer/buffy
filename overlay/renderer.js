@@ -123,12 +123,14 @@
 
   function characterPrefs() {
     const id = characterId();
-    return (
-      state.prefs?.characters?.[id] || {
-        look: { outfit: 'dress', bow: 'pink', hat: 'none', glasses: 'none', wand: 'none', theme: 'plum' },
-        clothing: { outfit: true, bow: true, hat: true, glasses: true, wand: true },
-      }
-    );
+    const stored = state.prefs?.characters?.[id];
+    if (stored) return stored;
+    // Before preferences arrive: the character's own default look.
+    const defaultLook = BuffyCharacters.getCharacter(id)?.defaultLook;
+    return {
+      look: { ...defaultLook },
+      clothing: { outfit: true, bow: true, hat: true, glasses: true, wand: true },
+    };
   }
 
   function look() {

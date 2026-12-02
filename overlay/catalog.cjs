@@ -72,6 +72,7 @@ const SLOTS = [
       { id: 'beret', label: 'Beret', swatch: '#a85f85' },
       { id: 'party', label: 'Party hat', swatch: ['#f6cf7d', '#e78bb0'] },
       { id: 'sunhat', label: 'Sun hat', swatch: ['#f3dfb6', '#c9a15f'] },
+      { id: 'tiara', label: 'Tiara', swatch: ['#f9d25a', '#ff5fa8'] },
     ],
   },
   {
@@ -123,6 +124,13 @@ const BUILTIN_PRESETS = [
     name: 'Primrose',
     description: 'The everyday look: cream dress, plum sash, one small bow.',
     look: { outfit: 'dress', bow: 'pink', hat: 'none', glasses: 'none', wand: 'none', theme: 'plum' },
+  },
+  {
+    id: 'builtin-tiara',
+    characterId: 'buffy',
+    name: 'Tiara',
+    description: 'Blue satin princess dress and a gold heart tiara.',
+    look: { outfit: 'blue-princess', bow: 'none', hat: 'tiara', glasses: 'none', wand: 'none', theme: 'plum' },
   },
   {
     id: 'builtin-quiet-morning',

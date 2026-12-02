@@ -45,9 +45,30 @@ export const DEFAULT_PRIVACY = Object.freeze({
   hideFromCapture: true,
 });
 
+// Buffy's reference look: new installs start here.
+export const REFERENCE_LOOK = Object.freeze({
+  outfit: 'blue-princess',
+  bow: 'none',
+  hat: 'tiara',
+  glasses: 'none',
+  wand: 'none',
+  theme: 'plum',
+});
+
+// What a look rebuilt from stored data fills its missing keys with. It never
+// borrows the reference look, so an older wardrobe doesn't gain a tiara.
+export const NEUTRAL_LOOK = Object.freeze({
+  outfit: 'dress',
+  bow: 'none',
+  hat: 'none',
+  glasses: 'none',
+  wand: 'none',
+  theme: 'plum',
+});
+
 export function defaultCharacterPrefs(look) {
   return {
-    look: { outfit: 'dress', bow: 'none', hat: 'none', glasses: 'none', wand: 'none', theme: 'plum', ...(look || {}) },
+    look: look ? { ...NEUTRAL_LOOK, ...look } : { ...REFERENCE_LOOK },
     clothing: { outfit: true, bow: true, hat: true, glasses: true, wand: true },
     favorites: [],
     looks: [],
@@ -96,7 +117,7 @@ function cleanText(value, max = 32) {
 
 function sanitizeLook(raw, fallback = {}) {
   const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-  const base = { ...defaultCharacterPrefs(fallback).look, ...fallback };
+  const base = { ...NEUTRAL_LOOK, ...fallback };
   const look = {};
   for (const key of SLOT_KEYS) {
     const value = typeof source[key] === 'string' ? source[key] : base[key];
@@ -142,7 +163,7 @@ export function normalizeSavedLooks(raw, now = Date.now()) {
 
 function normalizeCharacter(raw, fallbackLook, now) {
   const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-  const base = defaultCharacterPrefs(fallbackLook);
+  const base = defaultCharacterPrefs({ ...NEUTRAL_LOOK, ...fallbackLook });
   const rotation = source.rotation && typeof source.rotation === 'object' ? source.rotation : {};
   return {
     look: sanitizeLook(source.look, base.look),
@@ -179,7 +200,7 @@ export function migrateLegacy({ wardrobe, overlay } = {}) {
   if (wardrobeRaw) {
     const legacyOutfit = wardrobeRaw.outfit;
     const outfit = legacyOutfit === 'princess' ? 'dress' : legacyOutfit === 'sleepover' ? 'overalls' : legacyOutfit;
-    prefs.characters.buffy.look = sanitizeLook({ ...wardrobeRaw, outfit }, defaultPrefs().characters.buffy.look);
+    prefs.characters.buffy.look = sanitizeLook({ ...wardrobeRaw, outfit }, NEUTRAL_LOOK);
     if (Array.isArray(wardrobeRaw.presets)) {
       prefs.characters.buffy.looks = normalizeSavedLooks(
         wardrobeRaw.presets.map((preset) => ({
@@ -318,7 +339,7 @@ export function normalizePrefs(raw, { now = Date.now(), legacyWardrobe, legacyOv
     : {};
   for (const [id, value] of Object.entries(characters)) {
     if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(id)) continue;
-    prefs.characters[id] = normalizeCharacter(value, base.characters.buffy.look, now);
+    prefs.characters[id] = normalizeCharacter(value, NEUTRAL_LOOK, now);
   }
   if (!prefs.characters.buffy) prefs.characters.buffy = defaultCharacterPrefs();
   if (!prefs.characters[prefs.companion.characterId]) {

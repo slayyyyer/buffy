@@ -65,6 +65,42 @@ async function waitFor(check, what, timeoutMs = 5000) {
   }
 }
 
+function overlayApi(listen) {
+  return {
+    getSnapshot: async () => null,
+    requestMode: async () => ({ mode: 'full', scale: 1 }),
+    getComposer: async () => ({ draft: '', project: null }),
+    hello: async () => ({}),
+    copy: async () => {},
+    handoff: async () => ({}),
+    decidePermission: async () => ({ ok: false }),
+    dismissSession: async () => ({ ok: true }),
+    focusSession: async () => ({ ok: true }),
+    snooze: async () => ({ ok: true }),
+    closeComposer: async () => ({ ok: true }),
+    openClaude: async () => {},
+    openSettings: async () => {},
+    setIgnoreMouse: () => {},
+    menu: () => {},
+    dragStart: () => {},
+    dragMove: () => {},
+    dragEnd: () => {},
+    onState: listen('state'),
+    onPrefs: listen('prefs'),
+    onCatalog: listen('catalog'),
+    onMode: listen('mode'),
+    onToast: listen('toast'),
+    onUpdate: listen('update'),
+    onChime: listen('chime'),
+    onCursor: listen('cursor'),
+    onDraft: listen('draft'),
+    onOffline: listen('offline'),
+    onOpenPanel: listen('open-panel'),
+    onSummon: listen('summon'),
+    onVisibility: listen('visibility'),
+  };
+}
+
 test('the overlay boots with the toolbar it actually wires', async () => {
   const handlers = new Map();
   const listen = (name) => (fn) => {
@@ -72,39 +108,7 @@ test('the overlay boots with the toolbar it actually wires', async () => {
     return () => handlers.delete(name);
   };
   const dom = boot('index.html', (window) => {
-    window.buffy = {
-      getSnapshot: async () => null,
-      requestMode: async () => ({ mode: 'full', scale: 1 }),
-      getComposer: async () => ({ draft: '', project: null }),
-      hello: async () => ({}),
-      copy: async () => {},
-      handoff: async () => ({}),
-      decidePermission: async () => ({ ok: false }),
-      dismissSession: async () => ({ ok: true }),
-      focusSession: async () => ({ ok: true }),
-      snooze: async () => ({ ok: true }),
-      closeComposer: async () => ({ ok: true }),
-      openClaude: async () => {},
-      openSettings: async () => {},
-      setIgnoreMouse: () => {},
-      menu: () => {},
-      dragStart: () => {},
-      dragMove: () => {},
-      dragEnd: () => {},
-      onState: listen('state'),
-      onPrefs: listen('prefs'),
-      onCatalog: listen('catalog'),
-      onMode: listen('mode'),
-      onToast: listen('toast'),
-      onUpdate: listen('update'),
-      onChime: listen('chime'),
-      onCursor: listen('cursor'),
-      onDraft: listen('draft'),
-      onOffline: listen('offline'),
-      onOpenPanel: listen('open-panel'),
-      onSummon: listen('summon'),
-      onVisibility: listen('visibility'),
-    };
+    window.buffy = overlayApi(listen);
   });
 
   try {
@@ -133,6 +137,30 @@ test('the overlay boots with the toolbar it actually wires', async () => {
     // compact pill and the activity card show.
     assert.match(document.getElementById('pill-state').textContent, /Working/);
     assert.equal(document.getElementById('app').dataset.state, 'working');
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('the overlay draws the default look before preferences arrive', async () => {
+  const dom = boot('index.html', (window) => {
+    // Preferences never arrive: no prefs event, and hello never answers.
+    window.buffy = overlayApi(() => () => {});
+    for (const name of ['hello']) window.buffy[name] = () => new Promise(() => {});
+  });
+  try {
+    run(dom.window, 'character.js', 'characters/manifest.js', 'hobbies.js', 'pose-smoother.js', 'layer-cache.js', 'pixel-face.js', 'character-system.js');
+    const drawn = [];
+    const draw = dom.window.BuffyCharacters.draw;
+    dom.window.BuffyCharacters.draw = (ctx, options) => {
+      drawn.push(options);
+      return draw(ctx, options);
+    };
+    run(dom.window, 'renderer.js');
+    await waitFor(() => drawn.length > 0, 'the first frame');
+    const buffy = dom.window.BuffyCharacters.getCharacter('buffy');
+    assert.equal(drawn[0].characterId, 'buffy');
+    assert.deepEqual(drawn[0].look, buffy.defaultLook);
   } finally {
     dom.window.close();
   }
