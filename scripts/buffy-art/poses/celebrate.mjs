@@ -1,7 +1,7 @@
-// Cheering: both arms raised in a V, the mittens resting in front of her head
-// against the lower inside corners of her headphones. Each arm is drawn whole
-// and cut along her chin on its own, so its shoulder stays under her sleeve and
-// the rest goes in front of her head.
+// Cheering: both arms raised in a V, the mittens resting in front of her lower
+// head beside the screen's corners. Each arm is drawn whole and cut along her
+// chin on its own, so its shoulder stays in her sleeve and the rest goes in
+// front of her head.
 import { arm, cut } from '../lib/arms.mjs';
 import { ABOVE_CHIN, RAISED_ARM, flip } from '../lib/geometry.mjs';
 import { svg } from '../lib/svg.mjs';

@@ -5,7 +5,23 @@ import fs from 'node:fs';
 import { loadClassic } from './helpers/classic.js';
 import { drawAll } from '../scripts/buffy-art/draw.mjs';
 import { arm, cut } from '../scripts/buffy-art/lib/arms.mjs';
-import { CROWN, EYES, FACE_BOX, HEAD_BOX, IDLE_ARM, IDLE_HANDS, PIXEL_GRID, flip, toCanvas } from '../scripts/buffy-art/lib/geometry.mjs';
+import {
+  ABOVE_CHIN,
+  CROWN,
+  EYES,
+  FACE_BOX,
+  HEAD_BOX,
+  IDLE_ARM,
+  IDLE_HANDS,
+  MIRROR,
+  PIXEL_GRID,
+  REF,
+  SCALE,
+  SCREEN,
+  flip,
+  headOutline,
+  toCanvas,
+} from '../scripts/buffy-art/lib/geometry.mjs';
 import poses from '../scripts/buffy-art/poses/index.mjs';
 
 const { BUFFY_MANIFEST: manifest } = loadClassic(new URL('../overlay/characters/manifest.js', import.meta.url));
@@ -43,6 +59,52 @@ function clippedIds(svg) {
     if (!selfClosing) open.push(attrs);
   }
   return ids;
+}
+
+// Every arm drawn in an SVG, on the canvas: its shoulder and hand (the middles
+// of its capsule's two round ends) and its radius.
+function armsIn(svg) {
+  return [...svg.matchAll(/<g transform="translate\([^"]+">\s*<path d="M(\S+) -22 L(\S+) -22 A(\S+) /g)].map(([placed, hand, shoulder, r]) => ({
+    hand: onCanvas(placed, [Number(hand), 0]),
+    shoulder: onCanvas(placed, [Number(shoulder), 0]),
+    r: Number(r) * SCALE,
+  }));
+}
+const raisedArms = (svg) => armsIn(svg).filter(({ hand }) => !IDLE_HANDS.some((h) => Math.hypot(h.x - hand.x, h.y - hand.y) < 0.1));
+const at = ({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`;
+
+// The corners of a path drawn with M, L, H and V, as canvas points.
+function corners(d) {
+  const out = [];
+  for (const [, cmd, a, b] of d.matchAll(/([MLHV])(-?[\d.]+)(?: (-?[\d.]+))?/g)) {
+    const last = out[out.length - 1];
+    out.push(cmd === 'V' ? { x: last.x, y: Number(a) } : cmd === 'H' ? { x: Number(a), y: last.y } : { x: Number(a), y: Number(b) });
+  }
+  return out;
+}
+
+function inside({ x, y }, polygon) {
+  let isIn = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
+    const [a, b] = [polygon[i], polygon[j]];
+    if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) isIn = !isIn;
+  }
+  return isIn;
+}
+
+// Points round a circle, or round the arc between two angles.
+function ring({ x, y }, r, from = 0, to = 2 * Math.PI) {
+  return Array.from({ length: 37 }, (_, k) => {
+    const t = from + ((to - from) * k) / 36;
+    return { x: x + r * Math.cos(t), y: y + r * Math.sin(t) };
+  });
+}
+
+// How far a point lies from the segment a-b.
+function segmentDistance(p, a, b) {
+  const [dx, dy] = [b.x - a.x, b.y - a.y];
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
 }
 
 test('the art script reproduces every drawing it owns', async () => {
@@ -189,10 +251,64 @@ test('the art script draws wave and celebrate', async () => {
 
 test('her raised mittens rest in front of her lower head', () => {
   const lowerHead = { ...HEAD_BOX, y: HEAD_BOX.y + HEAD_BOX.height / 4, height: HEAD_BOX.height / 2 };
+  const head = headOutline().map(toCanvas);
   // Wave raises one mitten and celebrate both; a mitten left down hangs where idle's does.
   for (const [name, count] of [['wave', 1], ['celebrate', 2]]) {
     const raised = (poses[name]?.default.mittens ?? []).filter((m) => !IDLE_HANDS.some((h) => h.x === m.x && h.y === m.y));
     assert.equal(raised.length, count, `${name} raises ${count}`);
-    for (const m of raised) assert.equal(distanceToBox(m, lowerHead), 0, `${name} mitten at ${m.x},${m.y}`);
+    for (const m of raised) {
+      assert.equal(distanceToBox(m, lowerHead), 0, `${name} mitten at ${m.x},${m.y}`);
+      // All of it on her head, so it rests in front of it rather than hanging below her chin.
+      assert.ok(ring(m, m.r).every((p) => inside(p, head)), `${name} mitten at ${at(m)} hangs below her head`);
+    }
+  }
+});
+
+test("her raised arms' shoulders are tucked into the sleeves of her default dress", async () => {
+  const all = await drawAll();
+  // The dress's puff sleeves, as drawn: the left one in reference pixels, the right one its mirror image.
+  const dress = all.get(`outfits/${buffy.defaultLook.outfit}.svg`);
+  assert.ok(dress.includes(`<g transform="${REF}"`), 'the dress is drawn in reference pixels');
+  assert.ok(dress.includes(`<use href="#sleeve" xlink:href="#sleeve" transform="${MIRROR}"/>`), 'the right sleeve mirrors the left');
+  const [cx, cy, r] = dress.match(/<g id="sleeve">\s*<circle cx="(\S+)" cy="(\S+)" r="(\S+)"/).slice(1).map(Number);
+  const puffs = [{ ...toCanvas([cx, cy]), r: r * SCALE }];
+  puffs.push(flip(puffs[0]));
+  const cut = corners(ABOVE_CHIN);
+  for (const [name, count] of [['wave', 1], ['celebrate', 2]]) {
+    const raised = raisedArms(all.get(`poses/${name}.svg`));
+    assert.equal(raised.length, count, `${name} raises ${count}`);
+    for (const { shoulder, hand, r: radius } of raised) {
+      const puff = puffs[shoulder.x < 256 ? 0 : 1];
+      const depth = puff.r - Math.hypot(shoulder.x - puff.x, shoulder.y - puff.y);
+      assert.ok(depth > 0, `${name}: the shoulder at ${at(shoulder)} is ${(-depth).toFixed(1)} outside the puff at ${at(puff)}`);
+      // The shoulder's round end, the half circle away from the hand, stays
+      // under the cut along her chin, so it is never drawn over her head.
+      const away = Math.atan2(shoulder.y - hand.y, shoulder.x - hand.x);
+      for (const p of ring(shoulder, radius, away - Math.PI / 2, away + Math.PI / 2)) {
+        assert.ok(!inside(p, cut), `${name}: the shoulder's round end reaches ${at(p)}, above her chin`);
+      }
+    }
+  }
+});
+
+test('no raised arm reaches the screen or its bezel', async () => {
+  const all = await drawAll();
+  // The bezel is a stroke round the screen's outline, as the head draws it.
+  const stroke = all.get('head.svg').match(new RegExp(`<path d="${SCREEN}" fill="([^"]+)" stroke="\\1" stroke-width="(\\S+)"`));
+  assert.ok(stroke, 'the head draws a bezel round the screen');
+  const bezel = Number(stroke[2]) / 2;
+  const screen = corners(SCREEN);
+  // The screen's outline, a point at least every unit.
+  const outline = screen.flatMap((a, i) => {
+    const b = screen[(i + 1) % screen.length];
+    const steps = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y));
+    return Array.from({ length: steps }, (_, k) => ({ x: a.x + ((b.x - a.x) * k) / steps, y: a.y + ((b.y - a.y) * k) / steps }));
+  });
+  for (const name of ['wave', 'celebrate']) {
+    for (const { shoulder, hand, r } of raisedArms(all.get(`poses/${name}.svg`))) {
+      assert.ok(!inside(hand, screen) && !inside(shoulder, screen), `${name}: an arm ends on the screen`);
+      const gap = Math.min(...outline.map((p) => segmentDistance(p, shoulder, hand))) - r - bezel;
+      assert.ok(gap > 0, `${name}: the arm to ${at(hand)} reaches ${(-gap).toFixed(1)} onto the screen's bezel`);
+    }
   }
 });

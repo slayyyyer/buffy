@@ -116,7 +116,11 @@ export const IDLE_ARM = { shoulder: alongIdleArm(5), hand: alongIdleArm(-5) };
 // Her hands at rest, left then right.
 export const IDLE_HANDS = [IDLE_ARM.hand, flip(IDLE_ARM.hand)];
 
-// Her left arm raised: the shoulder tucked under her sleeve just above her idle
-// arm's, so its cuff still shows below the sleeve, and the mitten resting in
-// front of the lower inside corner of her headphone, clear of the screen.
-export const RAISED_ARM = { shoulder: { x: 150, y: 470 }, hand: { x: 82, y: 380 } };
+// Her left arm raised. The shoulder sits in the bottom of her left puff
+// sleeve, where the puff, its ruffle and her skirt cover the arm's round end;
+// that end stays below the cut along her chin, so it is never drawn over her
+// head. A little of the cuff shows below the ruffle, as on her idle arm. The
+// mitten rests in front of her lower head, between the screen's corner and her
+// chin, clear of the screen and its bezel. The arm is as short as those rules
+// allow.
+export const RAISED_ARM = { shoulder: { x: 185, y: 471 }, hand: { x: 94, y: 395 } };
