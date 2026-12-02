@@ -60,12 +60,13 @@ function withLook(buffy, patch) {
   return { look: { ...buffy.defaultLook, ...patch } };
 }
 
-// A square on the head: the manifest's headBox when it has one, else the thumbnail crop.
+// A square on the head: the manifest's headBox (a centre and a size, like the
+// face box) when it has one, else the thumbnail crop.
 function headCrop(buffy) {
   const box = buffy.headBox;
   if (!box) return buffy.thumbCrop;
   const side = Math.max(box.width, box.height);
-  return { x: box.x + box.width / 2 - side / 2, y: box.y + box.height / 2 - side / 2, width: side, height: side };
+  return { x: box.x - side / 2, y: box.y - side / 2, width: side, height: side };
 }
 
 function faceCell(buffy, label, expression, size) {

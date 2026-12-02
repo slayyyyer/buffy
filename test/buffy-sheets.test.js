@@ -55,6 +55,18 @@ test('the faces sheet draws one cell per expression, and none when there are non
   assert.equal(cells[0].options.poseOverride, 'idle');
 });
 
+test('the faces and icon sheets frame a square on her head', () => {
+  // The head box, like the face box, is a centre and a size.
+  const head = buffy.headBox;
+  for (const name of ['faces', 'icon']) {
+    const [{ options }] = sheetCells(name, { manifest, expressions: { calm: { state: 'idle' } } });
+    const { crop } = options;
+    assert.equal(crop.width, crop.height, name);
+    assert.deepEqual([crop.x + crop.width / 2, crop.y + crop.height / 2], [head.x, head.y], name);
+    assert.ok(crop.width >= head.width && crop.height >= head.height, name);
+  }
+});
+
 test('the fallback sheet uses the fallback renderer, and the sizes and icon sheets have their frames', () => {
   assert.ok(sheetCells('fallback', { manifest }).every((c) => c.fallback === true));
   assert.deepEqual(

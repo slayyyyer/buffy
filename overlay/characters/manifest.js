@@ -86,13 +86,24 @@
         shortTagline: 'Your plush storm-cloud.',
         renderer: 'layered',
         size: { width: 512, height: 640 },
+        // Her art comes from scripts/buffy-art (npm run art:buffy). The base is
+        // her torso and boots; the head is its own layer over her outfit, and a
+        // pose's front part (none yet) goes over the head.
         base: 'buffy/base.svg',
+        head: 'buffy/head.svg',
         poses: buffyPoseFiles,
+        posesFront: {},
+        compactPose: 'idle',
         // Thumbnails are wide and short (150x64): a square crop keeps the head
         // and apron in frame at the atlas companions' head-and-torso scale.
         // Compact mode needs no crop; its default frame is the whole character.
         thumbCrop: { x: 0, y: 0, width: 512, height: 512 },
-        face: { x: 256, y: 279, width: 224, height: 136 },
+        // Her screen: she draws her face on it as pixel art, one cell per
+        // 4.5 px. These match FACE_BOX, PIXEL_GRID and HEAD_BOX in the art script.
+        face: { x: 256, y: 341, width: 252, height: 126 },
+        pixelFace: { cols: 56, rows: 28 },
+        // Her head with its headphones; state effects sit around it.
+        headBox: { x: 256, y: 278, width: 448, height: 310 },
         outfits: [
           'none',
           'dress',

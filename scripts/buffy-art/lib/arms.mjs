@@ -1,0 +1,62 @@
+// Her arms: chunky felt limbs, each a light-pink mitten with a hot-pink cuff
+// that has a wavy edge and runs on under the puff sleeve. Poses place an arm by
+// its shoulder and hand, in canvas units.
+import { felt } from './felt.mjs';
+import { blurFilter, n, pt, stops, uid } from './svg.mjs';
+import { REF, SCALE, toRef } from './geometry.mjs';
+import { arms } from './palette.mjs';
+
+// The arm's thickness: a capsule 22 reference pixels in radius.
+const RADIUS = 22;
+
+// One arm from the shoulder (the middle of the round end under the sleeve) to
+// the hand (the middle of the mitten's round end). Like the mock's idle arm, it
+// is authored around its middle with the mitten towards -x, so the idle arm
+// comes out exactly as the mock drew it. An arm reaching to her right is drawn
+// turned over, so its sheen stays on top. The markup carries its own filter,
+// clip and gradients; `id` names its outer group, for a <use> to mirror it.
+// Two arms in one drawing need different ids, or different shoulders, hands or seeds.
+export function arm({ shoulder, hand, seed = 8, id = uid('arm', `${pt(toRef(shoulder))} ${pt(toRef(hand))} ${seed}`) }) {
+  const [hx, hy] = toRef(hand);
+  const [sx, sy] = toRef(shoulder);
+  const turn = Math.atan2(sy - hy, sx - hx);
+  const h = -Math.hypot(sx - hx, sy - hy) / 2; // the mitten end of the straight part
+  const over = Math.cos(turn) < 0 ? ' scale(1 -1)' : '';
+  const ARM = `M${n(h)} -22 L${n(-h)} -22 A22 22 0 0 1 ${n(-h)} 22 L${n(h)} 22 A22 22 0 0 1 ${n(h)} -22 Z`;
+  // The cuff's wavy edge crosses the arm at the mitten's middle.
+  const CUFF_EDGE = `M${n(h + 4)} -30 Q${n(h - 3)} -22.5 ${n(h + 3.5)} -15 Q${n(h - 3.5)} -7.5 ${n(h + 3.5)} 0 Q${n(h - 3.5)} 7.5 ${n(h + 3.5)} 15 Q${n(h - 3)} 22.5 ${n(h + 4)} 30`;
+  const CUFF = `${CUFF_EDGE} L${n(-h + 35)} 30 L${n(-h + 35)} -30 Z`;
+  const markup = `<defs>
+${felt(`${id}Felt`, { fuzz: 1, blur: 6, lift: 4.5, shadow: arms.shade, shadowAlpha: 0.45, shine: 0.38, rim: 0.2, seed, grain: 0.9, lite: 0.05, dark: 0.06 })}
+${blurFilter(`${id}Soft`, 2.2)}
+<clipPath id="${id}Clip"><path d="${ARM}"/></clipPath>
+<radialGradient id="${id}Mitten" cx=".3" cy=".32" r=".8">${stops('0 .55 1', arms.mitten)}</radialGradient>
+<linearGradient id="${id}Cuff" gradientUnits="userSpaceOnUse" x1="0" y1="-22" x2="0" y2="22">${stops('0 .5 1', arms.cuff)}</linearGradient>
+</defs>
+<g id="${id}" transform="${REF}">
+  <g filter="url(#${id}Felt)"><g transform="translate(${pt([(hx + sx) / 2, (hy + sy) / 2])}) rotate(${n((turn * 180) / Math.PI)})${over}">
+    <path d="${ARM}" fill="url(#${id}Mitten)"/>
+    <g clip-path="url(#${id}Clip)">
+      <path d="${CUFF}" fill="url(#${id}Cuff)"/>
+      <path d="${CUFF_EDGE}" fill="none" stroke="${arms.cuffLine}" stroke-width="1.5" opacity=".65"/>
+    </g>
+    <ellipse cx="${n(h - 10)}" cy="-10" rx="7" ry="4.5" fill="#fff" opacity=".35" filter="url(#${id}Soft)"/>
+  </g></g>
+</g>`;
+  return { markup, mitten: { x: hand.x, y: hand.y, r: n(RADIUS * SCALE) } };
+}
+
+// Cuts an arm in two: the part behind her head and the part in front of it.
+// The clip goes outside the arm's felt filter, so the felt is worked out once
+// over the whole arm and the two halves meet without a seam. `frontClipPath`
+// is one closed canvas-space outline around what goes in front; it must not
+// cross itself, since the back is everything else.
+export function cut(markup, frontClipPath) {
+  const id = uid('cut', `${frontClipPath} ${markup}`);
+  const half = (side, clip) =>
+    `<defs><clipPath id="${id}${side}">${clip}</clipPath></defs><g clip-path="url(#${id}${side})">${markup}</g>`;
+  return {
+    back: half('Back', `<path d="M0 0 H512 V640 H0 Z ${frontClipPath}" clip-rule="evenodd"/>`),
+    front: half('Front', `<path d="${frontClipPath}"/>`),
+  };
+}

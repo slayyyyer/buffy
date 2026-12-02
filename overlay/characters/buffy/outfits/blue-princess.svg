@@ -1,62 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 640" width="512" height="640"><defs><filter id="glossShadow" x="-.2" y="-.2" width="1.4" height="1.5"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#71143d" flood-opacity=".2"/></filter></defs>
-  <defs>
-    <linearGradient id="blueGown" x1="0" y1="0" x2="0.25" y2="1">
-      <stop offset="0" stop-color="#dcefff"/>
-      <stop offset="0.55" stop-color="#a9d4f5"/>
-      <stop offset="1" stop-color="#78aedb"/>
-    </linearGradient>
-    <linearGradient id="blueOver" x1="0" y1="0" x2="0.4" y2="1">
-      <stop offset="0" stop-color="#f6fbff"/>
-      <stop offset="1" stop-color="#c9e5fb"/>
-    </linearGradient>
-  </defs>
-  <g filter="url(#glossShadow)" id="buffy-blue-princess" stroke-linejoin="round">
-    <path d="M198 448 C164 488 140 538 136 576 C182 602 330 602 376 576 C370 538 346 488 314 448 Z"
-      fill="url(#blueGown)" stroke="#7a1645" stroke-width="8"/>
-    <!-- sheer layered overskirt -->
-    <path d="M214 452 C190 492 174 540 168 572 C204 592 308 592 344 572 C338 540 322 492 298 452 Z"
-      fill="#dcefff" opacity="0.58" stroke="#7a1645" stroke-width="4"/>
-    <path d="M230 456 C210 496 198 542 194 574 C220 588 292 588 318 574 C314 542 302 496 282 456 Z"
-      fill="#f8fcff" opacity="0.55"/>
-    <!-- silver scalloped hem -->
-    <path d="M166 570 Q184 588 202 570 Q220 588 238 570 Q256 588 274 570 Q292 588 310 570 Q328 588 346 570"
-      fill="none" stroke="#f7fbff" stroke-width="9" stroke-linecap="round"/>
-    <!-- snow-star sparkles -->
-    <g filter="url(#glossShadow)" fill="#f9fdff" stroke="#9cc9e8" stroke-width="1.2">
-      <path d="M212 500 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4 Z"/>
-      <path d="M302 532 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 Z"/>
-      <path d="M286 486 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 Z"/>
-    </g>
-    <!-- bodice -->
-    <path d="M196 382 C190 408 190 438 200 458 C226 470 286 470 312 458 C322 438 322 408 316 382 C294 372 218 372 196 382 Z"
-      fill="url(#blueOver)" stroke="#7a1645" stroke-width="8"/>
-    <!-- square neckline with silver band -->
-    <path d="M214 382 L298 382 L295 402 L217 402 Z"
-      fill="#d7edfc" stroke="#7a1645" stroke-width="5"/>
-    <path d="M218 386 L294 386" stroke="#f9fdff" stroke-width="4" stroke-linecap="round"/>
-    <!-- puff sleeves -->
-    <ellipse cx="182" cy="408" rx="24" ry="26" fill="#e9f6ff" stroke="#7a1645" stroke-width="7"/>
-    <ellipse cx="330" cy="408" rx="24" ry="26" fill="#e9f6ff" stroke="#7a1645" stroke-width="7"/>
-    <path d="M164 418 Q182 429 200 418 M312 418 Q330 429 348 418"
-      fill="none" stroke="#a9d4f5" stroke-width="4" stroke-linecap="round"/>
-    <!-- pearl-drop bodice detail -->
-    <g filter="url(#glossShadow)" fill="#f9fdff" stroke="#86aecd" stroke-width="1.3">
-      <circle cx="232" cy="416" r="3.2"/><circle cx="244" cy="430" r="3.2"/>
-      <circle cx="268" cy="430" r="3.2"/><circle cx="280" cy="416" r="3.2"/>
-    </g>
-    <!-- silver waist sash -->
-    <path d="M192 448 C224 462 288 462 320 448 L322 468 C288 480 224 480 190 468 Z"
-      fill="#c8e4f7" stroke="#7a1645" stroke-width="6"/>
-    <path d="M198 452 C228 464 284 464 314 452" fill="none" stroke="#f9fdff" stroke-width="3.5" stroke-linecap="round"/>
-    <!-- bow at the back of the sash -->
-    <g filter="url(#glossShadow)" transform="translate(256 464)">
-      <path d="M0 0 C-17 -17 -40 -11 -36 3 C-33 15 -13 16 0 6 Z" fill="#a9d4f5" stroke="#7a1645" stroke-width="4"/>
-      <path d="M0 0 C17 -17 40 -11 36 3 C33 15 13 16 0 6 Z" fill="#a9d4f5" stroke="#7a1645" stroke-width="4"/>
-      <path d="M-4 7 L-12 25 L-2 22 Z M4 7 L12 25 L2 22 Z" fill="#dcefff" stroke="#7a1645" stroke-width="3.5"/>
-      <ellipse cx="0" cy="3" rx="6.5" ry="7.5" fill="#78aedb" stroke="#7a1645" stroke-width="3.2"/>
-    </g>
-    <!-- little silver stars on the bodice -->
-    <path d="M206 424 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="#fff8d9"/>
-    <path d="M306 424 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="#fff8d9"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 640" width="512" height="640"><defs><filter id="cloth" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.4" flood-color="#2b2760" flood-opacity=".28"/></filter>
+<filter id="sheen" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.3"/></filter>
+<filter id="sheenSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+<linearGradient id="satin" gradientUnits="userSpaceOnUse" x1="0" y1="286" x2="0" y2="356"><stop offset="0" stop-color="#b4d3fb"/><stop offset=".45" stop-color="#7ca9ef"/><stop offset="1" stop-color="#4c79d2"/></linearGradient>
+<linearGradient id="satinSide" gradientUnits="userSpaceOnUse" x1="205" y1="0" x2="282" y2="0"><stop offset="0" stop-color="#3f68c4" stop-opacity=".55"/><stop offset=".5" stop-color="#3f68c4" stop-opacity="0"/></linearGradient>
+<linearGradient id="satinDeep" gradientUnits="userSpaceOnUse" x1="0" y1="325" x2="0" y2="360"><stop offset="0" stop-color="#8db4f2"/><stop offset="1" stop-color="#4670cc"/></linearGradient>
+<radialGradient id="puff" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#e3efff"/><stop offset=".38" stop-color="#9cc0f6"/><stop offset=".8" stop-color="#638fe0"/><stop offset="1" stop-color="#4a74cc"/></radialGradient>
+<linearGradient id="cream" gradientUnits="userSpaceOnUse" x1="0" y1="318" x2="0" y2="370"><stop offset="0" stop-color="#fff7e6"/><stop offset=".6" stop-color="#f6e2bd"/><stop offset="1" stop-color="#e5c592"/></linearGradient>
+<linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" y1="296" x2="0" y2="330"><stop offset="0" stop-color="#fff2b8"/><stop offset=".45" stop-color="#f6cd57"/><stop offset="1" stop-color="#d4951f"/></linearGradient>
+<linearGradient id="sapphire" gradientUnits="userSpaceOnUse" x1="0" y1="294" x2="0" y2="316"><stop offset="0" stop-color="#6f9dff"/><stop offset=".5" stop-color="#3461dc"/><stop offset="1" stop-color="#1c3896"/></linearGradient>
+<linearGradient id="ribbon" gradientUnits="userSpaceOnUse" x1="0" y1="313" x2="0" y2="335"><stop offset="0" stop-color="#bcd7ff"/><stop offset=".55" stop-color="#7ea8ee"/><stop offset="1" stop-color="#5482d8"/></linearGradient></defs>
+<g transform="matrix(1.3 0 0 1.3 -110.6 53)" filter="url(#cloth)">
+  <path d="M238 318 L326 318 C342 332 354 348 359 362 Q352.58 370 346.17 362 Q339.75 370 333.33 362 Q326.92 370 320.5 362 Q314.08 370 307.67 362 Q301.25 370 294.83 362 Q288.42 370 282 362 Q275.58 370 269.17 362 Q262.75 370 256.33 362 Q249.92 370 243.5 362 Q237.08 370 230.67 362 Q224.25 370 217.83 362 Q211.42 370 205 362 C210 348 222 332 238 318 Z" fill="url(#cream)"/>
+  <path d="M238 319 L326 319 C341 332 351 344 355.5 354 Q346.31 361 337.13 354 Q327.94 361 318.75 354 Q309.56 361 300.38 354 Q291.19 361 282 354 Q272.81 361 263.63 354 Q254.44 361 245.25 354 Q236.06 361 226.88 354 Q217.69 361 208.5 354 C213 344 223 332 238 319 Z" fill="url(#satinDeep)"/>
+  <path d="M216 349 Q282 341 348 349" fill="none" stroke="#fff" stroke-width="1.8" opacity=".4" filter="url(#sheen)"/>
+  <circle cx="352.58" cy="363" r="1.3" fill="#dcb987" opacity=".85"/><circle cx="339.75" cy="363" r="1.3" fill="#dcb987" opacity=".85"/><circle cx="326.92" cy="363" r="1.3" fill="#dcb987" opacity=".85"/><circle cx="314.09" cy="363" r="1.3" fill="#dcb987" opacity=".85"/><circle cx="301.26" cy="363" r="1.3" fill="#dcb987" opacity=".85"/><circle cx="288.43" cy="363" r="1.3" fill="#dcb987" opacity=".85"/><circle cx="275.6" cy="363" r="1.3" fill="#dcb987" opacity=".85"/><circle cx="262.77" cy="363" r="1.3" fill="#dcb987" opacity=".85"/><circle cx="249.94" cy="363" r="1.3" fill="#dcb987" opacity=".85"/><circle cx="237.11" cy="363" r="1.3" fill="#dcb987" opacity=".85"/><circle cx="224.28" cy="363" r="1.3" fill="#dcb987" opacity=".85"/><circle cx="211.45" cy="363" r="1.3" fill="#dcb987" opacity=".85"/>
+  <g id="panel">
+    <path d="M241 319 Q262 322 281 323 L281 327.5 C277 335 268 341 257 344 Q249 350.5 238 346.5 Q227 352 216 346.5 Q209.5 347 209 343 C214 334 227 325 241 319 Z" fill="url(#satin)"/>
+    <path d="M241 319 Q262 322 281 323 L281 327.5 C277 335 268 341 257 344 Q249 350.5 238 346.5 Q227 352 216 346.5 Q209.5 347 209 343 C214 334 227 325 241 319 Z" fill="url(#satinSide)"/>
+    <path d="M262 326 C255 335 246 341 236 345" fill="none" stroke="#f4f9ff" stroke-width="3.2" stroke-linecap="round" opacity=".75" filter="url(#sheen)"/>
+    <path d="M236 324 C228 331 221 338 217 345" fill="none" stroke="#e8f2ff" stroke-width="2.4" stroke-linecap="round" opacity=".5" filter="url(#sheen)"/>
+    <path d="M281 327.5 C277 335 268 341 257 344 Q249 350.5 238 346.5 Q227 352 216 346.5 Q209.5 347 209 343" fill="none" stroke="#a5711a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M281 327.5 C277 335 268 341 257 344 Q249 350.5 238 346.5 Q227 352 216 346.5 Q209.5 347 209 343" fill="none" stroke="url(#gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
+  <use href="#panel" xlink:href="#panel" transform="matrix(-1 0 0 1 564 0)"/>
+  <path d="M247 285 L317 285 L324 320.5 L240 320.5 Z" fill="url(#satin)"/>
+  <path d="M256 292 C254 301 255 309 259 316" fill="none" stroke="#f4f9ff" stroke-width="3" stroke-linecap="round" opacity=".6" filter="url(#sheenSoft)"/>
+  <path d="M309 292 C311 301 310 309 306 316" fill="none" stroke="#f4f9ff" stroke-width="2.2" stroke-linecap="round" opacity=".4" filter="url(#sheenSoft)"/>
+  <g id="lapel">
+    <path d="M249 285.5 C254 297 263 305 274.5 310.5 L277.5 304.5 C268.5 300.5 262 293.5 259 285.5 Z" fill="url(#cream)" stroke="#c99a3e" stroke-width=".9" stroke-linejoin="round"/>
+  </g>
+  <use href="#lapel" xlink:href="#lapel" transform="matrix(-1 0 0 1 564 0)"/>
+  <path d="M240.5 320.5 Q282 325.5 323.5 320.5" fill="none" stroke="#a5711a" stroke-width="3.8" stroke-linecap="round"/>
+  <path d="M240.5 320.5 Q282 325.5 323.5 320.5" fill="none" stroke="url(#gold)" stroke-width="2.4" stroke-linecap="round"/>
+  <g id="sleeve">
+    <circle cx="231" cy="302" r="20" fill="url(#puff)"/>
+    <path d="M220 292 Q226.5 285 236.5 286.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85" filter="url(#sheen)"/>
+    <path d="M241.5 292 Q247.5 301 243.5 312" fill="none" stroke="#4a74cc" stroke-width="1.7" stroke-linecap="round" opacity=".55"/>
+    <path d="M229 284 Q236 295 232 307" fill="none" stroke="#4a74cc" stroke-width="1.4" stroke-linecap="round" opacity=".35"/>
+    <path d="M232 296 Q238 302 236 312" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".45" filter="url(#sheen)"/>
+    <path d="M211 295 Q206.5 300.5 211 305 Q207.5 310.5 213.5 313.5 Q212.5 319.5 219 320 Q220.5 325.5 226.5 323.5 Q230 328 235.5 323 L237 317.5 C226 317 217 309 216 296.5 Z" fill="url(#cream)" stroke="#c99a3e" stroke-width=".8" stroke-linejoin="round"/>
+  </g>
+  <use href="#sleeve" xlink:href="#sleeve" transform="matrix(-1 0 0 1 564 0)"/>
+  <g id="bowHalf">
+    <path d="M280.5 323.5 L275.5 335.5 L280.5 333.5 L282 324.5 Z" fill="url(#ribbon)" stroke="#3e66bd" stroke-width=".8" stroke-linejoin="round"/>
+    <path d="M282 321.5 C276.5 313 263.5 312 262.5 319.5 C261.5 327.5 276 329 282 321.5 Z" fill="url(#ribbon)" stroke="#3e66bd" stroke-width=".9" stroke-linejoin="round"/>
+    <path d="M270 318 Q273.5 316.5 277 318.5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>
+  </g>
+  <use href="#bowHalf" xlink:href="#bowHalf" transform="matrix(-1 0 0 1 564 0)"/>
+  <ellipse cx="282" cy="321.5" rx="3.8" ry="4.2" fill="#6f9be6" stroke="#3e66bd" stroke-width=".9"/>
+  <path d="M282 316 C278.88 313.14 269 307.64 269 301.26 C269 295.76 274.46 293.12 278.36 294 C280.44 294.44 282 295.98 282 297.96 C282 295.98 283.56 294.44 285.64 294 C289.54 293.12 295 295.76 295 301.26 C295 307.64 285.12 313.14 282 316 Z" fill="none" stroke="#a5711a" stroke-width="5.4" stroke-linejoin="round"/>
+  <path d="M282 316 C278.88 313.14 269 307.64 269 301.26 C269 295.76 274.46 293.12 278.36 294 C280.44 294.44 282 295.98 282 297.96 C282 295.98 283.56 294.44 285.64 294 C289.54 293.12 295 295.76 295 301.26 C295 307.64 285.12 313.14 282 316 Z" fill="url(#sapphire)" stroke="url(#gold)" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M282 307.8 C280.44 306.5 275.5 304 275.5 301.1 C275.5 298.6 278.23 297.4 280.18 297.8 C281.22 298 282 298.7 282 299.6 C282 298.7 282.78 298 283.82 297.8 C285.77 297.4 288.5 298.6 288.5 301.1 C288.5 304 283.56 306.5 282 307.8 Z" fill="#8fb4ff" opacity=".55"/>
+  <path d="M276.5 297.7 Q277.12 299.88 279.3 300.5 Q277.12 301.12 276.5 303.3 Q275.88 301.12 273.7 300.5 Q275.88 299.88 276.5 297.7 Z" fill="#fff" opacity="1"/>
+</g>
 </svg>
