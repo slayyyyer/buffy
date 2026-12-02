@@ -654,21 +654,83 @@
     ctx.restore();
   }
 
-  function drawStateEffects(ctx, { x, y, width, height, state, pose = null, now, reducedMotion, pending, celebration = false }) {
-    const cx = x + width / 2;
-    const cy = y + height * 0.34;
+  // Where every state effect goes, as plain numbers. With a head (a centre
+  // and size, like the face box) each effect sits around the head and scales
+  // with its width, so none lands on a screen set into the head. Without one
+  // they keep their old spots, as fractions of the whole frame.
+  function effectPlacements(frame, head = null) {
+    const { x, y, width, height } = frame;
+    const cx = head ? head.cx : x + width / 2;
+    const cy = head ? head.cy : y + height * 0.34;
+    const w = head ? head.width : width;
+    const h = head ? head.height : height;
+    const headTop = head ? head.cy - head.height / 2 : 0;
+    const cloudTop = head ? headTop - 56 : y + height * 0.05;
+    const orbitRx = w * 0.45;
+    return {
+      scale: { w, h },
+      ring: head
+        ? { cx, cy, rx: w * 0.52, ry: h * 0.56 }
+        : { cx, cy, rx: width * 0.48, ry: height * 0.3 },
+      badge: head ? { x: cx + w * 0.4, y: cy - h * 0.5 } : { x: x + width * 0.78, y: y + height * 0.14 },
+      sweat: head ? { x: cx + w * 0.32, y: cy - h * 0.4 } : { x: x + width * 0.72, y: y + height * 0.2 },
+      clock: head ? { x: cx - w * 0.4, y: cy - h * 0.5 } : { x: x + width * 0.74, y: y + height * 0.1 },
+      heart: { x: cx + w * 0.42, y: cy - h * 0.05 },
+      // The error cloud's top, and where its three drops start and end.
+      cloudTop: head
+        ? { x: cx, y: cloudTop, dropTop: cloudTop + height * 0.06, dropBottom: cloudTop + height * 0.12 }
+        : { x: cx, y: cloudTop, dropTop: y + height * 0.11, dropBottom: y + height * 0.17 },
+      // Sparkles that circle the head when a turn is done.
+      orbit: head
+        ? { cx, cy, rx: w * 0.5, ry: h * 0.58, size: w * 0.018 }
+        : { cx, cy, rx: orbitRx, ry: orbitRx * 0.6, size: w * 0.018 },
+      // The flustered stress marks: where each starts and which way it flicks.
+      stress: [-1, 1].flatMap((side) => [0, 1].map((i) => ({
+        x: cx + side * w * (0.34 + i * 0.04),
+        y: cy - h * (0.13 + i * 0.04),
+        dx: side * w * 0.035,
+        dy: -h * 0.02,
+      }))),
+      tap: { x: cx + w * 0.27, y: cy + h * 0.01 },
+      // The two squish puffs sit at cx plus or minus offset, drifting by travel.
+      puffs: {
+        cx,
+        y: cy + h * 0.16,
+        offset: w * 0.36,
+        travel: w * 0.03,
+        radius: w * 0.022,
+        swell: w * 0.012,
+        tickX0: w * 0.04,
+        tickX1: w * 0.08,
+        tickY0: cy + h * 0.02,
+        tickY1: cy + h * 0.06,
+      },
+      confetti: { cx, spread: w * 0.44, top: y + height * 0.04, fall: height * 0.74 },
+      cheer: [
+        { x: cx + w * 0.38, y: cy - h * 0.16, size: w * 0.024 },
+        { x: cx - w * 0.4, y: cy - h * 0.2, size: w * 0.02 },
+      ],
+    };
+  }
+
+  function drawStateEffects(ctx, {
+    x, y, width, height, state, pose = null, now, reducedMotion, pending, celebration = false,
+    head = null, screenEffects = true,
+  }) {
+    const place = effectPlacements({ x, y, width, height }, head);
+    const { w } = place.scale;
     if (state === 'needs-you' || pending > 0) {
       const pulse = reducedMotion ? 0.6 : 0.45 + 0.25 * Math.sin(now / 420);
       ctx.save();
       ctx.strokeStyle = `rgba(255, 126, 178, ${pulse})`;
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.ellipse(cx, cy, width * 0.48, height * 0.3, 0, 0, Math.PI * 2);
+      ctx.ellipse(place.ring.cx, place.ring.cy, place.ring.rx, place.ring.ry, 0, 0, Math.PI * 2);
       ctx.stroke();
       if (pending > 0) {
         const label = String(pending);
-        const bx = x + width * 0.78;
-        const by = y + height * 0.14;
+        const bx = place.badge.x;
+        const by = place.badge.y;
         ctx.fillStyle = '#e5447f';
         ctx.beginPath();
         ctx.arc(bx, by, 15, 0, Math.PI * 2);
@@ -685,32 +747,33 @@
       ctx.restore();
     }
     if (state === 'error') {
+      const cloud = place.cloudTop;
       ctx.save();
       ctx.globalAlpha = 0.85;
       ctx.fillStyle = '#6b4a66';
-      roundRect(ctx, cx - 20, y + height * 0.05, 40, 18, 9);
+      roundRect(ctx, cloud.x - 20, cloud.y, 40, 18, 9);
       ctx.fill();
       ctx.strokeStyle = '#9fd0e0';
       ctx.lineWidth = 2;
       for (let i = 0; i < 3; i += 1) {
-        const rx = cx - 12 + i * 12;
+        const rx = cloud.x - 12 + i * 12;
         ctx.beginPath();
-        ctx.moveTo(rx, y + height * 0.11);
-        ctx.lineTo(rx - 4, y + height * 0.17);
+        ctx.moveTo(rx, cloud.dropTop);
+        ctx.lineTo(rx - 4, cloud.dropBottom);
         ctx.stroke();
       }
       ctx.restore();
     }
     if (state === 'done') {
       const colors = ['#ffd77a', '#ffa3c6', '#b9d7ff'];
+      const orbit = place.orbit;
       for (let i = 0; i < 5; i += 1) {
         const angle = (Math.PI * 2 * i) / 5 + now / 900;
-        const radius = width * 0.45;
         drawSparkle(
           ctx,
-          cx + Math.cos(angle) * radius,
-          cy + Math.sin(angle) * radius * 0.6,
-          width * 0.018,
+          orbit.cx + Math.cos(angle) * orbit.rx,
+          orbit.cy + Math.sin(angle) * orbit.ry,
+          orbit.size,
           colors[i % colors.length],
           0.55 + 0.35 * Math.sin(now / 260 + i),
         );
@@ -723,8 +786,8 @@
       ctx.fillStyle = '#9fd0e0';
       ctx.strokeStyle = '#5c3150';
       ctx.lineWidth = 1.6;
-      const dx = x + width * 0.72;
-      const dy = y + height * 0.2;
+      const dx = place.sweat.x;
+      const dy = place.sweat.y;
       ctx.beginPath();
       ctx.moveTo(dx, dy - 9 - drop * 3);
       ctx.bezierCurveTo(dx - 7, dy - 1, dx - 7, dy + 6, dx, dy + 7);
@@ -733,23 +796,20 @@
       ctx.stroke();
       ctx.strokeStyle = 'rgba(231, 139, 176, 0.8)';
       ctx.lineWidth = 2;
-      [-1, 1].forEach((side) => {
-        for (let i = 0; i < 2; i += 1) {
-          const sx = cx + side * width * (0.34 + i * 0.04);
-          const sy = cy - height * (0.13 + i * 0.04);
-          ctx.beginPath();
-          ctx.moveTo(sx, sy);
-          ctx.lineTo(sx + side * width * 0.035, sy - height * 0.02);
-          ctx.stroke();
-        }
+      place.stress.forEach((mark) => {
+        ctx.beginPath();
+        ctx.moveTo(mark.x, mark.y);
+        ctx.lineTo(mark.x + mark.dx, mark.y + mark.dy);
+        ctx.stroke();
       });
       ctx.restore();
     }
 
-    if (pose === 'tapping') {
+    // A character with a pixel screen draws its own tap, on the screen.
+    if (pose === 'tapping' && screenEffects) {
       ctx.save();
-      const rx = cx + width * 0.27;
-      const ry = cy + height * 0.01;
+      const rx = place.tap.x;
+      const ry = place.tap.y;
       // Ripples on the glass, one wave per tap.
       for (let i = 0; i < 3; i += 1) {
         const phase = reducedMotion ? i / 3 : ((now / 900 + i / 3) % 1);
@@ -757,7 +817,7 @@
         ctx.strokeStyle = '#ffd77a';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(rx, ry, width * (0.03 + phase * 0.09), -0.8, 0.8);
+        ctx.arc(rx, ry, w * (0.03 + phase * 0.09), -0.8, 0.8);
         ctx.stroke();
       }
       // A little hand tapping at the screen from inside.
@@ -767,11 +827,11 @@
       ctx.strokeStyle = '#5c3150';
       ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.ellipse(rx + 13 + tapOffset, ry + 12, width * 0.055, width * 0.042, -0.25, 0, Math.PI * 2);
+      ctx.ellipse(rx + 13 + tapOffset, ry + 12, w * 0.055, w * 0.042, -0.25, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.beginPath();
-      ctx.ellipse(rx - 2 + tapOffset, ry + 5, width * 0.018, width * 0.03, -0.5, 0, Math.PI * 2);
+      ctx.ellipse(rx - 2 + tapOffset, ry + 5, w * 0.018, w * 0.03, -0.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.restore();
@@ -780,19 +840,20 @@
     if (pose === 'squish') {
       ctx.save();
       const squeeze = reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(now / 220);
+      const puffs = place.puffs;
       ctx.globalAlpha = 0.5 + squeeze * 0.3;
       ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
       ctx.strokeStyle = 'rgba(255, 199, 221, 0.75)';
       ctx.lineWidth = 2;
       [-1, 1].forEach((side) => {
-        const px = cx + side * width * (0.36 + squeeze * 0.03);
+        const px = puffs.cx + side * (puffs.offset + squeeze * puffs.travel);
         ctx.beginPath();
-        ctx.arc(px, cy + height * 0.16, width * (0.022 + squeeze * 0.012), 0, Math.PI * 2);
+        ctx.arc(px, puffs.y, puffs.radius + squeeze * puffs.swell, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
         ctx.beginPath();
-        ctx.moveTo(px + side * width * 0.04, cy + height * 0.02);
-        ctx.lineTo(px + side * width * 0.08, cy + height * 0.06);
+        ctx.moveTo(px + side * puffs.tickX0, puffs.tickY0);
+        ctx.lineTo(px + side * puffs.tickX1, puffs.tickY1);
         ctx.stroke();
       });
       ctx.restore();
@@ -800,9 +861,9 @@
 
     if (pose === 'waiting') {
       ctx.save();
-      const r = Math.max(11, width * 0.06);
-      const bx = x + width * 0.74;
-      const by = y + height * 0.1;
+      const r = Math.max(11, w * 0.06);
+      const bx = place.clock.x;
+      const by = place.clock.y;
       ctx.fillStyle = 'rgba(44, 27, 41, 0.9)';
       ctx.strokeStyle = 'rgba(255, 186, 214, 0.4)';
       ctx.lineWidth = 1.5;
@@ -836,11 +897,12 @@
       ctx.save();
       const colors = ['#ffd77a', '#ff9fc6', '#b9d7ff', '#b8e8c8', '#d5b8ff'];
       const pieces = reducedMotion ? 6 : 14;
+      const { confetti, cheer } = place;
       for (let i = 0; i < pieces; i += 1) {
-        const spread = Math.sin(i * 2.399) * width * 0.44;
+        const spread = Math.sin(i * 2.399) * confetti.spread;
         const fall = reducedMotion ? (i % 6) / 8 : ((now / 1100 + i * 0.137) % 1);
-        const px = cx + spread;
-        const py = y + height * 0.04 + fall * height * 0.74;
+        const px = confetti.cx + spread;
+        const py = confetti.top + fall * confetti.fall;
         ctx.globalAlpha = 0.9 - fall * 0.4;
         ctx.fillStyle = colors[i % colors.length];
         ctx.save();
@@ -850,13 +912,13 @@
         ctx.restore();
       }
       ctx.globalAlpha = 1;
-      drawSparkle(ctx, cx + width * 0.38, cy - height * 0.16, width * 0.024, '#ffd77a', 0.9);
-      drawSparkle(ctx, cx - width * 0.4, cy - height * 0.2, width * 0.02, '#ff9fc6', 0.8);
+      drawSparkle(ctx, cheer[0].x, cheer[0].y, cheer[0].size, '#ffd77a', 0.9);
+      drawSparkle(ctx, cheer[1].x, cheer[1].y, cheer[1].size, '#ff9fc6', 0.8);
       ctx.restore();
     }
 
     if (state === 'wave') {
-      drawHeart(ctx, cx + width * 0.42, cy - height * 0.05, width * 0.022, 0.7, '#ff9fc6');
+      drawHeart(ctx, place.heart.x, place.heart.y, w * 0.022, 0.7, '#ff9fc6');
     }
   }
 
@@ -1083,6 +1145,15 @@
     const geo = geometry(character, ctx, options);
     const { style, source, atlasCell, atlasCompactCell, drawWidth, drawHeight, originX, originY } = geo;
     const { pose, reactionPose } = resolvePoses(style, options);
+    // Like the face box, the head box is a centre in manifest coordinates.
+    const headBox = character.headBox
+      ? {
+        cx: ((character.headBox.x - source.x) / source.width) * drawWidth,
+        cy: ((character.headBox.y - source.y) / source.height) * drawHeight,
+        width: (character.headBox.width / source.width) * drawWidth,
+        height: (character.headBox.height / source.height) * drawHeight,
+      }
+      : null;
 
     const bobAmplitude = reducedMotion ? 0 : state === 'sleepy' ? 1 : 2.4;
     const bob = Math.sin(now / 1000) * bobAmplitude + (reducedMotion ? 0 : Math.sin(now / 2600) * 0.8);
@@ -1309,6 +1380,8 @@
         reducedMotion,
         pending,
         celebration: compact ? false : celebration,
+        head: headBox,
+        screenEffects: !character.pixelFace,
       });
 
       if (!compact) {
@@ -1337,6 +1410,8 @@
     atlasPose,
     draw,
     warm,
+    effectPlacements,
+    drawStateEffects,
     drawSparkle,
     drawHeart,
     roundRect,
