@@ -41,7 +41,7 @@ const code = fs.readFileSync(new URL('../overlay/character-system.js', import.me
 
 const cacheCode = fs.readFileSync(new URL('../overlay/layer-cache.js', import.meta.url), 'utf8');
 
-function load({ failing = new Set(), legacy = null, cache = false, idleQueue = null } = {}) {
+function load({ failing = new Set(), legacy = null, cache = false, idleQueue = null, pixelFace = null } = {}) {
   const requested = [];
   class FakeImage {
     set src(value) {
@@ -57,6 +57,7 @@ function load({ failing = new Set(), legacy = null, cache = false, idleQueue = n
   const sandbox = { console, Image: FakeImage, BUFFY_MANIFEST: manifest, BuffyCharacter: legacy, setTimeout };
   // Warm waits on setTimeout when there is no requestIdleCallback; a test can drive it by hand.
   if (idleQueue) sandbox.setTimeout = (fn) => idleQueue.push(fn);
+  if (pixelFace) sandbox.BuffyPixelFace = pixelFace;
   if (cache) {
     sandbox.document = {
       createElement: () => {
@@ -224,6 +225,21 @@ test('warming a new look while the old one keeps drawing leaves the next draw no
     assert.equal(created.length, builtAfterWarm, 'drawing the old look rebuilt something');
     characters.draw(ctx, lookB);
     assert.equal(created.length, builtAfterWarm, 'the new look was not fully warmed');
+  } finally {
+    manifest.characters.pop();
+  }
+});
+
+test('a pixel-face character hands its face box to the pixel face', async () => {
+  const screen = doll('screen', { face: { x: 256, y: 341, width: 252, height: 126 }, pixelFace: { cols: 56, rows: 28 } });
+  manifest.characters.push(screen);
+  try {
+    const faces = [];
+    const pixelFace = { draw: (_ctx, options) => faces.push(options) };
+    await render('screen', { poseOverride: 'idle' }, { pixelFace });
+    assert.equal(faces.length, 1);
+    const { x, y, width, height, cols, rows } = faces[0];
+    assert.deepEqual([x, y, width, height, cols, rows], [256, 341, 252, 126, 56, 28]);
   } finally {
     manifest.characters.pop();
   }

@@ -1243,7 +1243,7 @@
         }
         if (reactionPose === 'tapping' && !reducedMotion) gazeX = Math.sin(now / 240) * 1.6;
         const blink = !reducedMotion && !['needs-you', 'error', 'sleepy', 'done', 'hello', 'wave', 'offline'].includes(state) && now % 4300 < 115;
-        drawFace(ctx, {
+        const faceLook = {
           x: faceCenterX,
           y: faceCenterY,
           width: faceW,
@@ -1257,7 +1257,14 @@
           reducedMotion,
           now,
           stateSince,
-        });
+        };
+        // A character with a pixel screen asks for her face in its cells.
+        if (character.pixelFace && globalThis.BuffyPixelFace) {
+          const { cols, rows } = character.pixelFace;
+          globalThis.BuffyPixelFace.draw(ctx, { ...faceLook, cols, rows });
+        } else {
+          drawFace(ctx, faceLook);
+        }
       }
 
       // Head-area layers stay on at every size so compact keeps the wardrobe;

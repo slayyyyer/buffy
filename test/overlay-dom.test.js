@@ -108,7 +108,7 @@ test('the overlay boots with the toolbar it actually wires', async () => {
   });
 
   try {
-    run(dom.window, 'character.js', 'characters/manifest.js', 'hobbies.js', 'pose-smoother.js', 'layer-cache.js', 'character-system.js', 'renderer.js');
+    run(dom.window, 'character.js', 'characters/manifest.js', 'hobbies.js', 'pose-smoother.js', 'layer-cache.js', 'pixel-face.js', 'character-system.js', 'renderer.js');
     const { document } = dom.window;
     await waitFor(() => document.querySelector('#toolbar [data-action]'), 'the overlay toolbar');
 
@@ -170,7 +170,7 @@ test('the settings window boots every pane, including the trimmed Connection one
   });
 
   try {
-    run(dom.window, 'character.js', 'characters/manifest.js', 'layer-cache.js', 'character-system.js', 'settings.js');
+    run(dom.window, 'character.js', 'characters/manifest.js', 'layer-cache.js', 'pixel-face.js', 'character-system.js', 'settings.js');
     const { document } = dom.window;
     await waitFor(() => document.querySelector('[data-section]'), 'the settings sections');
 
