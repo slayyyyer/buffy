@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { RIM, clearOfHead, inside } from './helpers/buffy-head.js';
 import { loadClassic } from './helpers/classic.js';
 import { recordingContext } from './helpers/recording-context.js';
+import poses from '../scripts/buffy-art/poses/index.mjs';
 
 class FakeImage {
   set src(value) {
@@ -37,6 +39,7 @@ test('without a head box, effects land where they do today', () => {
   close(p.ring, { cx: 256, cy: 217.6, rx: 245.76, ry: 192 });
   close(p.badge, { x: 399.36, y: 89.6 });
   close(p.sweat, { x: 368.64, y: 128 });
+  close(p.heart, { x: 471.04, y: 185.6 });
 });
 
 test("with Buffy's head box, the needs-you ring circles the head", () => {
@@ -69,6 +72,47 @@ test("with Buffy's head box, no effect lands on the screen", () => {
   ringPoints({ ...p.orbit }).forEach((point) => assert.ok(!onScreen(point), 'the sparkle orbit crosses the screen'));
   p.stress.forEach((mark) => assert.ok(!onScreen(mark), 'a stress mark lands on the screen'));
   assert.ok(p.cloudTop.dropBottom < screen.top, 'the error cloud drops stay above the screen');
+});
+
+// The points along every path the effects drew: each moveTo and lineTo, and
+// each cubic curve sampled along its length.
+function pathPoints(calls) {
+  const points = [];
+  let at = null;
+  for (const { name, args } of calls) {
+    if (name === 'moveTo' || name === 'lineTo') {
+      at = { x: args[0], y: args[1] };
+      points.push(at);
+    } else if (name === 'bezierCurveTo') {
+      const [c1x, c1y, c2x, c2y, x, y] = args;
+      for (let k = 1; k <= 20; k += 1) {
+        const [t, u] = [k / 20, 1 - k / 20];
+        points.push({
+          x: u ** 3 * at.x + 3 * u * u * t * c1x + 3 * u * t * t * c2x + t ** 3 * x,
+          y: u ** 3 * at.y + 3 * u * u * t * c1y + 3 * u * t * t * c2y + t ** 3 * y,
+        });
+      }
+      at = { x, y };
+    }
+  }
+  return points;
+}
+
+test("with Buffy's head box, the wave heart sits off her head, on her waving side", () => {
+  const { heart } = effectPlacements(frame, head);
+  assert.ok(!inside(heart, RIM), `the wave heart's centre at ${heart.x},${heart.y} is on her head`);
+  const { ctx, calls } = recordingContext();
+  drawStateEffects(ctx, { ...frame, state: 'wave', pose: 'wave', now: 1000, reducedMotion: true, pending: 0, head });
+  const drawn = pathPoints(calls);
+  assert.ok(drawn.length > 0, 'the wave heart is drawn');
+  for (const p of drawn) {
+    // Clear of her rim and headphones, with a little air for their felt fuzz.
+    assert.ok(clearOfHead(p) > 2, `the wave heart reaches ${p.x.toFixed(1)},${p.y.toFixed(1)}, on her head`);
+    assert.ok(p.x >= 0 && p.x <= frame.width && p.y >= 0 && p.y <= frame.height, `the wave heart reaches ${p.x.toFixed(1)},${p.y.toFixed(1)}, off the frame`);
+  }
+  // Her waving mitten is the raised one, the higher of the two.
+  const waving = poses.wave.default.mittens.reduce((a, b) => (b.y < a.y ? b : a));
+  assert.equal(Math.sign(heart.x - head.cx), Math.sign(waving.x - head.cx), 'the wave heart is on the side of her head she waves on');
 });
 
 test('the needs-you ring stays inside a compact frame', () => {

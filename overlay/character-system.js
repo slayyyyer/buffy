@@ -688,7 +688,9 @@
       badge: head ? { x: cx + w * 0.4, y: cy - h * 0.5 } : { x: x + width * 0.78, y: y + height * 0.14 },
       sweat: head ? { x: cx + w * 0.32, y: cy - h * 0.4 } : { x: x + width * 0.72, y: y + height * 0.2 },
       clock: head ? { x: cx - w * 0.4, y: cy - h * 0.5 } : { x: x + width * 0.74, y: y + height * 0.1 },
-      heart: { x: cx + w * 0.42, y: cy - h * 0.05 },
+      // The wave heart. With a head it floats clear of it, just above the
+      // headphone on the side she waves on (her waving mitten is to the right).
+      heart: head ? { x: cx + w * 0.51, y: cy - h * 0.06 } : { x: cx + w * 0.42, y: cy - h * 0.05 },
       // The error cloud's top, and where its three drops start and end.
       cloudTop: head
         ? { x: cx, y: cloudTop, dropTop: cloudTop + height * 0.06, dropBottom: cloudTop + height * 0.12 }
