@@ -89,7 +89,8 @@
         size: { width: 512, height: 640 },
         // Her art comes from scripts/buffy-art (npm run art:buffy). The base is
         // her torso and boots; the head is its own layer over her outfit, and a
-        // pose's front part (her raised mittens) goes over the head.
+        // pose's front part (her mittens in front, and what they hold) goes over
+        // the head.
         base: 'buffy/base.svg',
         head: 'buffy/head.svg',
         poses: buffyPoseFiles,
@@ -100,6 +101,11 @@
           flustered: 'buffy/poses/flustered-front.svg',
           tapping: 'buffy/poses/tapping-front.svg',
           waiting: 'buffy/poses/waiting-front.svg',
+          typingLeft: 'buffy/poses/typingLeft-front.svg',
+          typingRight: 'buffy/poses/typingRight-front.svg',
+          reading: 'buffy/poses/reading-front.svg',
+          tea: 'buffy/poses/tea-front.svg',
+          gardening: 'buffy/poses/gardening-front.svg',
         },
         compactPose: 'idle',
         // Thumbnails are wide and short (150x64): a square crop keeps the head

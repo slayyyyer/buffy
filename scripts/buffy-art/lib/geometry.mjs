@@ -125,3 +125,21 @@ export const IDLE_HANDS = [IDLE_ARM.hand, flip(IDLE_ARM.hand)];
 // chin, clear of the screen and its bezel. The arm is as short as those rules
 // allow.
 export const RAISED_ARM = { shoulder: { x: 185, y: 471 }, hand: { x: 94, y: 395 } };
+
+// ---------------------------------------------------------------- the sleeves
+// Her left puff sleeve as her default dress draws it, in reference pixels: the
+// puff, and the outer edge of the ruffle round it, scallop by scallop and then
+// its straight inner end. Each is a curve towards the point between its ends.
+const PUFF = { x: 231, y: 302, r: 20 };
+const RUFFLE = [[211, 295], [206.5, 300.5], [211, 305], [207.5, 310.5], [213.5, 313.5], [212.5, 319.5], [219, 320], [220.5, 325.5], [226.5, 323.5], [230, 328], [235.5, 323], [236.25, 320.25], [237, 317.5]];
+
+// The sleeve's edge on the canvas, as points less than half a unit apart.
+export function sleeveEdge() {
+  const puff = Array.from({ length: 360 }, (_, k) => (k * Math.PI) / 180).map((t) => [PUFF.x + PUFF.r * Math.cos(t), PUFF.y + PUFF.r * Math.sin(t)]);
+  const ruffle = [];
+  for (let i = 0; i + 2 < RUFFLE.length; i += 2) {
+    const [from, by, to] = RUFFLE.slice(i, i + 3);
+    for (let t = 0; t <= 1; t += 1 / 32) ruffle.push([0, 1].map((axis) => (1 - t) ** 2 * from[axis] + 2 * (1 - t) * t * by[axis] + t ** 2 * to[axis]));
+  }
+  return [...puff, ...ruffle].map(toCanvas);
+}

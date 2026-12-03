@@ -3,7 +3,7 @@
 // its shoulder and hand, in canvas units.
 import { felt } from './felt.mjs';
 import { blurFilter, n, pt, stops, uid } from './svg.mjs';
-import { REF, SCALE, toRef } from './geometry.mjs';
+import { PAST_FUZZ, REF, SCALE, flip, sleeveEdge, toRef } from './geometry.mjs';
 import { arms } from './palette.mjs';
 
 // The arm's thickness: a capsule 22 reference pixels in radius.
@@ -51,7 +51,8 @@ ${blurFilter(`${id}Soft`, 2.2)}
   return { markup, mitten: { x: hand.x, y: hand.y, r: n(RADIUS * SCALE) } };
 }
 
-// Cuts an arm in two: the part behind her head and the part in front of it.
+// Cuts an arm in two: the part that stays behind her outfit and head, and the
+// part that goes in front of them.
 // The cut goes outside the arm's felt filter, so the felt is worked out once
 // over the whole arm and the two halves match where they meet. The back half
 // reaches UNDERLAP canvas units (not reference pixels: the cut is drawn on the
@@ -68,4 +69,58 @@ export function cut(markup, frontClipPath) {
     back: `<defs>${back}</defs><g mask="url(#${id}Back)">${markup}</g>`,
     front: `<defs><clipPath id="${id}Front"><path d="${frontClipPath}"/></clipPath></defs><g clip-path="url(#${id}Front)">${markup}</g>`,
   };
+}
+
+// ---------------------------------------------------------------- outlines for cut()
+// In an arm's own directions a point is [along, across]: along the arm, from
+// the hand towards the shoulder, and across it.
+function directions({ shoulder, hand }) {
+  const turn = Math.atan2(shoulder.y - hand.y, shoulder.x - hand.x);
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  return {
+    from: ({ x, y }) => [(x - hand.x) * cos + (y - hand.y) * sin, (y - hand.y) * cos - (x - hand.x) * sin],
+    to: ([along, across]) => [hand.x + along * cos - across * sin, hand.y + along * sin + across * cos],
+  };
+}
+
+// How far an outline stands off the mitten and the arm's sides, so their felt
+// fuzz comes too.
+const STAND_OFF = PAST_FUZZ * SCALE;
+
+// The outline round a mitten. Its top, towards the shoulder, is a half circle
+// as wide as the arm, which meets the arm's sides smoothly, so the mitten looks
+// as round there as at its end. The rest is a box that stands off the mitten.
+export function around(placing, r) {
+  const { to } = directions(placing);
+  const off = r + STAND_OFF;
+  const top = Array.from({ length: 33 }, (_, k) => (Math.PI * k) / 32).map((t) => [r * Math.sin(t), r * Math.cos(t)]);
+  return `M${[[-off, off], [0, off], ...top, [0, -off], [-off, -off]].map((p) => pt(to(p))).join(' L')} Z`;
+}
+
+// The outline round the part of an arm that has come out of her puff sleeve: it
+// runs along the sleeve's edge, so the arm looks tucked into the sleeve though
+// it goes in front of her skirt. It keeps CLEAR of the edge, since the gold line
+// round the sleeve's ruffle reaches 0.52 past it.
+const CLEAR = 0.7;
+export function pastSleeve(placing, r) {
+  const { from, to } = directions(placing);
+  const { shoulder, hand } = placing;
+  const off = r + STAND_OFF;
+  const step = off / 64;
+  const sleeve = sleeveEdge().map((p) => from(shoulder.x < 256 ? p : flip(p)));
+  // Beside the sleeve it runs up to just short of the shoulder.
+  const beside = Math.hypot(shoulder.x - hand.x, shoulder.y - hand.y) - 1;
+  const line = Array.from({ length: 129 }, (_, k) => off - k * step).map((across) => {
+    const edge = sleeve.filter((p) => Math.abs(p[1] - across) <= step).map(([along]) => along - CLEAR);
+    return [Math.min(beside, ...edge), across];
+  });
+  return `M${[[-off, off], ...line, [-off, -off]].map((p) => pt(to(p))).join(' L')} Z`;
+}
+
+// An arm whose mitten goes in front of her outfit, and of whatever it holds,
+// while the rest stays under her outfit: drawn whole and cut round its mitten,
+// or along another outline.
+export function reach(placing, outline = around) {
+  const { markup, mitten } = arm({ ...placing, seed: 8 });
+  return { ...cut(markup, outline(placing, mitten.r)), mitten };
 }

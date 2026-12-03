@@ -4,6 +4,7 @@ import fs from 'node:fs';
 
 import { loadClassic } from './helpers/classic.js';
 import { clearOfHead, distanceToBox, inside, segmentDistance } from './helpers/buffy-head.js';
+import { covers, cutRound, partOf, shapesIn, share } from './helpers/svg-shapes.js';
 import { drawAll } from '../scripts/buffy-art/draw.mjs';
 import * as palette from '../scripts/buffy-art/lib/palette.mjs';
 import { arm, cut } from '../scripts/buffy-art/lib/arms.mjs';
@@ -17,7 +18,6 @@ import {
   IDLE_ARM,
   IDLE_HANDS,
   MIRROR,
-  PAST_FUZZ,
   PIXEL_GRID,
   RAISED_ARM,
   REF,
@@ -25,6 +25,7 @@ import {
   SCREEN,
   flip,
   headOutline,
+  sleeveEdge,
   toCanvas,
 } from '../scripts/buffy-art/lib/geometry.mjs';
 import poses from '../scripts/buffy-art/poses/index.mjs';
@@ -36,8 +37,15 @@ const buffy = JSON.parse(JSON.stringify(manifest.characters.find((c) => c.id ===
 // The poses that raise a mitten in front of her head, and how many each raises.
 // Every other pose keeps its hands below her chin.
 const RAISED = { wave: 1, celebrate: 2, happy: 2, flustered: 2, tapping: 1 };
-// The poses besides idle, wave and celebrate that use her arms alone, with no prop.
-const ARM_ONLY = ['happy', 'sleepy', 'flustered', 'tapping', 'squish', 'waiting'];
+// What each pose holds, and the mittens that hold it: the left or the right
+// one, as the viewer sees her. Typing holds its keyboard by the pressing one.
+const HOLDS = {
+  typingLeft: { keyboard: ['left'] },
+  typingRight: { keyboard: ['right'] },
+  reading: { book: ['left', 'right'] },
+  tea: { teacup: ['right'] },
+  gardening: { plant: ['left'], wateringCan: ['right'] },
+};
 // Every colour of her felt.
 const feltColours = new Set(Object.values(palette).flatMap((part) => Object.values(part).flat()));
 
@@ -68,18 +76,18 @@ function clippedIds(svg) {
 }
 
 // Every arm drawn in an SVG, on the canvas: its shoulder and hand (the middles
-// of its capsule's two round ends) and its radius. An arm drawn again with a
-// <use> mirrored across her centre line counts as an arm of its own.
+// of its capsule's two round ends), its radius and its group's id. An arm drawn
+// again with a <use> mirrored across her centre line counts as an arm of its own.
 function armsIn(svg) {
   const pattern = /<g id="([^"]+)" transform="[^"]+">\s*<g filter="[^"]+">(<g transform="translate\([^"]+">)\s*<path d="M(\S+) -22 L(\S+) -22 A(\S+) /g;
   const byId = new Map();
   for (const [, id, placed, hand, shoulder, r] of svg.matchAll(pattern)) {
-    byId.set(id, { hand: onCanvas(placed, [Number(hand), 0]), shoulder: onCanvas(placed, [Number(shoulder), 0]), r: Number(r) * SCALE });
+    byId.set(id, { id, hand: onCanvas(placed, [Number(hand), 0]), shoulder: onCanvas(placed, [Number(shoulder), 0]), r: Number(r) * SCALE });
   }
   const mirrored = [...svg.matchAll(/<use href="#([^"]+)" xlink:href="#\1" transform="([^"]+)"\/>/g)]
     .filter(([, id, transform]) => byId.has(id) && transform === FLIP)
     .map(([, id]) => byId.get(id))
-    .map(({ hand, shoulder, r }) => ({ hand: flip(hand), shoulder: flip(shoulder), r }));
+    .map(({ id, hand, shoulder, r }) => ({ id, hand: flip(hand), shoulder: flip(shoulder), r }));
   return [...byId.values(), ...mirrored];
 }
 
@@ -98,6 +106,37 @@ const aboveChin = corners(ABOVE_CHIN);
 const raised = (hand) => inside(hand, aboveChin);
 const raisedArms = (svg) => armsIn(svg).filter(({ hand }) => raised(hand));
 const at = ({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`;
+
+// The sides of a closed outline, and its points, one at least every unit.
+const edges = (points) => points.map((a, i) => [a, points[(i + 1) % points.length]]);
+const dense = (points) => edges(points).flatMap(([a, b]) => {
+  const steps = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y));
+  return Array.from({ length: steps }, (_, k) => ({ x: a.x + ((b.x - a.x) * k) / steps, y: a.y + ((b.y - a.y) * k) / steps }));
+});
+
+// The screen's outline, and how far its bezel reaches past it: the bezel is a
+// stroke round the outline, as the head draws it.
+const screen = corners(SCREEN);
+function bezelOf(all) {
+  const stroke = all.get('head.svg').match(new RegExp(`<path d="${SCREEN}" fill="([^"]+)" stroke="\\1" stroke-width="(\\S+)"`));
+  assert.ok(stroke, 'the head draws a bezel round the screen');
+  return Number(stroke[2]) / 2;
+}
+
+// A pose's drawings: its back part and, when it has one, its front part.
+const partsOf = (all, name) => [`poses/${name}.svg`, `poses/${name}-front.svg`].filter((rel) => all.has(rel)).map((rel) => all.get(rel));
+
+// The arms of a pose, each once: a cut arm is drawn in both parts.
+function armsOf(all, name) {
+  const arms = partsOf(all, name).flatMap(armsIn);
+  return [...new Map(arms.map((one) => [`${at(one.shoulder)} ${at(one.hand)}`, one])).values()];
+}
+
+// What a drawing shows besides her arms: its props and their trimmings.
+function propsIn(svg) {
+  const arms = new Set(armsIn(svg).map(({ id }) => id));
+  return shapesIn(svg).filter(({ ids }) => !ids.some((id) => arms.has(id)));
+}
 
 // Points round a circle, or round the arc between two angles.
 function ring({ x, y }, r, from = 0, to = 2 * Math.PI) {
@@ -249,13 +288,9 @@ test('the art script draws wave and celebrate', async () => {
   }
 });
 
-test('the art script draws the arm-only poses', async () => {
+test('the art script draws every pose', async () => {
   const all = await drawAll();
-  for (const pose of ARM_ONLY) {
-    assert.ok(all.has(`poses/${pose}.svg`), `poses/${pose}.svg`);
-    // A raised mitten crosses in front of her head, so its pose has a front part too.
-    if (RAISED[pose]) assert.ok(all.has(`poses/${pose}-front.svg`), `poses/${pose}-front.svg`);
-  }
+  for (const pose of buffy.supportedPoses) assert.ok(all.has(`poses/${pose}.svg`), pose);
 });
 
 test('each pose raises the mittens it should in front of her head, and keeps the rest below her chin', async () => {
@@ -305,16 +340,21 @@ test("her raised arms' shoulders are tucked into the sleeves of her default dres
 
 test('an arm cut in two shows its whole mitten in front, and keeps its shoulder under her outfit', async () => {
   const all = await drawAll();
-  // Every raised arm is cut along her chin, and both of waiting's round their mittens.
-  for (const [name, count] of Object.entries({ ...RAISED, waiting: 2 })) {
-    const front = all.get(`poses/${name}-front.svg`) ?? '';
-    // What each cut lets through into the front part.
-    const cuts = [...front.matchAll(/<clipPath id="[^"]+Front"><path d="([^"]+)"\/>/g)].map(([, d]) => corners(d));
+  // Any arm drawn in a front part is one cut in two, whichever pose it is in.
+  for (const rel of [...all.keys()].filter((one) => one.endsWith('-front.svg'))) {
+    const [back, front] = [all.get(rel.replace('-front', '')), all.get(rel)];
+    const [, name] = rel.match(/^poses\/(.+)-front\.svg$/);
     const arms = armsIn(front);
-    assert.equal(arms.length, count, `${name} draws ${count} arms in front`);
-    for (const { shoulder, hand, r } of arms) {
-      const through = cuts.find((outline) => inside(hand, outline));
-      assert.ok(through, `${name}: the mitten at ${at(hand)} is not in front`);
+    assert.ok(arms.length, `${name} draws no arm in front`);
+    const up = arms.filter(({ hand }) => raised(hand)).length;
+    assert.equal(up, RAISED[name] ?? 0, `${name} raises ${up} arms in front`);
+    for (const { id, shoulder, hand, r } of arms) {
+      // What its cut lets through into the front part, and leaves out of the back one.
+      const line = cutRound(front, id, 'clip-path');
+      assert.ok(line, `${name}: the arm to ${at(hand)} is in front whole`);
+      assert.equal(cutRound(back, id, 'mask'), line, `${name}: the arm to ${at(hand)} is cut along another line in the back part`);
+      const through = corners(line);
+      assert.ok(inside(hand, through), `${name}: the mitten at ${at(hand)} is not in front`);
       for (const p of ring(hand, r - 0.1)) assert.ok(inside(p, through), `${name}: the mitten at ${at(hand)} is cut off at ${at(p)}`);
       // The shoulder's round end, the half circle away from the hand, is never
       // drawn over her outfit or her head.
@@ -326,18 +366,41 @@ test('an arm cut in two shows its whole mitten in front, and keeps its shoulder 
   }
 });
 
+test('an arm in front comes out from under her sleeve: only its mitten may cover one', async () => {
+  const all = await drawAll();
+  // Her default dress's puff sleeves, as drawn.
+  const sleeves = shapesIn(all.get(`outfits/${buffy.defaultLook.outfit}.svg`)).filter(({ ids }) => ids.includes('sleeve'));
+  // The edge an arm is cut along is theirs.
+  const drawn = sleeves.flatMap(({ outlines }) => outlines.flatMap((points) => points.slice(1).map((b, i) => [points[i], b])));
+  for (const p of sleeveEdge()) {
+    const gap = Math.min(...drawn.map(([a, b]) => segmentDistance(p, a, b)));
+    assert.ok(gap < 0.1, `the sleeve's edge at ${at(p)} is ${gap.toFixed(2)} from the sleeve the dress draws`);
+  }
+  for (const rel of [...all.keys()].filter((one) => one.endsWith('-front.svg'))) {
+    const front = all.get(rel);
+    for (const { id, shoulder, hand, r } of armsIn(front)) {
+      const through = corners(cutRound(front, id, 'clip-path') ?? '');
+      const length = Math.hypot(shoulder.x - hand.x, shoulder.y - hand.y);
+      const [dx, dy] = [(shoulder.x - hand.x) / length, (shoulder.y - hand.y) / length];
+      for (let along = 0; along <= length; along += 1) {
+        for (let across = -r; across <= r; across += 1) {
+          const p = { x: hand.x + along * dx - across * dy, y: hand.y + along * dy + across * dx };
+          // Her head hides what is above her chin.
+          if (Math.hypot(p.x - hand.x, p.y - hand.y) <= r || raised(p) || !inside(p, through)) continue;
+          assert.ok(!sleeves.some((shape) => covers(shape, p)), `${rel}: the arm to ${at(hand)} is in front of a sleeve at ${at(p)}`);
+        }
+      }
+    }
+  }
+});
+
 test('the cut along her chin runs below her head, clear of its felt fuzz', () => {
-  // Her rim's outline, a point at least every unit. It must all lie above the
-  // cut, at least PAST_FUZZ reference pixels from it, so the felt fuzz round
-  // her rim never reaches the cut; the cut's own corners must keep as far off.
+  // Her rim must all lie above the cut, at least 3 reference pixels from it, so
+  // the felt fuzz round her rim never reaches the cut; the cut's own corners
+  // must keep as far off.
   const rim = headOutline().map(toCanvas);
-  const edges = (points) => points.map((a, i) => [a, points[(i + 1) % points.length]]);
-  const along = edges(rim).flatMap(([a, b]) => {
-    const steps = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y));
-    return Array.from({ length: steps }, (_, k) => ({ x: a.x + ((b.x - a.x) * k) / steps, y: a.y + ((b.y - a.y) * k) / steps }));
-  });
-  const fuzz = PAST_FUZZ * SCALE - 0.01; // the cut's corners are written to 0.01
-  for (const p of along) {
+  const fuzz = 3 * SCALE - 0.01; // the cut's corners are written to 0.01
+  for (const p of dense(rim)) {
     assert.ok(raised(p), `her rim at ${at(p)} is below the cut`);
     const clear = Math.min(...edges(aboveChin).map(([a, b]) => segmentDistance(p, a, b)));
     assert.ok(clear >= fuzz, `her rim at ${at(p)} is ${clear.toFixed(2)} from the cut`);
@@ -370,28 +433,105 @@ test('the cuff runs as far in from the shoulder on a long arm as on the idle arm
 
 test('no arm reaches the screen or its bezel', async () => {
   const all = await drawAll();
-  // The bezel is a stroke round the screen's outline, as the head draws it.
-  const stroke = all.get('head.svg').match(new RegExp(`<path d="${SCREEN}" fill="([^"]+)" stroke="\\1" stroke-width="(\\S+)"`));
-  assert.ok(stroke, 'the head draws a bezel round the screen');
-  const bezel = Number(stroke[2]) / 2;
-  const screen = corners(SCREEN);
-  // The screen's outline, a point at least every unit.
-  const outline = screen.flatMap((a, i) => {
-    const b = screen[(i + 1) % screen.length];
-    const steps = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y));
-    return Array.from({ length: steps }, (_, k) => ({ x: a.x + ((b.x - a.x) * k) / steps, y: a.y + ((b.y - a.y) * k) / steps }));
-  });
+  const bezel = bezelOf(all);
+  const outline = dense(screen);
   for (const name of Object.keys(poses)) {
-    // Both parts of the pose, each arm once: a cut arm is in both.
-    const parts = [`poses/${name}.svg`, `poses/${name}-front.svg`].map((rel) => all.get(rel) ?? '');
-    const arms = new Map(parts.flatMap(armsIn).map((a) => [`${at(a.shoulder)} ${at(a.hand)}`, a]));
-    assert.equal(arms.size, 2, `${name} draws her two arms`);
-    for (const { shoulder, hand, r } of arms.values()) {
+    const arms = armsOf(all, name);
+    assert.equal(arms.length, 2, `${name} draws her two arms`);
+    for (const { shoulder, hand, r } of arms) {
       assert.ok(!inside(hand, screen) && !inside(shoulder, screen), `${name}: an arm ends on the screen`);
       const gap = Math.min(...outline.map((p) => segmentDistance(p, shoulder, hand))) - r - bezel;
       assert.ok(gap > 0, `${name}: the arm to ${at(hand)} reaches ${(-gap).toFixed(1)} onto the screen's bezel`);
     }
   }
+});
+
+test('no prop reaches the screen or its bezel, and every prop stays on the canvas', async () => {
+  const all = await drawAll();
+  for (const [name, props] of Object.entries(HOLDS)) {
+    const front = all.get(`poses/${name}-front.svg`) ?? '';
+    for (const prop of Object.keys(props)) assert.ok(partOf(front, prop), `${name} draws no ${prop} in front`);
+  }
+  // Her face is drawn over a pose's front part, so whatever a pose draws
+  // besides her arms, in either part, keeps off the screen and its bezel, with
+  // 2 units to spare for its felt fuzz.
+  const off = bezelOf(all) + 2;
+  for (const name of Object.keys(poses)) {
+    for (const shape of partsOf(all, name).flatMap(propsIn)) {
+      const { ids, outlines, half } = shape;
+      const what = `${name}'s ${ids.join(' ')}`;
+      assert.ok(!covers(shape, FACE_BOX), `${what} covers the middle of the screen`);
+      for (const p of outlines.flat()) {
+        assert.ok(p.x - half >= 0 && p.x + half <= 512 && p.y - half >= 0 && p.y + half <= 640, `${what} leaves the canvas at ${at(p)}`);
+        const gap = inside(p, screen) ? 0 : Math.min(...edges(screen).map(([a, b]) => segmentDistance(p, a, b)));
+        assert.ok(gap > off + half, `${what} comes within ${(gap - half).toFixed(1)} of the screen at ${at(p)}`);
+      }
+    }
+  }
+});
+
+test('the keyboard is the same drawing in both typing poses, and her hands are not', async () => {
+  const all = await drawAll();
+  // She swaps between the two several times a second: if the keyboard's place
+  // or its grain differed, it would shimmer.
+  const [left, right] = ['typingLeft', 'typingRight'].map((name) => partOf(all.get(`poses/${name}-front.svg`) ?? '', 'keyboard'));
+  assert.ok(left && right, 'both typing poses draw a keyboard');
+  // assert.ok, not assert.deepEqual: a failure says so instead of printing both drawings.
+  assert.ok(JSON.stringify(left) === JSON.stringify(right), 'the keyboard is drawn differently in the two typing poses');
+  // Only her hands move: one is down and the other up, and they swap.
+  const hands = ['typingLeft', 'typingRight'].map((name) => armsOf(all, name).map(({ hand }) => hand).sort((p, q) => p.x - q.x));
+  for (const i of [0, 1]) assert.notEqual(at(hands[0][i]), at(hands[1][i]), 'a hand stays where it was');
+  assert.ok(hands[0][0].y > hands[0][1].y, "typingLeft's left hand is down and its right hand up");
+  assert.ok(hands[1][1].y > hands[1][0].y, "typingRight's right hand is down and its left hand up");
+});
+
+test('each prop is held: its mittens rest over it, and no other touches it', async () => {
+  const all = await drawAll();
+  for (const [name, props] of Object.entries(HOLDS)) {
+    const front = all.get(`poses/${name}-front.svg`) ?? '';
+    for (const [prop, holders] of Object.entries(props)) {
+      const drawn = propsIn(front).filter(({ ids }) => ids.includes(prop));
+      assert.ok(drawn.length, `${name} draws no ${prop} in front`);
+      for (const side of ['left', 'right']) {
+        const [one, ...more] = armsOf(all, name).filter(({ hand }) => (hand.x < 256) === (side === 'left'));
+        assert.ok(one && !more.length, `${name} has one ${side} mitten`);
+        const { id, hand, r } = one;
+        const over = share({ ...hand, r }, drawn);
+        if (!holders.includes(side)) {
+          assert.equal(over, 0, `${name}: ${(100 * over).toFixed(0)}% of the ${side} mitten at ${at(hand)} is on the ${prop}`);
+          continue;
+        }
+        // A fair part of the mitten is over it, and drawn after it, where a hand would be.
+        assert.ok(over >= 0.2, `${name}: only ${(100 * over).toFixed(0)}% of the ${side} mitten at ${at(hand)} is over the ${prop}`);
+        assert.ok(front.indexOf(`<g id="${id}"`) > front.indexOf(`<g id="${prop}"`), `${name}: the ${side} mitten is behind the ${prop}`);
+      }
+    }
+  }
+});
+
+test('her tea steams from its cup and her watering can drips from its rose, in felt', async () => {
+  const all = await drawAll();
+  // The box round a part, as drawn.
+  const boxOf = (name, id) => {
+    const front = all.get(`poses/${name}-front.svg`) ?? '';
+    const points = shapesIn(front).filter(({ ids }) => ids.includes(id)).flatMap(({ outlines, half }) => outlines.flat().map((p) => ({ ...p, half })));
+    assert.ok(points.length, `${name} draws no ${id}`);
+    assert.ok(partOf(front, id).refers.some(([, text]) => text.includes('<feTurbulence')), `${name}'s ${id} is not felted`);
+    return {
+      left: Math.min(...points.map((p) => p.x - p.half)),
+      right: Math.max(...points.map((p) => p.x + p.half)),
+      top: Math.min(...points.map((p) => p.y - p.half)),
+      bottom: Math.max(...points.map((p) => p.y + p.half)),
+    };
+  };
+  const [cup, steam] = [boxOf('tea', 'teacup'), boxOf('tea', 'steam')];
+  assert.ok(Math.abs(steam.bottom - cup.top) < 6, `the steam starts ${(cup.top - steam.bottom).toFixed(1)} above the cup`);
+  assert.ok(steam.left > cup.left && steam.right < cup.right, 'the steam is not over the cup');
+  assert.ok(cup.top - steam.top > 30, `the steam rises only ${(cup.top - steam.top).toFixed(1)}`);
+  const [rose, drops] = [boxOf('gardening', 'rose'), boxOf('gardening', 'drops')];
+  assert.ok(Math.abs(drops.top - rose.bottom) < 6, `the drops start ${(drops.top - rose.bottom).toFixed(1)} below the rose`);
+  assert.ok(drops.left < rose.right && drops.right > rose.left, 'the drops do not fall from the rose');
+  assert.ok(drops.bottom - rose.bottom > 30, `the drops fall only ${(drops.bottom - rose.bottom).toFixed(1)}`);
 });
 
 // The curves in the group with this id, as points along each: every path in

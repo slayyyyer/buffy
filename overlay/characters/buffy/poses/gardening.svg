@@ -1,28 +1,78 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 640" width="512" height="640"><defs><linearGradient id="armPlush" x1="0" y1="0" x2="0.3" y2="1"><stop stop-color="#ffd0e1"/><stop offset=".5" stop-color="#ff82b1"/><stop offset="1" stop-color="#ee4382"/></linearGradient></defs>
-  <g id="pose-gardening" stroke-linecap="round" stroke-linejoin="round">
-    <!-- left arm holding a little pot -->
-    <path d="M146 402 C134 432 140 462 160 480" stroke="#7a1645" stroke-width="18"/>
-    <path d="M146 402 C134 432 140 462 160 480" stroke="url(#armPlush)" stroke-width="10"/>
-    <!-- right arm with watering can -->
-    <path d="M366 402 C390 424 398 454 392 478" stroke="#7a1645" stroke-width="18"/>
-    <path d="M366 402 C390 424 398 454 392 478" stroke="url(#armPlush)" stroke-width="10"/>
-    <!-- pot and sprout -->
-    <g transform="translate(146 502)">
-      <path d="M-28 -6 H28 L20 32 H-20 Z" fill="#d19a7a" stroke="#7a1645" stroke-width="6" stroke-linejoin="round"/>
-      <path d="M-30 -6 H30" stroke="#7a1645" stroke-width="6"/>
-      <path d="M0 -8 C0 -28 -10 -40 -20 -44 C-12 -54 4 -50 8 -32 C8 -20 4 -10 0 -8 Z" fill="#9fbb92" stroke="#4f6b4b" stroke-width="4"/>
-      <path d="M0 -10 C4 -26 18 -34 26 -34 C24 -20 12 -12 0 -10 Z" fill="#b6d2a8" stroke="#4f6b4b" stroke-width="4"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 640" width="512" height="640">
+<defs><mask id="cut1lu1dewBack" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="640"><rect width="512" height="640" fill="#fff"/><path d="M143.29 561.66 L163.47 536.19 L160.42 533.76 L162.05 531.48 L163.45 529.05 L164.61 526.49 L165.51 523.83 L166.14 521.1 L166.51 518.32 L166.6 515.51 L166.41 512.71 L165.95 509.94 L165.22 507.23 L164.23 504.61 L162.99 502.09 L161.5 499.71 L159.79 497.48 L157.87 495.43 L155.76 493.58 L153.48 491.95 L151.05 490.55 L148.49 489.39 L145.83 488.49 L143.1 487.86 L140.32 487.49 L137.51 487.4 L134.71 487.59 L131.94 488.05 L129.23 488.78 L126.61 489.77 L124.09 491.01 L121.71 492.5 L119.48 494.21 L117.43 496.13 L115.58 498.24 L112.53 495.81 L92.34 521.29 Z" fill="#000" stroke="#fff" stroke-width="6"/></mask></defs><g mask="url(#cut1lu1dewBack)"><defs>
+<filter id="arm590s8rFelt" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="2" seed="8" result="fib"/>
+<feDisplacementMap in="SourceGraphic" in2="fib" scale="1" xChannelSelector="R" yChannelSelector="G" result="fz"/>
+<feGaussianBlur in="fz" stdDeviation="6" result="soft"/>
+<feOffset in="soft" dx="-3.6" dy="-4.5" result="up"/>
+<feComposite in="fz" in2="up" operator="out" result="lowEdge"/>
+<feFlood flood-color="#a41d50" flood-opacity="0.45"/>
+<feComposite in2="lowEdge" operator="in" result="shade"/>
+<feOffset in="soft" dx="2.7" dy="3.6" result="down"/>
+<feComposite in="fz" in2="down" operator="out" result="highEdge"/>
+<feFlood flood-color="#fff4f8" flood-opacity="0.38"/>
+<feComposite in2="highEdge" operator="in" result="shine"/>
+<feGaussianBlur in="fz" stdDeviation="2.7" result="tight"/>
+<feComposite in="fz" in2="tight" operator="out" result="edge"/>
+<feFlood flood-color="#a41d50" flood-opacity="0.2"/>
+<feComposite in2="edge" operator="in" result="rimShade"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="15" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.98  0 0 0.35 0 -0.2" result="hi"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.6  0 0 0 0 0.12  0 0 0 0 0.3  0 -0.42 0 0 0.18" result="lo"/>
+<feMerge result="tex"><feMergeNode in="fz"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/></feMerge>
+<feComposite in="tex" in2="fz" operator="in"/>
+</filter>
+<filter id="arm590s8rSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+<clipPath id="arm590s8rClip"><path d="M-26.01 -22 L26.01 -22 A22 22 0 0 1 26.01 22 L-26.01 22 A22 22 0 0 1 -26.01 -22 Z"/></clipPath>
+<radialGradient id="arm590s8rMitten" cx=".3" cy=".32" r=".8"><stop offset="0" stop-color="#fbd2e1"/><stop offset=".55" stop-color="#f4aac4"/><stop offset="1" stop-color="#e88bae"/></radialGradient>
+<linearGradient id="arm590s8rCuff" gradientUnits="userSpaceOnUse" x1="0" y1="-22" x2="0" y2="22"><stop offset="0" stop-color="#f26c9c"/><stop offset=".5" stop-color="#e4437a"/><stop offset="1" stop-color="#c92f67"/></linearGradient>
+</defs>
+<g id="arm590s8r" transform="matrix(1.3 0 0 1.3 -110.6 53)">
+  <g filter="url(#arm590s8rFelt)"><g transform="translate(207.38 335.77) rotate(-51.6)">
+    <path d="M-26.01 -22 L26.01 -22 A22 22 0 0 1 26.01 22 L-26.01 22 A22 22 0 0 1 -26.01 -22 Z" fill="url(#arm590s8rMitten)"/>
+    <g clip-path="url(#arm590s8rClip)">
+      <path d="M20.01 -30 Q13.01 -22.5 19.51 -15 Q12.51 -7.5 19.51 0 Q12.51 7.5 19.51 15 Q13.01 22.5 20.01 30 L61.01 30 L61.01 -30 Z" fill="url(#arm590s8rCuff)"/>
+      <path d="M20.01 -30 Q13.01 -22.5 19.51 -15 Q12.51 -7.5 19.51 0 Q12.51 7.5 19.51 15 Q13.01 22.5 20.01 30" fill="none" stroke="#fa9abd" stroke-width="1.5" opacity=".65"/>
     </g>
-    <ellipse cx="162" cy="492" rx="17" ry="15" fill="url(#armPlush)" stroke="#7a1645" stroke-width="7"/>
-    <!-- watering can -->
-    <g transform="translate(392 492)">
-      <rect x="-24" y="-8" width="44" height="34" rx="10" fill="#9fb9c9" stroke="#7a1645" stroke-width="6"/>
-      <path d="M-24 -2 C-44 -10 -52 -24 -54 -34" fill="none" stroke="#7a1645" stroke-width="6"/>
-      <path d="M-54 -34 L-68 -40" stroke="#7a1645" stroke-width="6" stroke-linecap="round"/>
-      <path d="M20 2 C36 0 40 14 26 20" fill="none" stroke="#7a1645" stroke-width="6"/>
-      <path d="M-58 -38 Q-64 -50 -70 -52 M-58 -38 Q-52 -52 -46 -54" stroke="#a9d4e8" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="-36.01" cy="-10" rx="7" ry="4.5" fill="#fff" opacity=".35" filter="url(#arm590s8rSoft)"/>
+  </g></g>
+</g></g>
+<defs><mask id="cut1l5sqo8Back" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="640"><rect width="512" height="640" fill="#fff"/><path d="M411.07 474.99 L384.03 456.96 L381.86 460.2 L379.46 458.76 L376.92 457.57 L374.27 456.62 L371.55 455.94 L368.77 455.53 L365.97 455.4 L363.17 455.54 L360.39 455.96 L357.67 456.64 L355.03 457.59 L352.49 458.79 L350.09 460.24 L347.83 461.91 L345.76 463.8 L343.87 465.88 L342.2 468.14 L340.76 470.54 L339.57 473.08 L338.62 475.73 L337.94 478.45 L337.53 481.23 L337.4 484.03 L337.54 486.83 L337.96 489.61 L338.64 492.33 L339.59 494.97 L340.79 497.51 L342.24 499.91 L343.91 502.17 L345.8 504.24 L347.88 506.13 L350.14 507.8 L347.97 511.04 L375.01 529.07 Z" fill="#000" stroke="#fff" stroke-width="6"/></mask></defs><g mask="url(#cut1l5sqo8Back)"><defs>
+<filter id="armck47qwFelt" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="2" seed="8" result="fib"/>
+<feDisplacementMap in="SourceGraphic" in2="fib" scale="1" xChannelSelector="R" yChannelSelector="G" result="fz"/>
+<feGaussianBlur in="fz" stdDeviation="6" result="soft"/>
+<feOffset in="soft" dx="-3.6" dy="-4.5" result="up"/>
+<feComposite in="fz" in2="up" operator="out" result="lowEdge"/>
+<feFlood flood-color="#a41d50" flood-opacity="0.45"/>
+<feComposite in2="lowEdge" operator="in" result="shade"/>
+<feOffset in="soft" dx="2.7" dy="3.6" result="down"/>
+<feComposite in="fz" in2="down" operator="out" result="highEdge"/>
+<feFlood flood-color="#fff4f8" flood-opacity="0.38"/>
+<feComposite in2="highEdge" operator="in" result="shine"/>
+<feGaussianBlur in="fz" stdDeviation="2.7" result="tight"/>
+<feComposite in="fz" in2="tight" operator="out" result="edge"/>
+<feFlood flood-color="#a41d50" flood-opacity="0.2"/>
+<feComposite in2="edge" operator="in" result="rimShade"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="15" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.98  0 0 0.35 0 -0.2" result="hi"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.6  0 0 0 0 0.12  0 0 0 0 0.3  0 -0.42 0 0 0.18" result="lo"/>
+<feMerge result="tex"><feMergeNode in="fz"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/></feMerge>
+<feComposite in="tex" in2="fz" operator="in"/>
+</filter>
+<filter id="armck47qwSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+<clipPath id="armck47qwClip"><path d="M-16.64 -22 L16.64 -22 A22 22 0 0 1 16.64 22 L-16.64 22 A22 22 0 0 1 -16.64 -22 Z"/></clipPath>
+<radialGradient id="armck47qwMitten" cx=".3" cy=".32" r=".8"><stop offset="0" stop-color="#fbd2e1"/><stop offset=".55" stop-color="#f4aac4"/><stop offset="1" stop-color="#e88bae"/></radialGradient>
+<linearGradient id="armck47qwCuff" gradientUnits="userSpaceOnUse" x1="0" y1="-22" x2="0" y2="22"><stop offset="0" stop-color="#f26c9c"/><stop offset=".5" stop-color="#e4437a"/><stop offset="1" stop-color="#c92f67"/></linearGradient>
+</defs>
+<g id="armck47qw" transform="matrix(1.3 0 0 1.3 -110.6 53)">
+  <g filter="url(#armck47qwFelt)"><g transform="translate(352.77 322.31) rotate(-146.31) scale(1 -1)">
+    <path d="M-16.64 -22 L16.64 -22 A22 22 0 0 1 16.64 22 L-16.64 22 A22 22 0 0 1 -16.64 -22 Z" fill="url(#armck47qwMitten)"/>
+    <g clip-path="url(#armck47qwClip)">
+      <path d="M10.64 -30 Q3.64 -22.5 10.14 -15 Q3.14 -7.5 10.14 0 Q3.14 7.5 10.14 15 Q3.64 22.5 10.64 30 L51.64 30 L51.64 -30 Z" fill="url(#armck47qwCuff)"/>
+      <path d="M10.64 -30 Q3.64 -22.5 10.14 -15 Q3.14 -7.5 10.14 0 Q3.14 7.5 10.14 15 Q3.64 22.5 10.64 30" fill="none" stroke="#fa9abd" stroke-width="1.5" opacity=".65"/>
     </g>
-    <!-- tiny sparkle -->
-    <path d="M210 458 l3 7 8 1 -6 5 2 8 -7 -4 -7 4 2 -8 -6 -5 8 -1 Z" fill="#f6cf7d" opacity="0.85"/>
-  </g>
+    <ellipse cx="-26.64" cy="-10" rx="7" ry="4.5" fill="#fff" opacity=".35" filter="url(#armck47qwSoft)"/>
+  </g></g>
+</g></g>
 </svg>

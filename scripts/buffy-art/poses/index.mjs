@@ -11,5 +11,12 @@ import * as flustered from './flustered.mjs';
 import * as tapping from './tapping.mjs';
 import * as squish from './squish.mjs';
 import * as waiting from './waiting.mjs';
+import * as typingLeft from './typingLeft.mjs';
+import * as typingRight from './typingRight.mjs';
+import * as reading from './reading.mjs';
+import * as tea from './tea.mjs';
+import * as gardening from './gardening.mjs';
 
-export default { idle, wave, celebrate, happy, sleepy, flustered, tapping, squish, waiting };
+export default {
+  idle, wave, celebrate, happy, sleepy, flustered, tapping, squish, waiting, typingLeft, typingRight, reading, tea, gardening,
+};
