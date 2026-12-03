@@ -8,10 +8,10 @@ import keyboard from '../props/keyboard.mjs';
 
 // Her left arm pressing: out of its sleeve, down in front of her skirt and onto
 // the keys. Her left arm lifted: the mitten held up in front of its sleeve,
-// clear of the keys, and the shoulder in under her bodice, so the cuff is out
-// of sight behind the mitten. The right arms mirror them.
+// clear of her chin and of the keys, and the shoulder in under her bodice, so
+// the cuff is out of sight behind the mitten. The right arms mirror them.
 const DOWN = { shoulder: { x: 182, y: 468 }, hand: { x: 195, y: 515 } };
-const UP = { shoulder: { x: 216, y: 438 }, hand: { x: 180, y: 461 } };
+const UP = { shoulder: { x: 216, y: 441 }, hand: { x: 180, y: 464 } };
 const mirror = ({ shoulder, hand }) => ({ shoulder: flip(shoulder), hand: flip(hand) });
 
 export function typing(leftIsDown) {

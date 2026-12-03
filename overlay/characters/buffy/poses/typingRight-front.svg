@@ -118,8 +118,8 @@
     <ellipse cx="-28.76" cy="-10" rx="7" ry="4.5" fill="#fff" opacity=".35" filter="url(#armmfygqiSoft)"/>
   </g></g>
 </g></g>
-<defs><clipPath id="cut1ctio9oFront"><path d="M170.11 505.89 L197.5 488.39 L195.4 485.1 L197.69 483.48 L199.8 481.63 L201.73 479.59 L203.45 477.37 L204.94 475 L206.19 472.48 L207.19 469.86 L207.93 467.15 L208.4 464.39 L208.59 461.59 L208.51 458.78 L208.16 456 L207.53 453.26 L206.64 450.6 L205.49 448.04 L204.1 445.6 L202.48 443.31 L200.63 441.2 L198.59 439.27 L196.37 437.55 L194 436.06 L191.48 434.81 L188.86 433.81 L186.15 433.07 L183.39 432.6 L180.59 432.41 L177.78 432.49 L175 432.84 L172.26 433.47 L169.6 434.36 L167.04 435.51 L164.6 436.9 L162.5 433.61 L135.11 451.11 Z"/></clipPath></defs><g clip-path="url(#cut1ctio9oFront)"><defs>
-<filter id="armz845utFelt" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+<defs><clipPath id="cut7as23sFront"><path d="M170.11 508.89 L197.5 491.39 L195.4 488.1 L197.69 486.48 L199.8 484.63 L201.73 482.59 L203.45 480.37 L204.94 478 L206.19 475.48 L207.19 472.86 L207.93 470.15 L208.4 467.39 L208.59 464.59 L208.51 461.78 L208.16 459 L207.53 456.26 L206.64 453.6 L205.49 451.04 L204.1 448.6 L202.48 446.31 L200.63 444.2 L198.59 442.27 L196.37 440.55 L194 439.06 L191.48 437.81 L188.86 436.81 L186.15 436.07 L183.39 435.6 L180.59 435.41 L177.78 435.49 L175 435.84 L172.26 436.47 L169.6 437.36 L167.04 438.51 L164.6 439.9 L162.5 436.61 L135.11 454.11 Z"/></clipPath></defs><g clip-path="url(#cut7as23sFront)"><defs>
+<filter id="arm5cgd87Felt" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
 <feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="2" seed="8" result="fib"/>
 <feDisplacementMap in="SourceGraphic" in2="fib" scale="1" xChannelSelector="R" yChannelSelector="G" result="fz"/>
 <feGaussianBlur in="fz" stdDeviation="6" result="soft"/>
@@ -141,19 +141,19 @@
 <feMerge result="tex"><feMergeNode in="fz"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/></feMerge>
 <feComposite in="tex" in2="fz" operator="in"/>
 </filter>
-<filter id="armz845utSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
-<clipPath id="armz845utClip"><path d="M-16.43 -22 L16.43 -22 A22 22 0 0 1 16.43 22 L-16.43 22 A22 22 0 0 1 -16.43 -22 Z"/></clipPath>
-<radialGradient id="armz845utMitten" cx=".3" cy=".32" r=".8"><stop offset="0" stop-color="#fbd2e1"/><stop offset=".55" stop-color="#f4aac4"/><stop offset="1" stop-color="#e88bae"/></radialGradient>
-<linearGradient id="armz845utCuff" gradientUnits="userSpaceOnUse" x1="0" y1="-22" x2="0" y2="22"><stop offset="0" stop-color="#f26c9c"/><stop offset=".5" stop-color="#e4437a"/><stop offset="1" stop-color="#c92f67"/></linearGradient>
+<filter id="arm5cgd87Soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+<clipPath id="arm5cgd87Clip"><path d="M-16.43 -22 L16.43 -22 A22 22 0 0 1 16.43 22 L-16.43 22 A22 22 0 0 1 -16.43 -22 Z"/></clipPath>
+<radialGradient id="arm5cgd87Mitten" cx=".3" cy=".32" r=".8"><stop offset="0" stop-color="#fbd2e1"/><stop offset=".55" stop-color="#f4aac4"/><stop offset="1" stop-color="#e88bae"/></radialGradient>
+<linearGradient id="arm5cgd87Cuff" gradientUnits="userSpaceOnUse" x1="0" y1="-22" x2="0" y2="22"><stop offset="0" stop-color="#f26c9c"/><stop offset=".5" stop-color="#e4437a"/><stop offset="1" stop-color="#c92f67"/></linearGradient>
 </defs>
-<g id="armz845ut" transform="matrix(1.3 0 0 1.3 -110.6 53)">
-  <g filter="url(#armz845utFelt)"><g transform="translate(237.38 305) rotate(-32.57)">
-    <path d="M-16.43 -22 L16.43 -22 A22 22 0 0 1 16.43 22 L-16.43 22 A22 22 0 0 1 -16.43 -22 Z" fill="url(#armz845utMitten)"/>
-    <g clip-path="url(#armz845utClip)">
-      <path d="M10.43 -30 Q3.43 -22.5 9.93 -15 Q2.93 -7.5 9.93 0 Q2.93 7.5 9.93 15 Q3.43 22.5 10.43 30 L51.43 30 L51.43 -30 Z" fill="url(#armz845utCuff)"/>
+<g id="arm5cgd87" transform="matrix(1.3 0 0 1.3 -110.6 53)">
+  <g filter="url(#arm5cgd87Felt)"><g transform="translate(237.38 307.31) rotate(-32.57)">
+    <path d="M-16.43 -22 L16.43 -22 A22 22 0 0 1 16.43 22 L-16.43 22 A22 22 0 0 1 -16.43 -22 Z" fill="url(#arm5cgd87Mitten)"/>
+    <g clip-path="url(#arm5cgd87Clip)">
+      <path d="M10.43 -30 Q3.43 -22.5 9.93 -15 Q2.93 -7.5 9.93 0 Q2.93 7.5 9.93 15 Q3.43 22.5 10.43 30 L51.43 30 L51.43 -30 Z" fill="url(#arm5cgd87Cuff)"/>
       <path d="M10.43 -30 Q3.43 -22.5 9.93 -15 Q2.93 -7.5 9.93 0 Q2.93 7.5 9.93 15 Q3.43 22.5 10.43 30" fill="none" stroke="#fa9abd" stroke-width="1.5" opacity=".65"/>
     </g>
-    <ellipse cx="-26.43" cy="-10" rx="7" ry="4.5" fill="#fff" opacity=".35" filter="url(#armz845utSoft)"/>
+    <ellipse cx="-26.43" cy="-10" rx="7" ry="4.5" fill="#fff" opacity=".35" filter="url(#arm5cgd87Soft)"/>
   </g></g>
 </g></g>
 </svg>
