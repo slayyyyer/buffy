@@ -139,6 +139,20 @@
         },
         accessoryAssets: buffyAccessories,
         themes: ['plum', 'rose', 'lavender', 'mint', 'sky', 'butter', 'midnight'],
+        // Each theme gives her blue princess dress a colour of its own, tuned
+        // by eye on the themes sheet; plum keeps it as drawn. Her other outfits
+        // take the theme's own filter.
+        outfitThemeFilters: {
+          'blue-princess': {
+            plum: null,
+            rose: 'hue-rotate(76deg) sepia(0.74) hue-rotate(-34deg) saturate(2.55) brightness(0.95)',
+            lavender: 'hue-rotate(56deg) sepia(0.5) hue-rotate(-42deg) saturate(2) brightness(0.97)',
+            mint: 'hue-rotate(-80deg) saturate(0.6) brightness(1.25)',
+            sky: 'hue-rotate(-20deg) saturate(0.75) brightness(1.25)',
+            butter: 'hue-rotate(79deg) sepia(1) hue-rotate(3deg) saturate(1.72) brightness(1.11)',
+            midnight: 'hue-rotate(6deg) saturate(1.9) brightness(0.5) contrast(1.2)',
+          },
+        },
         defaultLook: {
           outfit: 'blue-princess',
           bow: 'none',

@@ -102,6 +102,19 @@
     return themeOf(theme).accent;
   }
 
+  const has = (object, key) => Boolean(object) && Object.prototype.hasOwnProperty.call(object, key);
+
+  // The colour filter a look's theme puts on its outfit. An atlas outfit is
+  // drawn as it is. A layered character may give an outfit its own filter per
+  // theme (outfitThemeFilters; null keeps the outfit as drawn), and any other
+  // outfit takes the theme's.
+  function outfitFilter(character, look = {}) {
+    if (character.renderer === 'atlas') return null;
+    const theme = has(THEMES, look.theme) ? look.theme : 'plum';
+    const own = has(character.outfitThemeFilters, look.outfit) ? character.outfitThemeFilters[look.outfit] : null;
+    return has(own, theme) ? own[theme] : THEMES[theme].filter;
+  }
+
   // The five reaction poses have hand-drawn art on Buffy only. Atlas companions
   // keep their nine cells, so the body borrows the closest mood while the
   // reaction's own effects are still drawn over it (see draw()).
@@ -1013,7 +1026,6 @@
   // The layers draw() would ask the cache for, in draw order. Typing alternates
   // between two poses, so both are listed.
   function layersFor(character, style, { look = {}, clothing = {}, compact = false, hobby = null }, pose) {
-    const theme = themeOf(look.theme);
     const list = [];
     const add = (rel, filter = null) => {
       if (rel) list.push({ rel, filter });
@@ -1022,7 +1034,7 @@
     const addPoses = (table, key) => posesFor(key).forEach((k) => add(table?.[k]));
     const addOutfit = () => {
       if (clothing.outfit !== false && look.outfit && look.outfit !== 'none') {
-        add(character.outfitAssets?.[look.outfit], style === 'atlas' ? null : theme.filter);
+        add(character.outfitAssets?.[look.outfit], outfitFilter(character, look));
       }
     };
     const addAccessory = (slot) => {
@@ -1141,7 +1153,6 @@
       return;
     }
 
-    const theme = themeOf(look.theme);
     const geo = geometry(character, ctx, options);
     const { style, source, atlasCell, atlasCompactCell, drawWidth, drawHeight, originX, originY } = geo;
     const { pose, reactionPose } = resolvePoses(style, options);
@@ -1272,7 +1283,7 @@
       const drawOutfit = () => {
         if (clothing.outfit !== false && look.outfit && look.outfit !== 'none') {
           const outfitRel = character.outfitAssets?.[look.outfit];
-          drawImage(imageFor(character.id, outfitRel), outfitRel, { filter: theme.filter });
+          drawImage(imageFor(character.id, outfitRel), outfitRel, { filter: outfitFilter(character, look) });
         }
       };
       const drawPoseLayer = (poseKey, table) => {
@@ -1406,6 +1417,7 @@
     missingAssets,
     availableChecker,
     themeAccent,
+    outfitFilter: (characterId, look) => outfitFilter(getCharacter(characterId), look),
     poseFor,
     atlasPose,
     draw,

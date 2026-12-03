@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
+import { loadClassic } from './helpers/classic.js';
 import { recordingContext } from './helpers/recording-context.js';
 
 const SIZE = { width: 512, height: 640 };
@@ -61,8 +62,8 @@ function load({ failing = new Set(), legacy = null, cache = false, idleQueue = n
   if (cache) {
     sandbox.document = {
       createElement: () => {
-        const { ctx } = recordingContext();
-        const canvas = { width: 0, height: 0, getContext: () => ctx };
+        const { ctx, calls } = recordingContext();
+        const canvas = { width: 0, height: 0, calls, getContext: () => ctx };
         created.push(canvas);
         return canvas;
       },
@@ -250,4 +251,118 @@ test('warming skips an image that failed to load', async () => {
   const { ctx } = recordingContext();
   await characters.warm(ctx, { characterId: 'doll', look: LOOK, width: 512, height: 640 / 0.96, poseOverride: 'wave' });
   assert.ok(created.length > 0);
+});
+
+// Today's theme filters (THEMES in character-system.js), tuned for her pink outfits.
+const THEME_FILTERS = {
+  plum: null,
+  rose: 'hue-rotate(-6deg) saturate(1.04)',
+  lavender: 'hue-rotate(-26deg) saturate(0.95)',
+  mint: 'hue-rotate(58deg) saturate(0.82)',
+  sky: 'hue-rotate(128deg) saturate(0.86)',
+  butter: 'hue-rotate(24deg) saturate(1.08)',
+  midnight: 'hue-rotate(186deg) saturate(0.82) brightness(0.9)',
+};
+
+const { BUFFY_MANIFEST: realManifest } = loadClassic(new URL('../overlay/characters/manifest.js', import.meta.url));
+const real = loadClassic(new URL('../overlay/character-system.js', import.meta.url), { BUFFY_MANIFEST: realManifest, Image: class {} }).BuffyCharacters;
+
+test("each theme gives Buffy's blue princess dress its own colour, and plum keeps it as drawn", () => {
+  const filter = (theme) => real.outfitFilter('buffy', { outfit: 'blue-princess', theme });
+  assert.equal(filter('plum'), null);
+  const tinted = Object.keys(THEME_FILTERS).filter((theme) => theme !== 'plum').map((theme) => {
+    const own = filter(theme);
+    assert.ok(typeof own === 'string' && own.length > 0, `${theme} tints the dress`);
+    assert.notEqual(own, THEME_FILTERS[theme], `${theme} still tints the dress as it tints the pink outfits`);
+    return own;
+  });
+  assert.equal(new Set(tinted).size, tinted.length, 'two themes give the dress the same colour');
+});
+
+test("every other outfit, and every other companion's, keeps today's theme filters", () => {
+  let checked = 0;
+  for (const character of realManifest.characters) {
+    for (const outfit of character.outfits) {
+      if (character.id === 'buffy' && outfit === 'blue-princess') continue;
+      for (const [theme, today] of Object.entries(THEME_FILTERS)) {
+        // An atlas companion's outfit is drawn as it is.
+        const expected = character.renderer === 'atlas' ? null : today;
+        assert.equal(real.outfitFilter(character.id, { outfit, theme }), expected, `${character.id} in ${outfit}, ${theme}`);
+        checked += 1;
+      }
+    }
+  }
+  assert.ok(checked > 7 * 18, 'all her other outfits are checked');
+});
+
+// A layered doll with its own filters for one outfit: mint and sky are its own,
+// rose keeps the gown as drawn, and every other theme is the theme's.
+const tinted = doll('tinted', {
+  outfitAssets: { gown: 'tinted/outfits/gown.svg', cape: 'tinted/outfits/cape.svg' },
+  outfitThemeFilters: { gown: { rose: null, mint: 'grayscale(1)', sky: 'sepia(1)' } },
+});
+
+// The filter a live draw sets on the canvas for one layer: between that
+// layer's save and its drawImage.
+function liveFilter(calls, file) {
+  const at = calls.findIndex((c) => c.name === 'drawImage' && c.args[0].src.endsWith(file));
+  assert.ok(at >= 0, `${file} is drawn`);
+  const saved = calls.slice(0, at).findLastIndex((c) => c.name === 'save');
+  return calls.slice(saved, at).find((c) => c.name === 'set:filter')?.args[0] ?? null;
+}
+
+// The filter baked into a cached bitmap.
+const bakedFilter = (canvas) => canvas.calls.find((c) => c.name === 'set:filter')?.args[0] ?? null;
+
+test("an outfit's own filter for a theme replaces the theme's", async () => {
+  manifest.characters.push(tinted);
+  try {
+    const drawnIn = async (outfit, theme) => {
+      const { calls } = await render('tinted', { poseOverride: 'idle', look: { ...LOOK, outfit, theme } });
+      return liveFilter(calls, `outfits/${outfit}.svg`);
+    };
+    assert.equal(await drawnIn('gown', 'mint'), 'grayscale(1)');
+    assert.equal(await drawnIn('gown', 'sky'), 'sepia(1)');
+    assert.equal(await drawnIn('gown', 'rose'), null, 'a null filter draws the outfit as it is');
+    assert.equal(await drawnIn('gown', 'lavender'), THEME_FILTERS.lavender);
+    assert.equal(await drawnIn('cape', 'mint'), THEME_FILTERS.mint);
+  } finally {
+    manifest.characters.pop();
+  }
+});
+
+test('changing only the theme rebuilds the outfit with its own filter, and nothing else', async () => {
+  manifest.characters.push(tinted);
+  try {
+    const { characters, created } = load({ cache: true });
+    await characters.preload('tinted');
+    const { ctx } = recordingContext();
+    const frame = (theme) => characters.draw(ctx, { characterId: 'tinted', look: { ...LOOK, theme }, width: 512, height: 640 / 0.96, poseOverride: 'idle' });
+    frame('mint');
+    const built = created.length;
+    assert.equal(bakedFilter(created.find((canvas) => bakedFilter(canvas))), 'grayscale(1)');
+    frame('sky');
+    assert.equal(created.length, built + 1, 'only the outfit is rebuilt');
+    assert.equal(bakedFilter(created.at(-1)), 'sepia(1)');
+    frame('mint');
+    assert.equal(created.length, built + 1, 'the first outfit bitmap is reused');
+  } finally {
+    manifest.characters.pop();
+  }
+});
+
+test("warming a look builds its outfit with the outfit's own filter, so the next draw builds none", async () => {
+  manifest.characters.push(tinted);
+  try {
+    const { characters, created } = load({ cache: true });
+    const { ctx } = recordingContext();
+    const options = { characterId: 'tinted', look: { ...LOOK, theme: 'sky' }, width: 512, height: 640 / 0.96, poseOverride: 'idle' };
+    await characters.warm(ctx, options);
+    const built = created.length;
+    assert.deepEqual(created.map(bakedFilter).filter(Boolean), ['sepia(1)']);
+    characters.draw(ctx, options);
+    assert.equal(created.length, built);
+  } finally {
+    manifest.characters.pop();
+  }
 });
