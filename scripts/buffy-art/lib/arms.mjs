@@ -54,8 +54,9 @@ ${blurFilter(`${id}Soft`, 2.2)}
 // Cuts an arm in two: the part behind her head and the part in front of it.
 // The cut goes outside the arm's felt filter, so the felt is worked out once
 // over the whole arm and the two halves match where they meet. The back half
-// reaches 3 units under the front one, a device pixel even in a small preview,
-// so their antialiased edges leave no hairline along the cut.
+// reaches UNDERLAP canvas units (not reference pixels: the cut is drawn on the
+// canvas) under the front one, a device pixel even in a small preview, so
+// their antialiased edges leave no hairline along the cut.
 // `frontClipPath` is one closed canvas-space outline around what goes in
 // front; it must not cross itself, since the back is everything else.
 // Cut each arm on its own: a <use> of the arm's id would draw it uncut.

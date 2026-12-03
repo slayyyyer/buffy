@@ -1,24 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 640" width="512" height="640"><defs><linearGradient id="armPlush" x1="0" y1="0" x2="0.3" y2="1"><stop stop-color="#ffd0e1"/><stop offset=".5" stop-color="#ff82b1"/><stop offset="1" stop-color="#ee4382"/></linearGradient></defs>
-  <g id="pose-squish" stroke-linecap="round" stroke-linejoin="round">
-    <!-- arms braced outward as she is compressed -->
-    <path d="M146 402 C112 414 92 430 82 448" stroke="#7a1645" stroke-width="18"/>
-    <path d="M146 402 C112 414 92 430 82 448" stroke="url(#armPlush)" stroke-width="10"/>
-    <path d="M366 402 C400 414 420 430 430 448" stroke="#7a1645" stroke-width="18"/>
-    <path d="M366 402 C400 414 420 430 430 448" stroke="url(#armPlush)" stroke-width="10"/>
-    <ellipse cx="74" cy="456" rx="21" ry="18" fill="url(#armPlush)" stroke="#7a1645" stroke-width="7" transform="rotate(-18 74 456)"/>
-    <ellipse cx="438" cy="456" rx="21" ry="18" fill="url(#armPlush)" stroke="#7a1645" stroke-width="7" transform="rotate(18 438 456)"/>
-    <path d="M66 452 Q74 458 82 452" stroke="#ca2d66" stroke-width="3"/>
-    <path d="M430 452 Q438 458 446 452" stroke="#ca2d66" stroke-width="3"/>
-    <!-- pressure puffs -->
-    <g fill="#ffffff" opacity="0.5">
-      <circle cx="58" cy="420" r="9"/>
-      <circle cx="44" cy="438" r="6"/>
-      <circle cx="454" cy="420" r="9"/>
-      <circle cx="468" cy="438" r="6"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 640" width="512" height="640">
+<defs>
+<filter id="armFelt" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="2" seed="8" result="fib"/>
+<feDisplacementMap in="SourceGraphic" in2="fib" scale="1" xChannelSelector="R" yChannelSelector="G" result="fz"/>
+<feGaussianBlur in="fz" stdDeviation="6" result="soft"/>
+<feOffset in="soft" dx="-3.6" dy="-4.5" result="up"/>
+<feComposite in="fz" in2="up" operator="out" result="lowEdge"/>
+<feFlood flood-color="#a41d50" flood-opacity="0.45"/>
+<feComposite in2="lowEdge" operator="in" result="shade"/>
+<feOffset in="soft" dx="2.7" dy="3.6" result="down"/>
+<feComposite in="fz" in2="down" operator="out" result="highEdge"/>
+<feFlood flood-color="#fff4f8" flood-opacity="0.38"/>
+<feComposite in2="highEdge" operator="in" result="shine"/>
+<feGaussianBlur in="fz" stdDeviation="2.7" result="tight"/>
+<feComposite in="fz" in2="tight" operator="out" result="edge"/>
+<feFlood flood-color="#a41d50" flood-opacity="0.2"/>
+<feComposite in2="edge" operator="in" result="rimShade"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="15" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.98  0 0 0.35 0 -0.2" result="hi"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.6  0 0 0 0 0.12  0 0 0 0 0.3  0 -0.42 0 0 0.18" result="lo"/>
+<feMerge result="tex"><feMergeNode in="fz"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/></feMerge>
+<feComposite in="tex" in2="fz" operator="in"/>
+</filter>
+<filter id="armSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+<clipPath id="armClip"><path d="M-27.26 -22 L27.26 -22 A22 22 0 0 1 27.26 22 L-27.26 22 A22 22 0 0 1 -27.26 -22 Z"/></clipPath>
+<radialGradient id="armMitten" cx=".3" cy=".32" r=".8"><stop offset="0" stop-color="#fbd2e1"/><stop offset=".55" stop-color="#f4aac4"/><stop offset="1" stop-color="#e88bae"/></radialGradient>
+<linearGradient id="armCuff" gradientUnits="userSpaceOnUse" x1="0" y1="-22" x2="0" y2="22"><stop offset="0" stop-color="#f26c9c"/><stop offset=".5" stop-color="#e4437a"/><stop offset="1" stop-color="#c92f67"/></linearGradient>
+</defs>
+<g id="arm" transform="matrix(1.3 0 0 1.3 -110.6 53)">
+  <g filter="url(#armFelt)"><g transform="translate(188.15 330) rotate(-16.39)">
+    <path d="M-27.26 -22 L27.26 -22 A22 22 0 0 1 27.26 22 L-27.26 22 A22 22 0 0 1 -27.26 -22 Z" fill="url(#armMitten)"/>
+    <g clip-path="url(#armClip)">
+      <path d="M21.26 -30 Q14.26 -22.5 20.76 -15 Q13.76 -7.5 20.76 0 Q13.76 7.5 20.76 15 Q14.26 22.5 21.26 30 L62.26 30 L62.26 -30 Z" fill="url(#armCuff)"/>
+      <path d="M21.26 -30 Q14.26 -22.5 20.76 -15 Q13.76 -7.5 20.76 0 Q13.76 7.5 20.76 15 Q14.26 22.5 21.26 30" fill="none" stroke="#fa9abd" stroke-width="1.5" opacity=".65"/>
     </g>
-    <g stroke="#ffc7dd" stroke-width="4" opacity="0.8">
-      <path d="M40 400 L54 408"/>
-      <path d="M472 400 L458 408"/>
-    </g>
-  </g>
+    <ellipse cx="-37.26" cy="-10" rx="7" ry="4.5" fill="#fff" opacity=".35" filter="url(#armSoft)"/>
+  </g></g>
+</g>
+<use href="#arm" xlink:href="#arm" transform="matrix(-1 0 0 1 512 0)"/>
 </svg>

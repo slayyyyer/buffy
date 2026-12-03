@@ -96,6 +96,10 @@
         posesFront: {
           wave: 'buffy/poses/wave-front.svg',
           celebrate: 'buffy/poses/celebrate-front.svg',
+          happy: 'buffy/poses/happy-front.svg',
+          flustered: 'buffy/poses/flustered-front.svg',
+          tapping: 'buffy/poses/tapping-front.svg',
+          waiting: 'buffy/poses/waiting-front.svg',
         },
         compactPose: 'idle',
         // Thumbnails are wide and short (150x64): a square crop keeps the head

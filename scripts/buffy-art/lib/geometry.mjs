@@ -52,7 +52,8 @@ export const CROWN = { x: n(crown.x), y: n(crown.y) };
 // down past the felt fuzz of her rim. A raised arm is cut along it: the part
 // over her head and headphones goes in front of them, and the part under her
 // chin stays under her sleeve.
-const PAST_FUZZ = 3;
+// PAST_FUZZ is in reference pixels, like the rim: 3.9 canvas units.
+export const PAST_FUZZ = 3;
 const underside = RIM_BOTTOM.map(([y, hw]) => toCanvas([C + (hw && hw + PAST_FUZZ), y + PAST_FUZZ]));
 const chinLine = [...underside, ...underside.slice(0, -1).reverse().map(flip)];
 export const ABOVE_CHIN = `M512 0 V${n(chinLine[0].y)} L${chinLine.map(({ x, y }) => pt([x, y])).join(' L')} L0 ${n(chinLine[0].y)} V0 Z`;

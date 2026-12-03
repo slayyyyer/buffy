@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 import { loadClassic } from './helpers/classic.js';
-import { clearOfHead } from './helpers/buffy-head.js';
+import { clearOfHead, distanceToBox, inside, segmentDistance } from './helpers/buffy-head.js';
 import { drawAll } from '../scripts/buffy-art/draw.mjs';
 import * as palette from '../scripts/buffy-art/lib/palette.mjs';
 import { arm, cut } from '../scripts/buffy-art/lib/arms.mjs';
@@ -12,11 +12,14 @@ import {
   CROWN,
   EYES,
   FACE_BOX,
+  FLIP,
   HEAD_BOX,
   IDLE_ARM,
   IDLE_HANDS,
   MIRROR,
+  PAST_FUZZ,
   PIXEL_GRID,
+  RAISED_ARM,
   REF,
   SCALE,
   SCREEN,
@@ -30,12 +33,13 @@ const { BUFFY_MANIFEST: manifest } = loadClassic(new URL('../overlay/characters/
 // The manifest comes from another realm: copy it into this one for strict comparisons.
 const buffy = JSON.parse(JSON.stringify(manifest.characters.find((c) => c.id === 'buffy')));
 
-// How far a point lies outside a box given by its centre and size (0 inside it).
-function distanceToBox({ x, y }, box) {
-  const dx = Math.max(0, Math.abs(x - box.x) - box.width / 2);
-  const dy = Math.max(0, Math.abs(y - box.y) - box.height / 2);
-  return Math.hypot(dx, dy);
-}
+// The poses that raise a mitten in front of her head, and how many each raises.
+// Every other pose keeps its hands below her chin.
+const RAISED = { wave: 1, celebrate: 2, happy: 2, flustered: 2, tapping: 1 };
+// The poses besides idle, wave and celebrate that use her arms alone, with no prop.
+const ARM_ONLY = ['happy', 'sleepy', 'flustered', 'tapping', 'squish', 'waiting'];
+// Every colour of her felt.
+const feltColours = new Set(Object.values(palette).flatMap((part) => Object.values(part).flat()));
 
 // Where a point of an arm's own drawing (around its middle, mitten towards -x)
 // lands on the canvas, through the arm's placing transform.
@@ -64,16 +68,20 @@ function clippedIds(svg) {
 }
 
 // Every arm drawn in an SVG, on the canvas: its shoulder and hand (the middles
-// of its capsule's two round ends) and its radius.
+// of its capsule's two round ends) and its radius. An arm drawn again with a
+// <use> mirrored across her centre line counts as an arm of its own.
 function armsIn(svg) {
-  return [...svg.matchAll(/<g transform="translate\([^"]+">\s*<path d="M(\S+) -22 L(\S+) -22 A(\S+) /g)].map(([placed, hand, shoulder, r]) => ({
-    hand: onCanvas(placed, [Number(hand), 0]),
-    shoulder: onCanvas(placed, [Number(shoulder), 0]),
-    r: Number(r) * SCALE,
-  }));
+  const pattern = /<g id="([^"]+)" transform="[^"]+">\s*<g filter="[^"]+">(<g transform="translate\([^"]+">)\s*<path d="M(\S+) -22 L(\S+) -22 A(\S+) /g;
+  const byId = new Map();
+  for (const [, id, placed, hand, shoulder, r] of svg.matchAll(pattern)) {
+    byId.set(id, { hand: onCanvas(placed, [Number(hand), 0]), shoulder: onCanvas(placed, [Number(shoulder), 0]), r: Number(r) * SCALE });
+  }
+  const mirrored = [...svg.matchAll(/<use href="#([^"]+)" xlink:href="#\1" transform="([^"]+)"\/>/g)]
+    .filter(([, id, transform]) => byId.has(id) && transform === FLIP)
+    .map(([, id]) => byId.get(id))
+    .map(({ hand, shoulder, r }) => ({ hand: flip(hand), shoulder: flip(shoulder), r }));
+  return [...byId.values(), ...mirrored];
 }
-const raisedArms = (svg) => armsIn(svg).filter(({ hand }) => !IDLE_HANDS.some((h) => Math.hypot(h.x - hand.x, h.y - hand.y) < 0.1));
-const at = ({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`;
 
 // The corners of a path drawn with M, L, H and V, as canvas points.
 function corners(d) {
@@ -85,14 +93,11 @@ function corners(d) {
   return out;
 }
 
-function inside({ x, y }, polygon) {
-  let isIn = false;
-  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
-    const [a, b] = [polygon[i], polygon[j]];
-    if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) isIn = !isIn;
-  }
-  return isIn;
-}
+// Everything above the cut along her chin: a mitten in there rests in front of her head.
+const aboveChin = corners(ABOVE_CHIN);
+const raised = (hand) => inside(hand, aboveChin);
+const raisedArms = (svg) => armsIn(svg).filter(({ hand }) => raised(hand));
+const at = ({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`;
 
 // Points round a circle, or round the arc between two angles.
 function ring({ x, y }, r, from = 0, to = 2 * Math.PI) {
@@ -100,13 +105,6 @@ function ring({ x, y }, r, from = 0, to = 2 * Math.PI) {
     const t = from + ((to - from) * k) / 36;
     return { x: x + r * Math.cos(t), y: y + r * Math.sin(t) };
   });
-}
-
-// How far a point lies from the segment a-b.
-function segmentDistance(p, a, b) {
-  const [dx, dy] = [b.x - a.x, b.y - a.y];
-  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)));
-  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
 }
 
 test('the art script reproduces every drawing it owns', async () => {
@@ -251,14 +249,33 @@ test('the art script draws wave and celebrate', async () => {
   }
 });
 
+test('the art script draws the arm-only poses', async () => {
+  const all = await drawAll();
+  for (const pose of ARM_ONLY) {
+    assert.ok(all.has(`poses/${pose}.svg`), `poses/${pose}.svg`);
+    // A raised mitten crosses in front of her head, so its pose has a front part too.
+    if (RAISED[pose]) assert.ok(all.has(`poses/${pose}-front.svg`), `poses/${pose}-front.svg`);
+  }
+});
+
+test('each pose raises the mittens it should in front of her head, and keeps the rest below her chin', async () => {
+  const all = await drawAll();
+  for (const [name, { default: pose }] of Object.entries(poses)) {
+    const count = RAISED[name] ?? 0;
+    assert.equal(pose.mittens.filter(raised).length, count, `${name} raises ${count} mittens`);
+    assert.equal(raisedArms(all.get(`poses/${name}.svg`)).length, count, `${name} raises ${count} arms`);
+    // A raised arm is cut along her chin, and the part over her head goes in the front part.
+    if (count) assert.ok(all.has(`poses/${name}-front.svg`), `${name} has a front part`);
+  }
+});
+
 test('her raised mittens rest in front of her lower head', () => {
   const lowerHead = { ...HEAD_BOX, y: HEAD_BOX.y + HEAD_BOX.height / 4, height: HEAD_BOX.height / 2 };
   const head = headOutline().map(toCanvas);
-  // Wave raises one mitten and celebrate both; a mitten left down hangs where idle's does.
-  for (const [name, count] of [['wave', 1], ['celebrate', 2]]) {
-    const raised = (poses[name]?.default.mittens ?? []).filter((m) => !IDLE_HANDS.some((h) => h.x === m.x && h.y === m.y));
-    assert.equal(raised.length, count, `${name} raises ${count}`);
-    for (const m of raised) {
+  for (const [name, count] of Object.entries(RAISED)) {
+    const up = (poses[name]?.default.mittens ?? []).filter(raised);
+    assert.equal(up.length, count, `${name} raises ${count}`);
+    for (const m of up) {
       assert.equal(distanceToBox(m, lowerHead), 0, `${name} mitten at ${m.x},${m.y}`);
       // All of it on her head, so it rests in front of it rather than hanging below her chin.
       assert.ok(ring(m, m.r).every((p) => inside(p, head)), `${name} mitten at ${at(m)} hangs below her head`);
@@ -275,25 +292,83 @@ test("her raised arms' shoulders are tucked into the sleeves of her default dres
   const [cx, cy, r] = dress.match(/<g id="sleeve">\s*<circle cx="(\S+)" cy="(\S+)" r="(\S+)"/).slice(1).map(Number);
   const puffs = [{ ...toCanvas([cx, cy]), r: r * SCALE }];
   puffs.push(flip(puffs[0]));
-  const cut = corners(ABOVE_CHIN);
-  for (const [name, count] of [['wave', 1], ['celebrate', 2]]) {
-    const raised = raisedArms(all.get(`poses/${name}.svg`));
-    assert.equal(raised.length, count, `${name} raises ${count}`);
-    for (const { shoulder, hand, r: radius } of raised) {
+  for (const [name, count] of Object.entries(RAISED)) {
+    const up = raisedArms(all.get(`poses/${name}.svg`) ?? '');
+    assert.equal(up.length, count, `${name} raises ${count}`);
+    for (const { shoulder } of up) {
       const puff = puffs[shoulder.x < 256 ? 0 : 1];
       const depth = puff.r - Math.hypot(shoulder.x - puff.x, shoulder.y - puff.y);
       assert.ok(depth > 0, `${name}: the shoulder at ${at(shoulder)} is ${(-depth).toFixed(1)} outside the puff at ${at(puff)}`);
-      // The shoulder's round end, the half circle away from the hand, stays
-      // under the cut along her chin, so it is never drawn over her head.
+    }
+  }
+});
+
+test('an arm cut in two shows its whole mitten in front, and keeps its shoulder under her outfit', async () => {
+  const all = await drawAll();
+  // Every raised arm is cut along her chin, and both of waiting's round their mittens.
+  for (const [name, count] of Object.entries({ ...RAISED, waiting: 2 })) {
+    const front = all.get(`poses/${name}-front.svg`) ?? '';
+    // What each cut lets through into the front part.
+    const cuts = [...front.matchAll(/<clipPath id="[^"]+Front"><path d="([^"]+)"\/>/g)].map(([, d]) => corners(d));
+    const arms = armsIn(front);
+    assert.equal(arms.length, count, `${name} draws ${count} arms in front`);
+    for (const { shoulder, hand, r } of arms) {
+      const through = cuts.find((outline) => inside(hand, outline));
+      assert.ok(through, `${name}: the mitten at ${at(hand)} is not in front`);
+      for (const p of ring(hand, r - 0.1)) assert.ok(inside(p, through), `${name}: the mitten at ${at(hand)} is cut off at ${at(p)}`);
+      // The shoulder's round end, the half circle away from the hand, is never
+      // drawn over her outfit or her head.
       const away = Math.atan2(shoulder.y - hand.y, shoulder.x - hand.x);
-      for (const p of ring(shoulder, radius, away - Math.PI / 2, away + Math.PI / 2)) {
-        assert.ok(!inside(p, cut), `${name}: the shoulder's round end reaches ${at(p)}, above her chin`);
+      for (const p of ring(shoulder, r, away - Math.PI / 2, away + Math.PI / 2)) {
+        assert.ok(!inside(p, through), `${name}: the shoulder's round end is in front at ${at(p)}`);
       }
     }
   }
 });
 
-test('no raised arm reaches the screen or its bezel', async () => {
+test('the cut along her chin runs below her head, clear of its felt fuzz', () => {
+  // Her rim's outline, a point at least every unit. It must all lie above the
+  // cut, at least PAST_FUZZ reference pixels from it, so the felt fuzz round
+  // her rim never reaches the cut; the cut's own corners must keep as far off.
+  const rim = headOutline().map(toCanvas);
+  const edges = (points) => points.map((a, i) => [a, points[(i + 1) % points.length]]);
+  const along = edges(rim).flatMap(([a, b]) => {
+    const steps = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y));
+    return Array.from({ length: steps }, (_, k) => ({ x: a.x + ((b.x - a.x) * k) / steps, y: a.y + ((b.y - a.y) * k) / steps }));
+  });
+  const fuzz = PAST_FUZZ * SCALE - 0.01; // the cut's corners are written to 0.01
+  for (const p of along) {
+    assert.ok(raised(p), `her rim at ${at(p)} is below the cut`);
+    const clear = Math.min(...edges(aboveChin).map(([a, b]) => segmentDistance(p, a, b)));
+    assert.ok(clear >= fuzz, `her rim at ${at(p)} is ${clear.toFixed(2)} from the cut`);
+  }
+  for (const q of aboveChin) {
+    const clear = Math.min(...edges(rim).map(([a, b]) => segmentDistance(q, a, b)));
+    assert.ok(clear >= fuzz, `the cut's corner at ${at(q)} is ${clear.toFixed(2)} from her rim`);
+  }
+});
+
+test('the cuff runs as far in from the shoulder on a long arm as on the idle arm', () => {
+  // How far the cuff's wavy edge lies in from the shoulder's end, along the
+  // arm, in reference pixels: the capsule's shoulder half is `L<end> -22 A22`,
+  // and the edge's middle line is 4 in from where its path starts.
+  const depth = (markup) => {
+    const [centre, radius] = markup.match(/<path d="M\S+ -22 L(\S+) -22 A(\S+) /).slice(1).map(Number);
+    const edge = Number(markup.match(/<path d="M(\S+) -30 Q/)[1]) - 4;
+    return centre + radius - edge;
+  };
+  const idle = depth(arm({ ...IDLE_ARM, seed: 8 }).markup);
+  // On the idle arm, the mock's, the edge crosses the mitten's middle.
+  assert.equal(idle, 32);
+  const longer = { shoulder: RAISED_ARM.shoulder, hand: { x: RAISED_ARM.hand.x - 40, y: RAISED_ARM.hand.y - 60 } };
+  for (const placing of [RAISED_ARM, longer]) {
+    const { markup } = arm({ ...placing, seed: 8 });
+    const length = Math.hypot(placing.hand.x - placing.shoulder.x, placing.hand.y - placing.shoulder.y);
+    assert.ok(Math.abs(depth(markup) - idle) < 0.02, `on an arm ${length.toFixed(1)} long the cuff runs ${depth(markup)} in, not ${idle}`);
+  }
+});
+
+test('no arm reaches the screen or its bezel', async () => {
   const all = await drawAll();
   // The bezel is a stroke round the screen's outline, as the head draws it.
   const stroke = all.get('head.svg').match(new RegExp(`<path d="${SCREEN}" fill="([^"]+)" stroke="\\1" stroke-width="(\\S+)"`));
@@ -306,8 +381,12 @@ test('no raised arm reaches the screen or its bezel', async () => {
     const steps = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y));
     return Array.from({ length: steps }, (_, k) => ({ x: a.x + ((b.x - a.x) * k) / steps, y: a.y + ((b.y - a.y) * k) / steps }));
   });
-  for (const name of ['wave', 'celebrate']) {
-    for (const { shoulder, hand, r } of raisedArms(all.get(`poses/${name}.svg`))) {
+  for (const name of Object.keys(poses)) {
+    // Both parts of the pose, each arm once: a cut arm is in both.
+    const parts = [`poses/${name}.svg`, `poses/${name}-front.svg`].map((rel) => all.get(rel) ?? '');
+    const arms = new Map(parts.flatMap(armsIn).map((a) => [`${at(a.shoulder)} ${at(a.hand)}`, a]));
+    assert.equal(arms.size, 2, `${name} draws her two arms`);
+    for (const { shoulder, hand, r } of arms.values()) {
       assert.ok(!inside(hand, screen) && !inside(shoulder, screen), `${name}: an arm ends on the screen`);
       const gap = Math.min(...outline.map((p) => segmentDistance(p, shoulder, hand))) - r - bezel;
       assert.ok(gap > 0, `${name}: the arm to ${at(hand)} reaches ${(-gap).toFixed(1)} onto the screen's bezel`);
@@ -354,9 +433,8 @@ test('her waving mitten has two or three felt motion lines beside it, out agains
   const [mitten] = poses.wave.default.mittens.filter((m) => !IDLE_HANDS.some((h) => h.x === m.x && h.y === m.y));
   // The side away from her head: out from the middle of her head through the mitten.
   const out = { x: mitten.x - HEAD_BOX.x, y: mitten.y - HEAD_BOX.y };
-  const felt = new Set(Object.values(palette).flatMap((part) => Object.values(part).flat()));
   for (const { points, stroke, width } of lines) {
-    assert.ok(felt.has(stroke), `a motion line is drawn in ${stroke}, which is not one of her felt colours`);
+    assert.ok(feltColours.has(stroke), `a motion line is drawn in ${stroke}, which is not one of her felt colours`);
     for (const p of points) {
       // Beside the mitten: clear of it, and no further out than its own width.
       const gap = Math.hypot(p.x - mitten.x, p.y - mitten.y) - mitten.r - width / 2;
@@ -367,5 +445,33 @@ test('her waving mitten has two or three felt motion lines beside it, out agains
       assert.ok(distanceToBox(p, FACE_BOX) > width / 2, `a motion line at ${at(p)} is on her screen`);
       assert.ok(p.x + width / 2 < 512 && p.y + width / 2 < 640, `a motion line at ${at(p)} leaves the canvas`);
     }
+  }
+});
+
+test("three felt z's drift up off her head as she sleeps, out against the background", async () => {
+  const [, attrs, body] = (await drawAll()).get('poses/sleepy.svg').match(/<g id="zzz"([^>]*)>([\s\S]*?)<\/g>/) ?? [];
+  assert.ok(body, "sleepy draws its z's");
+  const attr = (name) => attrs.match(new RegExp(`\\s${name}="([^"]+)"`))?.[1];
+  assert.ok(attr('filter'), "the z's are felted");
+  assert.ok(feltColours.has(attr('stroke')), `the z's are drawn in ${attr('stroke')}, which is not one of her felt colours`);
+  const half = Number(attr('stroke-width')) / 2;
+  const zs = [...body.matchAll(/<path d="([^"]+)"\/>/g)].map(([, d]) => corners(d));
+  assert.equal(zs.length, 3);
+  for (const z of zs) {
+    for (const [a, b] of z.slice(1).map((end, i) => [z[i], end])) {
+      for (let k = 0; k <= 20; k += 1) {
+        const p = { x: a.x + ((b.x - a.x) * k) / 20, y: a.y + ((b.y - a.y) * k) / 20 };
+        // Her head is drawn over them: off it, its headphones and the canvas's edges.
+        assert.ok(clearOfHead(p) > half, `a z at ${at(p)} is on her head`);
+        assert.ok(p.x + half < 512 && p.y - half > 0, `a z at ${at(p)} leaves the canvas`);
+      }
+    }
+  }
+  // Each is smaller than the one before it, and has drifted above it.
+  const tops = zs.map((z) => Math.min(...z.map((p) => p.y)));
+  const heights = zs.map((z, i) => Math.max(...z.map((p) => p.y)) - tops[i]);
+  for (const i of [1, 2]) {
+    assert.ok(tops[i] < tops[i - 1], `z ${i + 1} is not above z ${i}`);
+    assert.ok(heights[i] < heights[i - 1], `z ${i + 1} is no smaller than z ${i}`);
   }
 });

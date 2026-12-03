@@ -5,5 +5,11 @@
 import * as idle from './idle.mjs';
 import * as wave from './wave.mjs';
 import * as celebrate from './celebrate.mjs';
+import * as happy from './happy.mjs';
+import * as sleepy from './sleepy.mjs';
+import * as flustered from './flustered.mjs';
+import * as tapping from './tapping.mjs';
+import * as squish from './squish.mjs';
+import * as waiting from './waiting.mjs';
 
-export default { idle, wave, celebrate };
+export default { idle, wave, celebrate, happy, sleepy, flustered, tapping, squish, waiting };

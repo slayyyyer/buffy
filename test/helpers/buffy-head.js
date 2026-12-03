@@ -1,6 +1,8 @@
 // Buffy's head as the art script draws it, on her 512x640 canvas: the outline
 // of her rim, and her headphone cups as boxes (a centre and a size), so a test
 // can tell whether something sits on her head or out against the background.
+// Also the plane geometry those tests share: points in polygons, near
+// segments and outside boxes.
 import { C, MIRROR, headOutline, toCanvas } from '../../scripts/buffy-art/lib/geometry.mjs';
 import head from '../../scripts/buffy-art/parts/head.mjs';
 
@@ -24,6 +26,7 @@ function cups() {
 }
 export const CUPS = cups();
 
+// Whether a point lies inside a polygon (a list of points).
 export function inside({ x, y }, polygon) {
   let isIn = false;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
@@ -33,13 +36,15 @@ export function inside({ x, y }, polygon) {
   return isIn;
 }
 
-function segmentDistance(p, a, b) {
+// How far a point lies from the segment a-b.
+export function segmentDistance(p, a, b) {
   const [dx, dy] = [b.x - a.x, b.y - a.y];
   const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)));
   return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
 }
 
-function distanceToBox({ x, y }, box) {
+// How far a point lies outside a box given by its centre and size (0 inside it).
+export function distanceToBox({ x, y }, box) {
   const dx = Math.max(0, Math.abs(x - box.x) - box.width / 2);
   const dy = Math.max(0, Math.abs(y - box.y) - box.height / 2);
   return Math.hypot(dx, dy);
