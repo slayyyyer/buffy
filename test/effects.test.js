@@ -40,6 +40,7 @@ test('without a head box, effects land where they do today', () => {
   close(p.badge, { x: 399.36, y: 89.6 });
   close(p.sweat, { x: 368.64, y: 128 });
   close(p.heart, { x: 471.04, y: 185.6 });
+  close(p.confetti, { cx: 256, spread: 225.28, top: 25.6, fall: 473.6 });
 });
 
 test("with Buffy's head box, the needs-you ring circles the head", () => {
@@ -113,6 +114,34 @@ test("with Buffy's head box, the wave heart sits off her head, on her waving sid
   // Her waving mitten is the raised one, the higher of the two.
   const waving = poses.wave.default.mittens.reduce((a, b) => (b.y < a.y ? b : a));
   assert.equal(Math.sign(heart.x - head.cx), Math.sign(waving.x - head.cx), 'the wave heart is on the side of her head she waves on');
+});
+
+test("with Buffy's head box, confetti falls round her head and never crosses her screen", () => {
+  const headTop = head.cy - head.height / 2;
+  // How far a point lies outside the screen box (0 on it).
+  const offScreen = ({ x, y }) => Math.hypot(Math.max(0, screen.left - x, x - screen.right), Math.max(0, screen.top - y, y - screen.bottom));
+  for (const reducedMotion of [false, true]) {
+    const pieces = [];
+    // Each piece falls once every 1100 ms: sample every millisecond of that.
+    for (let now = 0; now < 1100; now += 1) {
+      const { ctx, calls } = recordingContext();
+      drawStateEffects(ctx, { ...frame, state: 'done', pose: 'celebrate', celebration: true, now, reducedMotion, pending: 0, head });
+      // Each piece is a little rectangle drawn about its centre, moved there by
+      // a translate: neither its centre nor any corner, however it turns, may
+      // reach the screen.
+      calls.forEach(({ name, args }, k) => {
+        if (name !== 'translate') return;
+        const [x, y] = args;
+        const [, , w, h] = calls.slice(k).find((c) => c.name === 'fillRect').args;
+        const reach = Math.hypot(w / 2, h / 2);
+        assert.ok(offScreen({ x, y }) > reach, `a piece at ${x.toFixed(1)},${y.toFixed(1)} reaches her screen at ${now} ms${reducedMotion ? ', reduced motion' : ''}`);
+        pieces.push({ x, y });
+      });
+    }
+    // Still all round her head: either side of her screen, and above her head.
+    assert.ok(pieces.some((p) => p.x < screen.left) && pieces.some((p) => p.x > screen.right), 'confetti falls either side of her screen');
+    assert.ok(pieces.some((p) => p.y < headTop), 'confetti falls from above her head');
+  }
 });
 
 test('the needs-you ring stays inside a compact frame', () => {

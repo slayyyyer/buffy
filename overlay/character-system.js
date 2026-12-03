@@ -720,7 +720,13 @@
         tickY0: cy + h * 0.02,
         tickY1: cy + h * 0.06,
       },
-      confetti: { cx, spread: w * 0.44, top: y + height * 0.04, fall: height * 0.74 },
+      // Confetti rains from above, each piece down its own lane within
+      // `spread` of the middle. With a head it starts above the head, and a
+      // lane within `middle` of it falls only `shortFall`, stopping short of a
+      // screen set into the head's lower half; the rest fall on past the chin.
+      confetti: head
+        ? { cx, spread: w * 0.44, top: cy - h * 0.8, fall: h * 1.42, middle: w * 0.32, shortFall: h * 0.74 }
+        : { cx, spread: w * 0.44, top: y + height * 0.04, fall: height * 0.74 },
       cheer: [
         { x: cx + w * 0.38, y: cy - h * 0.16, size: w * 0.024 },
         { x: cx - w * 0.4, y: cy - h * 0.2, size: w * 0.02 },
@@ -914,10 +920,10 @@
       const pieces = reducedMotion ? 6 : 14;
       const { confetti, cheer } = place;
       for (let i = 0; i < pieces; i += 1) {
-        const spread = Math.sin(i * 2.399) * confetti.spread;
+        const lane = Math.sin(i * 2.399) * confetti.spread;
         const fall = reducedMotion ? (i % 6) / 8 : ((now / 1100 + i * 0.137) % 1);
-        const px = confetti.cx + spread;
-        const py = confetti.top + fall * confetti.fall;
+        const px = confetti.cx + lane;
+        const py = confetti.top + fall * (Math.abs(lane) < confetti.middle ? confetti.shortFall : confetti.fall);
         ctx.globalAlpha = 0.9 - fall * 0.4;
         ctx.fillStyle = colors[i % colors.length];
         ctx.save();
