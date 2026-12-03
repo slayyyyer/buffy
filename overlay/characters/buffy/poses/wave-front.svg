@@ -37,4 +37,30 @@
     <ellipse cx="-55.6" cy="-10" rx="7" ry="4.5" fill="#fff" opacity=".35" filter="url(#arm12b8korSoft)"/>
   </g></g>
 </g></g>
+<defs><filter id="waveLinesFelt" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="6" result="fib"/>
+<feDisplacementMap in="SourceGraphic" in2="fib" scale="0.8" xChannelSelector="R" yChannelSelector="G" result="fz"/>
+<feGaussianBlur in="fz" stdDeviation="1.6" result="soft"/>
+<feOffset in="soft" dx="-0.96" dy="-1.2" result="up"/>
+<feComposite in="fz" in2="up" operator="out" result="lowEdge"/>
+<feFlood flood-color="#9e1d4c" flood-opacity="0.45"/>
+<feComposite in2="lowEdge" operator="in" result="shade"/>
+<feOffset in="soft" dx="0.72" dy="0.96" result="down"/>
+<feComposite in="fz" in2="down" operator="out" result="highEdge"/>
+<feFlood flood-color="#fff4f8" flood-opacity="0.5"/>
+<feComposite in2="highEdge" operator="in" result="shine"/>
+<feGaussianBlur in="fz" stdDeviation="0.72" result="tight"/>
+<feComposite in="fz" in2="tight" operator="out" result="edge"/>
+<feFlood flood-color="#9e1d4c" flood-opacity="0.15"/>
+<feComposite in2="edge" operator="in" result="rimShade"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="13" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.98  0 0 0.35 0 -0.2" result="hi"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.6  0 0 0 0 0.12  0 0 0 0 0.3  0 -0.35 0 0 0.15" result="lo"/>
+<feMerge result="tex"><feMergeNode in="fz"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/></feMerge>
+<feComposite in="tex" in2="fz" operator="in"/>
+</filter></defs>
+<g id="waveLines" filter="url(#waveLinesFelt)" fill="none" stroke="#e5487a" stroke-width="6" stroke-linecap="round">
+  <path d="M456.71 413.88 Q457.72 428.33 443.32 429.84"/>
+  <path d="M468.68 413.04 Q470.5 439.05 444.57 441.78"/>
+</g>
 </svg>

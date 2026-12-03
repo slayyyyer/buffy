@@ -2,9 +2,11 @@
 import { n } from './svg.mjs';
 
 // Felt: fibre-fuzzed edges, pillowy inner shading (light upper left, shadow
-// lower right, a soft dark rim all round) and a fine two-tone grain.
-export function felt(id, { fuzz = 2.4, freq = 0.42, blur = 9, lift = 5, shadow = '#b02d61', shadowAlpha = 0.5, shine = 0.42, rim = 0.22, grain = 0.62, seed = 3, lite = 0.2, dark = 0.18 } = {}) {
-  return `<filter id="${id}" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+// lower right, a soft dark rim all round) and a fine two-tone grain. The
+// filter reaches `margin` of the shape's box past each side; a stroked shape's
+// box leaves its stroke out, so a thin one needs a wider margin.
+export function felt(id, { fuzz = 2.4, freq = 0.42, blur = 9, lift = 5, shadow = '#b02d61', shadowAlpha = 0.5, shine = 0.42, rim = 0.22, grain = 0.62, seed = 3, lite = 0.2, dark = 0.18, margin = 0.1 } = {}) {
+  return `<filter id="${id}" x="${n(-100 * margin)}%" y="${n(-100 * margin)}%" width="${n(100 + 200 * margin)}%" height="${n(100 + 200 * margin)}%" color-interpolation-filters="sRGB">
 <feTurbulence type="fractalNoise" baseFrequency="${freq}" numOctaves="2" seed="${seed}" result="fib"/>
 <feDisplacementMap in="SourceGraphic" in2="fib" scale="${fuzz}" xChannelSelector="R" yChannelSelector="G" result="fz"/>
 <feGaussianBlur in="fz" stdDeviation="${blur}" result="soft"/>

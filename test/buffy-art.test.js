@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 import { loadClassic } from './helpers/classic.js';
+import { clearOfHead } from './helpers/buffy-head.js';
 import { drawAll } from '../scripts/buffy-art/draw.mjs';
+import * as palette from '../scripts/buffy-art/lib/palette.mjs';
 import { arm, cut } from '../scripts/buffy-art/lib/arms.mjs';
 import {
   ABOVE_CHIN,
@@ -309,6 +311,61 @@ test('no raised arm reaches the screen or its bezel', async () => {
       assert.ok(!inside(hand, screen) && !inside(shoulder, screen), `${name}: an arm ends on the screen`);
       const gap = Math.min(...outline.map((p) => segmentDistance(p, shoulder, hand))) - r - bezel;
       assert.ok(gap > 0, `${name}: the arm to ${at(hand)} reaches ${(-gap).toFixed(1)} onto the screen's bezel`);
+    }
+  }
+});
+
+// The curves in the group with this id, as points along each: every path in
+// it is one quadratic curve (M x y Q x y x y) in canvas units, stroked as the
+// path or else the group says.
+function curvesIn(svg, id) {
+  const [, attrs = '', body = ''] = svg.match(new RegExp(`<g id="${id}"([^>]*)>([\\s\\S]*?)</g>`)) || [];
+  const attr = (text, name) => text.match(new RegExp(`\\s${name}="([^"]+)"`))?.[1];
+  const along = (a, b, c, t) => (1 - t) ** 2 * a + 2 * (1 - t) * t * b + t * t * c;
+  return [...body.matchAll(/<path d="M(\S+) (\S+) Q(\S+) (\S+) (\S+) (\S+)"([^>]*)>/g)].map(([, ...rest]) => {
+    const [x0, y0, cx, cy, x1, y1] = rest.slice(0, 6).map(Number);
+    return {
+      points: Array.from({ length: 21 }, (_, k) => ({ x: along(x0, cx, x1, k / 20), y: along(y0, cy, y1, k / 20) })),
+      stroke: attr(rest[6], 'stroke') ?? attr(attrs, 'stroke'),
+      width: Number(attr(rest[6], 'stroke-width') ?? attr(attrs, 'stroke-width')),
+    };
+  });
+}
+
+test('her waving mitten has two or three felt motion lines beside it, out against the background', async () => {
+  // In the front part, drawn over her outfit and head, so nothing hides them.
+  const front = (await drawAll()).get('poses/wave-front.svg');
+  const lines = curvesIn(front, 'waveLines');
+  assert.ok(lines.length >= 2 && lines.length <= 3, `wave draws ${lines.length} motion lines`);
+  // Their felt filter reaches a share of the group's box past each side, and
+  // that box leaves the strokes out: it must reach past the strokes' round
+  // ends (and the fuzz), or it clips them flat.
+  const filter = front.match(/<g id="waveLines" filter="url\(#([^)]+)\)"/)?.[1];
+  const region = front.match(new RegExp(`<filter id="${filter}" x="(\\S+)%" y="(\\S+)%" width="(\\S+)%" height="(\\S+)%"`))?.slice(1).map(Number);
+  assert.ok(region, 'the motion lines are felted');
+  const points = lines.flatMap((line) => line.points);
+  const reach = Math.max(...lines.map((line) => line.width / 2)) + 1;
+  for (const [axis, start, size] of [['x', region[0], region[2]], ['y', region[1], region[3]]]) {
+    const span = Math.max(...points.map((p) => p[axis])) - Math.min(...points.map((p) => p[axis]));
+    for (const share of [-start, size + start - 100]) {
+      assert.ok((share / 100) * span >= reach, `the felt filter reaches ${((share / 100) * span).toFixed(1)} past the lines along ${axis}; their round ends and fuzz need ${reach}`);
+    }
+  }
+  const [mitten] = poses.wave.default.mittens.filter((m) => !IDLE_HANDS.some((h) => h.x === m.x && h.y === m.y));
+  // The side away from her head: out from the middle of her head through the mitten.
+  const out = { x: mitten.x - HEAD_BOX.x, y: mitten.y - HEAD_BOX.y };
+  const felt = new Set(Object.values(palette).flatMap((part) => Object.values(part).flat()));
+  for (const { points, stroke, width } of lines) {
+    assert.ok(felt.has(stroke), `a motion line is drawn in ${stroke}, which is not one of her felt colours`);
+    for (const p of points) {
+      // Beside the mitten: clear of it, and no further out than its own width.
+      const gap = Math.hypot(p.x - mitten.x, p.y - mitten.y) - mitten.r - width / 2;
+      assert.ok(gap > 0 && gap < 2 * mitten.r, `a motion line at ${at(p)} is ${gap.toFixed(1)} from the mitten`);
+      assert.ok((p.x - mitten.x) * out.x + (p.y - mitten.y) * out.y > 0, `a motion line at ${at(p)} is on her head's side of the mitten`);
+      // Out against the background: off her head, its headphones and her screen, and on the canvas.
+      assert.ok(clearOfHead(p) > width / 2, `a motion line at ${at(p)} is on her head`);
+      assert.ok(distanceToBox(p, FACE_BOX) > width / 2, `a motion line at ${at(p)} is on her screen`);
+      assert.ok(p.x + width / 2 < 512 && p.y + width / 2 < 640, `a motion line at ${at(p)} leaves the canvas`);
     }
   }
 });
