@@ -7,8 +7,8 @@
  * (nearest neighbour ×8, then one smooth resample to the face box) over a soft
  * glow, and keeps both per face, so a frame costs two image draws.
  *
- * The left eye is painted and mirrored. Only a gaze, the tapping mitten and
- * working's prompt break the symmetry.
+ * The left eye is painted and mirrored. Only a gaze, thinking's glance and its
+ * "…", the tapping mitten and working's prompt break the symmetry.
  */
 (function pixelFace(root) {
   'use strict';
@@ -25,7 +25,10 @@
   const BLUSH_HOT = '#ff8fbd';
   const DIM = '#b597a8';
   const HEART = ['#ff7fae', '#ff5c93', '#e2437c'];
-  const PROMPT = '#cf86a6';
+  // working's prompt, as bright as her eyes so it reads on the dark screen,
+  // and needs-you's "!".
+  const PROMPT = CREAM;
+  const ALERT = HEART[0];
   const RIPPLE = ['#ffd77a', '#d9ad6a', '#a8805e'];
   const MITTEN_PINK = '#f7bfd3';
   const MITTEN_SHADE = '#e08aab';
@@ -111,6 +114,8 @@
     open: (face, at, look) => openEyes(face, at, look),
     // needs-you's eyes are a touch wider, as drawFace's were.
     wide: (face, at, look) => openEyes(face, at, { ...look, wide: 1.08 }),
+    // Thinking: both pupils glance up and to the right, wherever the cursor is.
+    glancing: (face, at) => openEyes(face, at, { gx: 1, gy: -2 }),
     closed: (face, { c, r }) => {
       for (const [di, dj] of CLOSED) face.both(c + di, r + 1 + dj, CREAM);
     },
@@ -216,6 +221,14 @@
     stamp(face, ['#.....', '.#....', '#..###'], 7, 23, { '#': PROMPT });
   }
 
+  // Marks a face can carry at the top of the screen.
+  const MARKS = {
+    // Thinking: a little "…" up at the right, where her eyes glance.
+    thought: (face) => stamp(face, ['##.##.##', '##.##.##'], face.cols - 12, 5, { '#': CREAM }),
+    // Needs you: a "!" in the middle, between her eyes.
+    alert: (face, { mc }) => stamp(face, ['##', '##', '##', '##', '..', '##', '##'], mc - 1, 3, { '#': ALERT }),
+  };
+
   // The upper half of a ring of cells around (cx, cy).
   function arc(face, cx, cy, radius, color) {
     for (let j = Math.floor(cy - radius - 1); j + 0.5 < cy; j += 1) {
@@ -255,7 +268,7 @@
     const happy = state === 'done' || state === 'hello' || state === 'wave' || Boolean(hobby) || pose === 'celebrate';
     const flustered = pose === 'flustered' || state === 'error';
 
-    let eyes = state === 'needs-you' ? 'wide' : 'open';
+    let eyes = state === 'needs-you' ? 'wide' : state === 'thinking' ? 'glancing' : 'open';
     if (flustered) eyes = 'spiral';
     else if (pose === 'squish') eyes = 'squeezed';
     else if (state === 'offline') eyes = 'off';
@@ -283,12 +296,19 @@
     if (state === 'offline' || state === 'error') cheeks = null;
     else if (surprised || smitten) cheeks = BLUSH_HOT;
 
+    // The prompt and the marks belong to her own faces for working, thinking
+    // and needing you (blinks included); reactions take the whole screen.
+    const own = (look) => eyes === look || eyes === 'closed';
+    let mark = null;
+    if (state === 'thinking' && own('glancing')) mark = 'thought';
+    else if (state === 'needs-you' && eyes === 'wide' && pose !== 'tapping') mark = 'alert';
+
     return {
       eyes,
       mouth,
       cheeks,
-      // The prompt is working's own face; reactions take the whole screen.
-      prompt: state === 'working' && (eyes === 'open' || eyes === 'closed'),
+      prompt: state === 'working' && own('open'),
+      mark,
       tap: pose === 'tapping',
     };
   }
@@ -314,6 +334,7 @@
     if (parts.cheeks) blush(face, parts.cheeks, !parts.tap);
     MOUTHS[parts.mouth](face, at);
     if (parts.prompt) prompt(face);
+    if (parts.mark) MARKS[parts.mark](face, at);
     if (parts.tap) tap(face, { reducedMotion, now });
     return { cols, rows, pixels: face.pixels };
   }
