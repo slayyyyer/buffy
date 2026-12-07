@@ -72,8 +72,14 @@
 <linearGradient id="plant-right" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6e88f"/><stop offset="1" stop-color="#62b85c"/></linearGradient>
 </defs>
 <g id="plant" transform="translate(102 491)">
+  <g filter="url(#plant-pot)">
+    <path d="M-27 6 L27 6 L21 41 Q20 48 12 48 L-12 48 Q-20 48 -21 41 Z" fill="url(#plant-body)"/>
+    <rect x="-32" y="-7" width="64" height="17" rx="8" fill="url(#plant-rim)"/>
+  </g>
+  <path d="M-7 36.5 C-9.04 34.55 -15.5 30.8 -15.5 26.45 C-15.5 22.7 -11.93 20.9 -9.38 21.5 C-8.02 21.8 -7 22.85 -7 24.2 C-7 22.85 -5.98 21.8 -4.62 21.5 C-2.07 20.9 1.5 22.7 1.5 26.45 C1.5 30.8 -4.96 34.55 -7 36.5 Z" fill="#fff0e4" opacity=".92"/>
+  <ellipse cx="0" cy="-4.5" rx="25" ry="3.6" fill="#6d3a2a"/>
   <g filter="url(#plant-leaves)">
-    <path d="M0 2 C-2 -14 3 -28 0 -44" fill="none" stroke="#5aa653" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M-0.5 -5 C-0.7 -18.2 2.6 -30.4 0 -44" fill="none" stroke="#5aa653" stroke-width="6.5" stroke-linecap="round"/>
     <path d="M-1 -13 C-8 -14 -33 -13 -33 -32 C-33 -38 -29 -39 -25 -38 C-10 -36 -1 -28 -1 -13 Z" fill="url(#plant-left)"/>
     <path d="M1 -13 C6 -16 32 -18 30 -38 C29 -44 25 -44 21 -42 C8 -36 1 -27 1 -13 Z" fill="url(#plant-right)"/>
   </g>
@@ -82,12 +88,6 @@
     <path d="M23 -36 Q13 -29 6 -20"/>
   </g>
   <g filter="url(#plant-flower)" transform="translate(0 -47)"><g fill="#f0639a"><circle cx="0" cy="-6.2" r="5.2"/><circle cx="5.9" cy="-1.92" r="5.2"/><circle cx="3.64" cy="5.02" r="5.2"/><circle cx="-3.64" cy="5.02" r="5.2"/><circle cx="-5.9" cy="-1.92" r="5.2"/></g><circle r="4.2" fill="#f8cf58"/></g>
-  <g filter="url(#plant-pot)">
-    <path d="M-27 6 L27 6 L21 41 Q20 48 12 48 L-12 48 Q-20 48 -21 41 Z" fill="url(#plant-body)"/>
-    <rect x="-32" y="-7" width="64" height="17" rx="8" fill="url(#plant-rim)"/>
-  </g>
-  <ellipse cx="0" cy="-4.5" rx="25" ry="3.6" fill="#6d3a2a"/>
-  <path d="M-7 36.5 C-9.04 34.55 -15.5 30.8 -15.5 26.45 C-15.5 22.7 -11.93 20.9 -9.38 21.5 C-8.02 21.8 -7 22.85 -7 24.2 C-7 22.85 -5.98 21.8 -4.62 21.5 C-2.07 20.9 1.5 22.7 1.5 26.45 C1.5 30.8 -4.96 34.55 -7 36.5 Z" fill="#fff0e4" opacity=".92"/>
 </g>
 <defs><clipPath id="cut1lu1dewFront"><path d="M143.29 561.66 L163.47 536.19 L160.42 533.76 L162.05 531.48 L163.45 529.05 L164.61 526.49 L165.51 523.83 L166.14 521.1 L166.51 518.32 L166.6 515.51 L166.41 512.71 L165.95 509.94 L165.22 507.23 L164.23 504.61 L162.99 502.09 L161.5 499.71 L159.79 497.48 L157.87 495.43 L155.76 493.58 L153.48 491.95 L151.05 490.55 L148.49 489.39 L145.83 488.49 L143.1 487.86 L140.32 487.49 L137.51 487.4 L134.71 487.59 L131.94 488.05 L129.23 488.78 L126.61 489.77 L124.09 491.01 L121.71 492.5 L119.48 494.21 L117.43 496.13 L115.58 498.24 L112.53 495.81 L92.34 521.29 Z"/></clipPath></defs><g clip-path="url(#cut1lu1dewFront)"><defs>
 <filter id="arm590s8rFelt" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">

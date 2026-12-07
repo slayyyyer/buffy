@@ -12,8 +12,10 @@ const leaf = { fill: ['#b6e88f', '#62b85c'], vein: '#d8f7bd', stem: '#5aa653', s
 const flower = { petal: '#f0639a', middle: '#f8cf58', shade: '#a82458' };
 
 // Drawn round the middle of the pot's rim, then moved to where she holds it.
+// The pot and its soil go first, and the sprout grows out of the soil.
 const AT = { x: 102, y: 491 };
 const body = 'M-27 6 L27 6 L21 41 Q20 48 12 48 L-12 48 Q-20 48 -21 41 Z';
+const stem = 'M-0.5 -5 C-0.7 -18.2 2.6 -30.4 0 -44';
 const leftLeaf = 'M-1 -13 C-8 -14 -33 -13 -33 -32 C-33 -38 -29 -39 -25 -38 C-10 -36 -1 -28 -1 -13 Z';
 const rightLeaf = 'M1 -13 C6 -16 32 -18 30 -38 C29 -44 25 -44 21 -42 C8 -36 1 -27 1 -13 Z';
 const petals = Array.from({ length: 5 }, (_, k) => {
@@ -31,8 +33,14 @@ ${felt('plant-flower', { fuzz: 0.7, freq: 0.6, blur: 2.2, lift: 1.8, shadow: flo
 <linearGradient id="plant-right" x1="1" y1="0" x2="0" y2="1">${stops('0 1', leaf.fill)}</linearGradient>
 </defs>
 <g id="plant" transform="translate(${AT.x} ${AT.y})">
+  <g filter="url(#plant-pot)">
+    <path d="${body}" fill="url(#plant-body)"/>
+    <rect x="-32" y="-7" width="64" height="17" rx="8" fill="url(#plant-rim)"/>
+  </g>
+  <path d="${heartPath(-7, 29, 17, 15)}" fill="${pot.heart}" opacity=".92"/>
+  <ellipse cx="0" cy="-4.5" rx="25" ry="3.6" fill="${soil}"/>
   <g filter="url(#plant-leaves)">
-    <path d="M0 2 C-2 -14 3 -28 0 -44" fill="none" stroke="${leaf.stem}" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="${stem}" fill="none" stroke="${leaf.stem}" stroke-width="6.5" stroke-linecap="round"/>
     <path d="${leftLeaf}" fill="url(#plant-left)"/>
     <path d="${rightLeaf}" fill="url(#plant-right)"/>
   </g>
@@ -41,10 +49,4 @@ ${felt('plant-flower', { fuzz: 0.7, freq: 0.6, blur: 2.2, lift: 1.8, shadow: flo
     <path d="M23 -36 Q13 -29 6 -20"/>
   </g>
   <g filter="url(#plant-flower)" transform="translate(0 -47)"><g fill="${flower.petal}">${petals}</g><circle r="4.2" fill="${flower.middle}"/></g>
-  <g filter="url(#plant-pot)">
-    <path d="${body}" fill="url(#plant-body)"/>
-    <rect x="-32" y="-7" width="64" height="17" rx="8" fill="url(#plant-rim)"/>
-  </g>
-  <ellipse cx="0" cy="-4.5" rx="25" ry="3.6" fill="${soil}"/>
-  <path d="${heartPath(-7, 29, 17, 15)}" fill="${pot.heart}" opacity=".92"/>
 </g>`;
