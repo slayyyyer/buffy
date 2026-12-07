@@ -52,7 +52,9 @@ test('the sheet runner stops with a message when --pose has no pose after it', a
     for (const tail of [['--pose'], ['--pose', '--scale', '2']]) {
       const out = path.join(dir, 'outfits.png');
       const argv = [RUNNER, '--sheet', 'outfits', '--out', out, ...tail];
-      const run = await promisify(execFile)(electronPath, argv).then(() => ({ code: 0, stderr: '' }), (error) => error);
+      // A hung runner is killed after a minute, so it fails the test rather than hanging the suite.
+      const run = await promisify(execFile)(electronPath, argv, { timeout: 60_000 }).then(() => ({ code: 0, stderr: '' }), (error) => error);
+      assert.ok(!run.killed, `${tail.join(' ')}: the runner hung`);
       assert.equal(run.code, 1, `${tail.join(' ')}: the runner did not fail`);
       assert.match(run.stderr, /--pose needs a pose name/, tail.join(' '));
       assert.ok(!fs.existsSync(out), `${tail.join(' ')}: the runner drew a sheet`);

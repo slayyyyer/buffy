@@ -2,9 +2,9 @@
 // shoulders, a Peter Pan collar and two pearl buttons, a plum satin sash tied in
 // one small bow, and a pleated skirt of cloud scallops, stitched along its hem,
 // over a lace petticoat. Primrose wears it.
-import { clothFilters, collar, down, frills, scallopHem, sheen, sides, skirt, stitches } from '../lib/cloth.mjs';
+import { clothFilters, collar, down, frillShade, frillStrap, scallopHem, sheen, sides, skirt, stitches } from '../lib/cloth.mjs';
 import { MIRROR, REF } from '../lib/geometry.mjs';
-import { n, stops, svg } from '../lib/svg.mjs';
+import { n, svg } from '../lib/svg.mjs';
 
 const WAIST = 316;
 const HEM = 357;
@@ -29,7 +29,7 @@ export default function draw() {
       down('cream', 284, 364, '0 .5 1', ['#fffaef', '#f8e8cc', '#e7cb9f']),
       sides('creamSides', '#c39661', 206, 0.45),
       down('lace', 345, 366, '0 1', ['#fffdf9', '#f1e3cc']),
-      `<radialGradient id="frillFill" gradientUnits="userSpaceOnUse" cx="236" cy="292" r="40">${stops('0 .55 1', ['#fffefa', '#fbefdb', '#e9d2ab'])}</radialGradient>`,
+      frillShade('frillFill', '0 .55 1', ['#fffefa', '#fbefdb', '#e9d2ab']),
       down('plum', 312, 326, '0 .5 1', ['#bb739d', '#8c3f6d', '#682750']),
       down('pearl', 296, 314, '0 1', ['#ffffff', '#e6d8c8']),
     ].join('\n'),
@@ -47,12 +47,13 @@ export default function draw() {
   ${sheen('M258 292 C255 299 255 306 258 311', { width: 3, opacity: 0.75, soft: true })}
   ${sheen('M306 292 C308 299 308 305 306 311', { width: 2.2, opacity: 0.45, soft: true })}
   <g id="frill">
-    <path d="${frills.back}" fill="url(#frillFill)" stroke="#d6b88a" stroke-width=".8" stroke-linejoin="round"/>
-    <path d="M244 298 Q229 300 216 297 M244 304 Q228 312 220 318 M246 308 Q236 320 231 330" fill="none" stroke="#cfae7c" stroke-width="1.3" stroke-linecap="round" opacity=".6"/>
-    <path d="${frills.front}" fill="#c39661" opacity=".35" transform="translate(.8 2)" filter="url(#sheen)"/>
-    <path d="${frills.front}" fill="url(#frillFill)" stroke="#dcc092" stroke-width=".7" stroke-linejoin="round"/>
-    <path d="M245 300 Q235 303 229 302 M245 305 Q238 312 234 317" fill="none" stroke="#d6b88a" stroke-width="1" stroke-linecap="round" opacity=".55"/>
-    ${sheen('M236 284 Q225 288 221 299', { width: 2.6, opacity: 0.95 })}
+    ${frillStrap({
+      fill: 'url(#frillFill)',
+      shade: '#c39661',
+      shine: 0.95,
+      back: { edge: ['#d6b88a', 0.8], folds: ['#cfae7c', 1.3, 0.6] },
+      front: { edge: ['#dcc092', 0.7], folds: ['#d6b88a', 1, 0.55] },
+    }).join('\n    ')}
   </g>
   <use href="#frill" xlink:href="#frill" transform="${MIRROR}"/>
   <g id="collar">

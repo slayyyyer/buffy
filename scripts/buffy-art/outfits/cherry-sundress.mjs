@@ -3,9 +3,9 @@
 // waistband, and a full skirt with white ric-rac along its hem over a white
 // ruffle; on the skirt, a cream patch pocket with a pair of cherries stitched
 // on it.
-import { clothFilters, down, frills, scallopHem, sheen, sides, skirt, stitches } from '../lib/cloth.mjs';
+import { clothFilters, down, frillShade, frillStrap, scallopHem, sheen, sides, skirt, stitches } from '../lib/cloth.mjs';
 import { C, MIRROR, REF } from '../lib/geometry.mjs';
-import { n, stops, svg } from '../lib/svg.mjs';
+import { n, svg } from '../lib/svg.mjs';
 
 const WAIST = 317;
 const HEM = 357;
@@ -47,7 +47,7 @@ export default function draw() {
       clothFilters('#6e1a2e', 0.26),
       down('cherry', 284, 362, '0 .5 1', ['#f06b79', '#d93d55', '#b2273f']),
       sides('cherrySides', '#8e1d36', 206, 0.42),
-      `<radialGradient id="frillFill" gradientUnits="userSpaceOnUse" cx="236" cy="292" r="40">${stops('0 .55 1', ['#f6818d', '#de4a60', '#b92d47'])}</radialGradient>`,
+      frillShade('frillFill', '0 .55 1', ['#f6818d', '#de4a60', '#b92d47']),
       `<pattern id="dots" patternUnits="userSpaceOnUse" width="14" height="14"><circle cx="3.5" cy="3.5" r="2.6" fill="#fff8f2"/><circle cx="10.5" cy="10.5" r="2.6" fill="#fff8f2"/></pattern>`,
       down('white', 314, 366, '0 1', ['#fffdfa', '#f2e4dc']),
       down('cream', 331, 349, '0 1', ['#fffaf0', '#f5e6cf']),
@@ -69,13 +69,14 @@ export default function draw() {
   ${sheen('M258 293 C256 300 256 306 258 311', { width: 2.6, opacity: 0.5, soft: true })}
   <path d="${band}" fill="url(#white)" stroke="#e9cfc5" stroke-width=".7"/>
   <g id="frill">
-    <path d="${frills.back}" fill="url(#frillFill)"/>
-    <path d="${frills.back}" fill="url(#dots)" stroke="#fff8f2" stroke-width="1.3" stroke-linejoin="round"/>
-    <path d="M244 298 Q229 300 216 297 M244 304 Q228 312 220 318 M246 308 Q236 320 231 330" fill="none" stroke="#9b2540" stroke-width="1.3" stroke-linecap="round" opacity=".45"/>
-    <path d="${frills.front}" fill="#6e1a2e" opacity=".35" transform="translate(.8 2)" filter="url(#sheen)"/>
-    <path d="${frills.front}" fill="url(#frillFill)"/>
-    <path d="${frills.front}" fill="url(#dots)" stroke="#fff8f2" stroke-width="1.1" stroke-linejoin="round"/>
-    ${sheen('M236 284 Q225 288 221 299', { width: 2.6, opacity: 0.7 })}
+    ${frillStrap({
+      fill: 'url(#frillFill)',
+      overlay: 'url(#dots)',
+      shade: '#6e1a2e',
+      shine: 0.7,
+      back: { edge: ['#fff8f2', 1.3], folds: ['#9b2540', 1.3, 0.45] },
+      front: { edge: ['#fff8f2', 1.1] },
+    }).join('\n    ')}
   </g>
   <use href="#frill" xlink:href="#frill" transform="${MIRROR}"/>
   <path d="${pocket}" fill="url(#cream)" stroke="#ead2bb" stroke-width=".7"/>

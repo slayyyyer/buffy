@@ -254,28 +254,49 @@ function showing({ shoulder, hand, r }, over) {
   return (degrees * edge * Math.PI) / 180;
 }
 
+// Rule 3's check, made from all the drawings: a function of an outfit, its id
+// and its drawing, that lists each arm in the CAPPED poses whose round end
+// shows more under that outfit than under the blue princess dress. Her head is
+// drawn over every outfit, so it covers an arm's end too. The blue princess
+// dress is the floor. A sleeve's edge may land as far again as her felt's fuzz
+// reaches, too little to read as a ball, and an outfit in UNCAPPED as much
+// more as it is allowed.
+function shoulderCheck(all) {
+  const head = painter(all.get('head.svg'));
+  const princess = painter(all.get('outfits/blue-princess.svg'));
+  const slack = PAST_FUZZ * SCALE;
+  const arms = CAPPED.flatMap((name) => {
+    const two = armsOf(all, name);
+    assert.equal(two.length, 2, `${name} draws her two arms`);
+    return two.map((arm) => ({ name, arm, floor: showing(arm, [head, princess]) }));
+  });
+  return (id, svg) => {
+    const paints = painter(svg);
+    const most = slack + (UNCAPPED[id]?.extra ?? 0);
+    return arms.flatMap(({ name, arm, floor }) => {
+      const shown = showing(arm, [head, paints]);
+      return shown <= floor + most ? [] : [`${id} in ${name}: ${shown.toFixed(1)} of the arm's end at ${at(arm.shoulder)} shows, where the blue princess dress leaves ${floor.toFixed(1)}`];
+    });
+  };
+}
+
 test('every outfit caps her shoulders as well as the blue princess dress does', async () => {
   const all = await drawAll();
   const outfits = [...all.keys()].filter((rel) => rel.startsWith('outfits/')).map((rel) => rel.slice('outfits/'.length, -'.svg'.length));
   for (const id of ['blue-princess', ...EVERYDAY]) assert.ok(outfits.includes(id), `the art script draws no ${id}`);
-  // Her head is drawn over every outfit, so it covers an arm's end too.
-  const head = painter(all.get('head.svg'));
-  const paints = Object.fromEntries(outfits.map((id) => [id, painter(all.get(`outfits/${id}.svg`))]));
-  // The blue princess dress is the floor. A sleeve's edge may land as far
-  // again as her felt's fuzz reaches, too little to read as a ball.
-  const slack = PAST_FUZZ * SCALE;
-  for (const name of CAPPED) {
-    const arms = armsOf(all, name);
-    assert.equal(arms.length, 2, `${name} draws her two arms`);
-    for (const arm of arms) {
-      const floor = showing(arm, [head, paints['blue-princess']]);
-      for (const id of outfits) {
-        const shown = showing(arm, [head, paints[id]]);
-        const most = floor + slack + (UNCAPPED[id]?.extra ?? 0);
-        assert.ok(shown <= most, `${id} in ${name}: ${shown.toFixed(1)} of the arm's end at ${at(arm.shoulder)} shows, where the blue princess dress leaves ${floor.toFixed(1)}`);
-      }
-    }
-  }
+  const bare = shoulderCheck(all);
+  for (const id of outfits) assert.deepEqual(bare(id, all.get(`outfits/${id}.svg`)), []);
+});
+
+test('the shoulder check fails an outfit whose sleeves are taken off', async () => {
+  const all = await drawAll();
+  const bare = shoulderCheck(all);
+  // The pajamas' left puff sleeve, and the <use> that mirrors it for the right.
+  const dressed = all.get('outfits/pajamas.svg');
+  const stripped = dressed.replace(/<g id="sleeve">[\s\S]*?<\/g>/, '').replace(/<use href="#sleeve"[^>]*\/>/, '');
+  assert.ok(dressed.includes('<g id="sleeve">') && !/id="sleeve"|#sleeve/.test(stripped), 'both sleeves are taken off');
+  assert.deepEqual(bare('pajamas', dressed), [], 'the pajamas fail with their sleeves on');
+  assert.ok(bare('pajamas', stripped).length, 'the check passes the pajamas with their sleeves taken off');
 });
 
 test('every front part is in the manifest, and every manifest front part is drawn', async () => {

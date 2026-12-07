@@ -110,14 +110,45 @@ export function puffSleeve({ fill, fold, shine = 0.85, cuff, centre = SHOULDER.c
 }
 
 // A frilled strap over her left shoulder, the cloud dress's: two tiers of
-// ruffle fanning out from her armhole, the smaller `front` one drawn over the
-// `back` one. The back tier reaches over her arm's round end as far as a puff
-// sleeve does. Their outlines; mirror them for the right strap.
+// ruffle fanning out from her armhole at FRILL, the smaller front tier drawn
+// over the back one. The back tier reaches over her arm's round end as far as
+// a puff sleeve does.
 const FRILL = [248, 300];
-export const frills = {
-  back: rimBand(FRILL, { from: 118, to: 250, inner: 5, outer: 34, bumps: 5, depth: 3.4 }),
-  front: rimBand(FRILL, { from: 128, to: 250, inner: 4, outer: 23, bumps: 4, depth: 2.6 }),
-};
+const BACK_FRILL = rimBand(FRILL, { from: 118, to: 250, inner: 5, outer: 34, bumps: 5, depth: 3.4 });
+const FRONT_FRILL = rimBand(FRILL, { from: 128, to: 250, inner: 4, outer: 23, bumps: 4, depth: 2.6 });
+
+// A gradient for a frilled strap, lit from above her armhole, as puffShade is
+// for a puff. `offsets` as stops() takes them.
+export const frillShade = (id, offsets, colors) =>
+  `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${n(FRILL[0] - 12)}" cy="${n(FRILL[1] - 8)}" r="40">${stops(offsets, colors)}</radialGradient>`;
+
+// A number as the outfits' own attributes write it, with no leading zero.
+const short = (v) => `${v}`.replace(/^0\./, '.');
+
+// The frilled strap's parts, in drawing order, for a <g> to hold; mirror the
+// <g> for the right strap. Each tier is filled with `fill` (a frillShade
+// gradient), then with `overlay` when given (a pattern, as the sundress's
+// dots), and its last fill is piped with the tier's `edge`: a colour and a
+// width. A tier's `folds`, a colour, a width and an opacity, gather it in
+// towards her armhole; a tier may have none. The front tier casts a soft
+// shadow in `shade` on the back one, and a sheen as bright as `shine` runs
+// across the back tier's top.
+export function frillStrap({ fill, overlay, shade, shine, back, front }) {
+  const at = (dx, dy) => pt([FRILL[0] + dx, FRILL[1] + dy]);
+  const tier = (d, { edge: [color, width] }) => {
+    const fills = overlay ? [fill, overlay] : [fill];
+    return fills.map((paint, i) => `<path d="${d}" fill="${paint}"${i === fills.length - 1 ? ` stroke="${color}" stroke-width="${short(width)}" stroke-linejoin="round"` : ''}/>`);
+  };
+  const folds = (d, { folds: spec }) => (spec ? [`<path d="${d}" fill="none" stroke="${spec[0]}" stroke-width="${short(spec[1])}" stroke-linecap="round" opacity="${short(spec[2])}"/>`] : []);
+  return [
+    ...tier(BACK_FRILL, back),
+    ...folds(`M${at(-4, -2)} Q${at(-19, 0)} ${at(-32, -3)} M${at(-4, 4)} Q${at(-20, 12)} ${at(-28, 18)} M${at(-2, 8)} Q${at(-12, 20)} ${at(-17, 30)}`, back),
+    `<path d="${FRONT_FRILL}" fill="${shade}" opacity=".35" transform="translate(.8 2)" filter="url(#sheen)"/>`,
+    ...tier(FRONT_FRILL, front),
+    ...folds(`M${at(-3, 0)} Q${at(-13, 3)} ${at(-19, 2)} M${at(-3, 5)} Q${at(-10, 12)} ${at(-14, 17)}`, front),
+    sheen(`M${at(-12, -16)} Q${at(-23, -12)} ${at(-27, -1)}`, { width: 2.6, opacity: shine }),
+  ];
+}
 
 // ---------------------------------------------------------------- collars
 // A Peter Pan collar's left half, rounding out from her centre line under her
