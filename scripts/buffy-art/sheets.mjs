@@ -60,6 +60,12 @@ function withLook(buffy, patch) {
   return { look: { ...buffy.defaultLook, ...patch } };
 }
 
+// What draws her in a pose, as the settings preview asks for it.
+function poseOptions(pose) {
+  const { state, category, hobby, poseOverride } = POSE_STATE[pose] || POSE_STATE.idle;
+  return { state, category: category || 'thinking', hobby: hobby || null, poseOverride: poseOverride || pose };
+}
+
 // A square on the head: the manifest's headBox (a centre and a size, like the
 // face box) when it has one, else the thumbnail crop.
 function headCrop(buffy) {
@@ -89,17 +95,19 @@ export function sheetCells(name, options) {
   return Array.from(buildCells(name, options));
 }
 
-function buildCells(name, { manifest, expressions = {} }) {
+// `pose` dresses every outfit on the outfits sheet over that pose instead of idle.
+function buildCells(name, { manifest, expressions = {}, pose = null }) {
   const buffy = manifest.characters.find((c) => c.id === 'buffy');
   switch (name) {
     case 'poses':
-      return buffy.supportedPoses.map((pose) => {
-        const mapping = POSE_STATE[pose] || POSE_STATE.idle;
-        const { state, category, hobby, poseOverride } = mapping;
-        return cell(buffy, pose, CELL, { state, category: category || 'thinking', hobby: hobby || null, poseOverride: poseOverride || pose });
-      });
-    case 'outfits':
-      return buffy.outfits.map((outfit) => cell(buffy, outfit, CELL, withLook(buffy, { outfit })));
+      return buffy.supportedPoses.map((one) => cell(buffy, one, CELL, poseOptions(one)));
+    case 'outfits': {
+      if (pose && !buffy.supportedPoses.includes(pose)) {
+        throw new Error(`Unknown pose "${pose}". Choose one of: ${buffy.supportedPoses.join(', ')}`);
+      }
+      const posed = pose ? poseOptions(pose) : {};
+      return buffy.outfits.map((outfit) => cell(buffy, outfit, CELL, { ...posed, ...withLook(buffy, { outfit }) }));
+    }
     case 'accessories': {
       const cells = [];
       for (const [slot, values] of Object.entries(buffy.accessories)) {

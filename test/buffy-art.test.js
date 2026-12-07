@@ -178,7 +178,11 @@ test('every drawing is self-contained', async () => {
     assert.ok(svg.startsWith('<svg'), `${rel} is an SVG`);
     assert.ok(svg.includes('viewBox="0 0 512 640"'), `${rel} is drawn on the 512x640 canvas`);
     assert.ok(!/undefined|NaN/.test(svg), `${rel} has no undefined or NaN in it`);
-    const ids = new Set([...svg.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+    // An id given twice links to whichever part comes first, and draws the wrong one.
+    const named = [...svg.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+    const twice = named.find((id, i) => named.indexOf(id) !== i);
+    assert.ok(!twice, `${rel} gives two parts the id ${twice}`);
+    const ids = new Set(named);
     for (const [, target] of svg.matchAll(/\bhref="([^"]*)"/g)) {
       assert.ok(target.startsWith('#') && ids.has(target.slice(1)), `${rel} links to ${target}`);
     }
@@ -202,6 +206,14 @@ test("Buffy's manifest draws the art script's head, and her idle arms in compact
 test('the art script draws her body, head, idle arms and the blue princess dress', async () => {
   const all = await drawAll();
   for (const rel of ['base.svg', 'head.svg', 'poses/idle.svg', 'outfits/blue-princess.svg']) assert.ok(all.has(rel), rel);
+});
+
+// Her everyday outfits, redrawn in felt and satin: Task 10a's five so far.
+const EVERYDAY = ['dress', 'cozy', 'hoodie', 'pinafore', 'pajamas'];
+
+test('the art script draws the everyday outfits', async () => {
+  const all = await drawAll();
+  for (const id of EVERYDAY) assert.ok(all.has(`outfits/${id}.svg`), id);
 });
 
 test('every front part is in the manifest, and every manifest front part is drawn', async () => {

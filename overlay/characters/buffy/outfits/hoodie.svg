@@ -1,48 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 640" width="512" height="640"><defs><filter id="glossShadow" x="-.2" y="-.2" width="1.4" height="1.5"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#71143d" flood-opacity=".2"/></filter></defs>
-  <defs>
-    <linearGradient id="hoodie" x1="0" y1="0" x2="0.25" y2="1">
-      <stop offset="0" stop-color="#f1e9fb"/>
-      <stop offset="0.62" stop-color="#ddcdf1"/>
-      <stop offset="1" stop-color="#c7b1e4"/>
-    </linearGradient>
-    <linearGradient id="hoodieRib" x1="0" y1="0" x2="0.2" y2="1">
-      <stop offset="0" stop-color="#dccdf0"/>
-      <stop offset="1" stop-color="#c2a9df"/>
-    </linearGradient>
-  </defs>
-  <g filter="url(#glossShadow)" id="buffy-hoodie">
-    <!-- bunched hood behind the neck -->
-    <path d="M192 398 C190 380 204 370 228 372 C242 366 270 366 284 372 C308 370 322 380 320 398 C304 408 208 408 192 398 Z"
-      fill="#e9e0f7" stroke="#7a1645" stroke-width="8" stroke-linejoin="round"/>
-    <!-- oversized body -->
-    <path d="M174 392 C156 432 152 488 160 528 C198 548 314 548 352 528 C360 488 356 432 338 392 C312 374 200 374 174 392 Z"
-      fill="url(#hoodie)" stroke="#7a1645" stroke-width="8" stroke-linejoin="round"/>
-    <!-- hood opening -->
-    <path d="M202 388 C214 410 234 420 256 420 C278 420 298 410 310 388"
-      fill="none" stroke="#7a1645" stroke-width="7" stroke-linecap="round"/>
-    <path d="M212 388 C222 404 238 412 256 412 C274 412 290 404 300 388"
-      fill="none" stroke="#c2a9df" stroke-width="4" stroke-linecap="round"/>
-    <!-- kangaroo pocket -->
-    <path d="M200 468 C224 478 288 478 312 468 L316 508 C284 520 228 520 196 508 Z"
-      fill="url(#hoodieRib)" stroke="#7a1645" stroke-width="6" stroke-linejoin="round"/>
-    <path d="M204 486 C228 494 284 494 308 486" fill="none" stroke="#b9a0dd" stroke-width="3" stroke-linecap="round"/>
-    <!-- drawstrings -->
-    <path d="M238 418 C236 438 234 452 237 466" fill="none" stroke="#fff8ec" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="237" cy="468" r="5" fill="#fff8ec" stroke="#7a1645" stroke-width="2.5"/>
-    <path d="M274 418 C276 438 278 452 275 466" fill="none" stroke="#fff8ec" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="275" cy="468" r="5" fill="#fff8ec" stroke="#7a1645" stroke-width="2.5"/>
-    <!-- ribbed hem -->
-    <path d="M160 524 C198 544 314 544 352 524 L354 544 C314 562 198 562 158 544 Z"
-      fill="url(#hoodieRib)" stroke="#7a1645" stroke-width="7" stroke-linejoin="round"/>
-    <g filter="url(#glossShadow)" stroke="#b095cf" stroke-width="3" opacity="0.8">
-      <path d="M178 538 V552"/><path d="M210 548 V562"/><path d="M242 552 V566"/>
-      <path d="M274 552 V566"/><path d="M306 548 V562"/><path d="M338 538 V552"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 640" width="512" height="640"><defs><filter id="cloth" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.4" flood-color="#3e2c66" flood-opacity="0.28"/></filter>
+<filter id="fleece" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="2" seed="11" result="fib"/>
+<feDisplacementMap in="SourceGraphic" in2="fib" scale="1.1" xChannelSelector="R" yChannelSelector="G" result="fz"/>
+<feGaussianBlur in="fz" stdDeviation="6" result="soft"/>
+<feOffset in="soft" dx="-3.2" dy="-4" result="up"/>
+<feComposite in="fz" in2="up" operator="out" result="lowEdge"/>
+<feFlood flood-color="#6f58a3" flood-opacity="0.4"/>
+<feComposite in2="lowEdge" operator="in" result="shade"/>
+<feOffset in="soft" dx="2.4" dy="3.2" result="down"/>
+<feComposite in="fz" in2="down" operator="out" result="highEdge"/>
+<feFlood flood-color="#fff4f8" flood-opacity="0.36"/>
+<feComposite in2="highEdge" operator="in" result="shine"/>
+<feGaussianBlur in="fz" stdDeviation="2.7" result="tight"/>
+<feComposite in="fz" in2="tight" operator="out" result="edge"/>
+<feFlood flood-color="#6f58a3" flood-opacity="0.22"/>
+<feComposite in2="edge" operator="in" result="rimShade"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="3" seed="18" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.98  0 0 0.35 0 -0.2" result="hi"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.6  0 0 0 0 0.12  0 0 0 0 0.3  0 -0.21 0 0 0.09" result="lo"/>
+<feMerge result="tex"><feMergeNode in="fz"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/></feMerge>
+<feComposite in="tex" in2="fz" operator="in"/>
+</filter>
+<linearGradient id="lavender" gradientUnits="userSpaceOnUse" x1="0" y1="284" x2="0" y2="366"><stop offset="0" stop-color="#f4edfd"/><stop offset=".55" stop-color="#e1d2f4"/><stop offset="1" stop-color="#c9b3e8"/></linearGradient>
+<linearGradient id="lavSides" gradientUnits="userSpaceOnUse" x1="208" y1="0" x2="356" y2="0"><stop offset="0" stop-color="#8d72c4" stop-opacity="0.42"/><stop offset=".5" stop-color="#8d72c4" stop-opacity="0"/><stop offset="1" stop-color="#8d72c4" stop-opacity="0.42"/></linearGradient>
+<linearGradient id="lavRib" gradientUnits="userSpaceOnUse" x1="0" y1="340" x2="0" y2="368"><stop offset="0" stop-color="#dccbf1"/><stop offset="1" stop-color="#bea5e1"/></linearGradient>
+<linearGradient id="lining" gradientUnits="userSpaceOnUse" x1="0" y1="286" x2="0" y2="306"><stop offset="0" stop-color="#9479c6"/><stop offset="1" stop-color="#b8a0de"/></linearGradient>
+<linearGradient id="rimFleece" gradientUnits="userSpaceOnUse" x1="0" y1="290" x2="0" y2="310"><stop offset="0" stop-color="#faf6ff"/><stop offset="1" stop-color="#e4d7f6"/></linearGradient>
+<radialGradient id="slouch" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#f7f2fe"/><stop offset=".55" stop-color="#e2d4f5"/><stop offset="1" stop-color="#c3aae4"/></radialGradient>
+<linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" y1="292" x2="0" y2="316"><stop offset="0" stop-color="#fff2b8"/><stop offset=".45" stop-color="#f6cd57"/><stop offset="1" stop-color="#d4951f"/></linearGradient></defs>
+<g transform="matrix(1.3 0 0 1.3 -110.6 53)" filter="url(#cloth)">
+  <g filter="url(#fleece)">
+    <path d="M247 284 L317 284 C336 290 350 305 354 327 L355.5 351 L208.5 351 L210 327 C214 305 228 290 247 284 Z" fill="url(#lavender)"/>
+    <path d="M247 284 L317 284 C336 290 350 305 354 327 L355.5 351 L208.5 351 L210 327 C214 305 228 290 247 284 Z" fill="url(#lavSides)"/>
+    <path d="M238 287 C250 312 314 312 326 287 L328 280 L236 280 Z" fill="url(#lining)"/>
+    <path d="M238 287 C250 312 314 312 326 287" fill="none" stroke="#9479c6" stroke-width="7.5" stroke-linecap="round" opacity=".45" transform="translate(0 1.6)"/>
+    <path d="M238 287 C250 312 314 312 326 287" fill="none" stroke="url(#rimFleece)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M249 322 L315 322 C320 330 325 337 330 344 L234 344 C239 337 244 330 249 322 Z" fill="url(#lavRib)"/>
+    <path d="M249 322 C246 331 241 338 234 344" fill="none" stroke="#a88ed4" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M249 322 C246 331 241 338 234 344" transform="matrix(-1 0 0 1 564 0)" fill="none" stroke="#a88ed4" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M209 347 Q282 351.5 355 347 L352.5 362.5 Q282 367 211.5 362.5 Z" fill="url(#lavRib)"/>
+    <path d="M211.61 347.16 L214.02 362.66 M216.82 347.46 L219.05 362.96 M222.04 347.73 L224.09 363.23 M227.25 347.98 L229.13 363.48 M232.46 348.21 L234.16 363.71 M237.68 348.42 L239.2 363.92 M242.89 348.6 L244.23 364.1 M248.11 348.76 L249.27 364.26 M253.32 348.9 L254.3 364.4 M258.54 349.02 L259.34 364.52 M263.75 349.11 L264.38 364.61 M268.96 349.18 L269.41 364.68 M274.18 349.22 L274.45 364.72 M279.39 349.25 L279.48 364.75 M284.61 349.25 L284.52 364.75 M289.82 349.22 L289.55 364.72 M295.04 349.18 L294.59 364.68 M300.25 349.11 L299.63 364.61 M305.46 349.02 L304.66 364.52 M310.68 348.9 L309.7 364.4 M315.89 348.76 L314.73 364.26 M321.11 348.6 L319.77 364.1 M326.32 348.42 L324.8 363.92 M331.54 348.21 L329.84 363.71 M336.75 347.98 L334.88 363.48 M341.96 347.73 L339.91 363.23 M347.18 347.46 L344.95 362.96 M352.39 347.16 L349.98 362.66" fill="none" stroke="#a88ed4" stroke-width="1.5" stroke-linecap="round" opacity=".75"/>
+    <g id="sleeve">
+      <circle cx="227" cy="308" r="24" fill="url(#slouch)"/>
+      <path d="M218 292 Q226 300 222 312 M240 291 Q244 302 238 318" fill="none" stroke="#a88ed4" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>
+      <path d="M234.44 333.95 A27 27 0 0 1 202.33 297.02 L209.64 300.27 A19 19 0 0 0 232.24 326.26 Z" fill="url(#lavRib)"/>
+      <path d="M230.49 326.68 L231.96 334.54 M226.92 327 L226.88 335 M223.35 326.65 L221.81 334.5 M219.91 325.63 L216.92 333.05 M216.72 323.98 L212.39 330.71 M213.9 321.76 L208.39 327.56 M211.55 319.06 L205.04 323.71 M209.75 315.95 L202.48 319.3 M208.56 312.57 L200.79 314.49 M208.03 309.02 L200.04 309.45 M208.17 305.44 L200.25 304.36 M208.99 301.95 L201.41 299.4" fill="none" stroke="#a88ed4" stroke-width="1.5" stroke-linecap="round" opacity=".75"/>
     </g>
-    <!-- star patch -->
-    <path d="M296 428 L300 438 L310 439 L302 446 L305 456 L296 450 L287 456 L290 446 L282 439 L292 438 Z"
-      fill="#f6cf7d" stroke="#8a6224" stroke-width="2.5" stroke-linejoin="round"/>
-    <!-- tiny stitched heart -->
-    <path d="M216 444 C216 437 227 436 227 444 C227 437 238 437 238 444 C238 452 227 458 227 458 C227 458 216 452 216 444 Z"
-      fill="#dc9a8e"/>
+    <use href="#sleeve" xlink:href="#sleeve" transform="matrix(-1 0 0 1 564 0)"/>
   </g>
+  <path d="M251 325 L313 325" fill="none" stroke="#a88ed4" stroke-width="1" stroke-dasharray="2.2 1.8" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="273" cy="305.6" r="2" fill="#a88ed4"/>
+  <circle cx="291" cy="305.6" r="2" fill="#a88ed4"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M273 305.5 C271.5 310 274.5 314 273 318.5 M291 305.5 C289.5 310 292.5 314 291 318.5" stroke="#d9cde8" stroke-width="3.4" transform="translate(.6 .8)"/>
+    <path d="M273 305.5 C271.5 310 274.5 314 273 318.5 M291 305.5 C289.5 310 292.5 314 291 318.5" stroke="#fffaf3" stroke-width="2.6"/>
+  </g>
+  <rect x="271.4" y="317.5" width="3.2" height="5" rx="1.4" fill="#b9a2dc"/>
+  <rect x="289.4" y="317.5" width="3.2" height="5" rx="1.4" fill="#b9a2dc"/>
+  <path d="M309.33 307.85 Q310 306.4 310.67 307.85 L311.47 309.6 Q312.14 311.05 313.73 311.24 L315.64 311.46 Q317.23 311.65 316.05 312.74 L314.64 314.04 Q313.47 315.13 313.78 316.7 L314.16 318.58 Q314.47 320.15 313.07 319.37 L311.4 318.43 Q310 317.65 308.6 318.43 L306.93 319.37 Q305.53 320.15 305.84 318.58 L306.22 316.7 Q306.53 315.13 305.36 314.04 L303.95 312.74 Q302.77 311.65 304.36 311.46 L306.27 311.24 Q307.86 311.05 308.53 309.6 Z" fill="#a5711a" transform="translate(.4 .9)" opacity=".55"/>
+  <path d="M309.33 307.85 Q310 306.4 310.67 307.85 L311.47 309.6 Q312.14 311.05 313.73 311.24 L315.64 311.46 Q317.23 311.65 316.05 312.74 L314.64 314.04 Q313.47 315.13 313.78 316.7 L314.16 318.58 Q314.47 320.15 313.07 319.37 L311.4 318.43 Q310 317.65 308.6 318.43 L306.93 319.37 Q305.53 320.15 305.84 318.58 L306.22 316.7 Q306.53 315.13 305.36 314.04 L303.95 312.74 Q302.77 311.65 304.36 311.46 L306.27 311.24 Q307.86 311.05 308.53 309.6 Z" fill="url(#gold)"/>
+  <path d="M309.58 310.31 Q310 309.4 310.42 310.31 L310.99 311.55 Q311.41 312.46 312.4 312.58 L313.76 312.74 Q314.76 312.85 314.02 313.53 L313.02 314.46 Q312.28 315.14 312.48 316.12 L312.74 317.46 Q312.94 318.45 312.07 317.96 L310.87 317.29 Q310 316.8 309.13 317.29 L307.93 317.96 Q307.06 318.45 307.26 317.46 L307.52 316.12 Q307.72 315.14 306.98 314.46 L305.98 313.53 Q305.24 312.85 306.24 312.74 L307.6 312.58 Q308.59 312.46 309.01 311.55 Z" fill="none" stroke="#fff6d6" stroke-width="0.7" stroke-dasharray="1.2 1.1" stroke-linecap="round" opacity="0.85"/>
+</g>
 </svg>

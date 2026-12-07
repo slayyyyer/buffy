@@ -36,6 +36,17 @@ export function heartPath(cx, cy, w, h) {
   return `M${x(0)} ${y(0.5)} C${x(-0.12)} ${y(0.37)} ${x(-0.5)} ${y(0.12)} ${x(-0.5)} ${y(-0.17)} C${x(-0.5)} ${y(-0.42)} ${x(-0.29)} ${y(-0.54)} ${x(-0.14)} ${y(-0.5)} C${x(-0.06)} ${y(-0.48)} ${x(0)} ${y(-0.41)} ${x(0)} ${y(-0.32)} C${x(0)} ${y(-0.41)} ${x(0.06)} ${y(-0.48)} ${x(0.14)} ${y(-0.5)} C${x(0.29)} ${y(-0.54)} ${x(0.5)} ${y(-0.42)} ${x(0.5)} ${y(-0.17)} C${x(0.5)} ${y(0.12)} ${x(0.12)} ${y(0.37)} ${x(0)} ${y(0.5)} Z`;
 }
 
+// A five-pointed star, point up, `r` to its points and `inset` of that to the
+// corners between them, every corner rounded by up to `round`.
+export function starPath(cx, cy, r, { inset = 0.45, round = 0 } = {}) {
+  const corners = Array.from({ length: 10 }, (_, k) => {
+    const turn = -Math.PI / 2 + (k * Math.PI) / 5;
+    const reach = k % 2 ? r * inset : r;
+    return [cx + reach * Math.cos(turn), cy + reach * Math.sin(turn)];
+  });
+  return round ? roundPoly(corners, round) : `M${corners.map(pt).join(' L')} Z`;
+}
+
 // A four-pointed twinkle.
 export function sparkle(cx, cy, r, color = '#fff', opacity = 1) {
   const s = r * 0.22;

@@ -1,6 +1,7 @@
 'use strict';
 // Dev-only review sheets and frame-cost probe. Not packaged.
 //   npm run art:sheet -- --sheet <name> [--scale n] [--no-cache] [--out file]
+//   npm run art:sheet -- --sheet outfits --pose <name>   every outfit over that pose, not idle
 //   npm run art:sheet -- --perf --seconds 10 --scale n [--no-cache] [--gpu]
 const path = require('node:path');
 const fs = require('node:fs');
@@ -11,10 +12,11 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const COLUMNS = { faces: 6, icon: 1 };
 
 function parseArgs(argv) {
-  const args = { sheet: null, scale: 1, cache: true, out: null, perf: false, seconds: 10, gpu: false };
+  const args = { sheet: null, pose: null, scale: 1, cache: true, out: null, perf: false, seconds: 10, gpu: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--sheet') args.sheet = argv[++i];
+    else if (arg === '--pose') args.pose = argv[++i];
     else if (arg === '--scale') args.scale = Number(argv[++i]);
     else if (arg === '--out') args.out = argv[++i];
     else if (arg === '--seconds') args.seconds = Number(argv[++i]);
@@ -32,6 +34,7 @@ async function run(args) {
   if (!args.perf && !SHEET_NAMES.includes(args.sheet)) {
     throw new Error(`Pass --sheet <${SHEET_NAMES.join('|')}> or --perf`);
   }
+  if (args.pose && (args.perf || args.sheet !== 'outfits')) throw new Error('--pose goes with --sheet outfits');
   const win = new BrowserWindow({
     show: false,
     width: 1200,
@@ -84,14 +87,15 @@ async function run(args) {
     return;
   }
 
-  const cells = sheetCells(args.sheet, { manifest, expressions });
+  const cells = sheetCells(args.sheet, { manifest, expressions, pose: args.pose });
   if (!cells.length) console.log('no cells');
   const size = await wc.executeJavaScript(
     `renderSheet(${JSON.stringify(cells)}, ${JSON.stringify({ columns: COLUMNS[args.sheet] || 5, scale: args.scale })})`,
   );
   // capturePage() on a hidden offscreen window returned only the page background, so the PNG
   // is the sheet canvas's own pixels, handed back by the page.
-  const out = path.resolve(args.out || path.join(ROOT, 'artifacts', 'sheets', `${args.sheet}.png`));
+  const name = args.pose ? `${args.sheet}-${args.pose}` : args.sheet;
+  const out = path.resolve(args.out || path.join(ROOT, 'artifacts', 'sheets', `${name}.png`));
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, Buffer.from(size.png.replace(/^data:image\/png;base64,/, ''), 'base64'));
   console.log(out);

@@ -2,12 +2,10 @@
 // soles. Her head is a layer of its own (head.mjs), and each pose brings her arms.
 import { felt } from '../lib/felt.mjs';
 import { stops, svg } from '../lib/svg.mjs';
-import { MIRROR, REF } from '../lib/geometry.mjs';
+import { BOOT, MIRROR, REF } from '../lib/geometry.mjs';
 import { boots, torso as torsoColors } from '../lib/palette.mjs';
 
-const leftBoot = 'M206 401 C204 376 216 358 242 357.5 C268 358 280 376 278 401 Q278 409.5 269.5 409.5 L214.5 409.5 Q206 409.5 206 401 Z';
-const leftSole = 'M203 412 L203 388 L221.5 388 L221.5 391.5 L236.5 391.5 L236.5 395 L281 395 L281 412 Z';
-const leftSoleEdge = 'M203 388 L221.5 388 L221.5 391.5 L236.5 391.5 L236.5 395 L281 395';
+const { outline: leftBoot, sole: leftSole, soleEdge: leftSoleEdge } = BOOT;
 const torso = 'M248 287 L316 287 C326 300 330 328 326 352 L238 352 C234 328 238 300 248 287 Z';
 
 export default function body() {

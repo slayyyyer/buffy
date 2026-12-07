@@ -37,7 +37,7 @@ const SLOTS = [
       { id: 'starlight', label: 'Starlight', hint: 'Deep plum with tiny gold stars.', swatch: ['#3b2340', '#f6cf7d'] },
       { id: 'overalls', label: 'Garden overalls', hint: 'Dusty rose overalls with a leaf pocket.', swatch: ['#e7a7b8', '#7d9d72'] },
       { id: 'pink-princess', label: 'Pink princess', hint: 'A rose-pink gown with puff sleeves and pearl trim.', swatch: ['#f7b7d2', '#d76b99'] },
-      { id: 'blue-princess', label: 'Blue princess', hint: 'An icy-blue ballgown with a sheer silver overskirt.', swatch: ['#b9dcf7', '#78aedb'] },
+      { id: 'blue-princess', label: 'Blue princess', hint: 'A blue satin gown with puff sleeves and a heart brooch.', swatch: ['#b9dcf7', '#78aedb'] },
       { id: 'fairy-dress', label: 'Fairy dress', hint: 'A lavender petal dress with flutter sleeves.', swatch: ['#e2c7f1', '#b58ad9'] },
       { id: 'ballet-tutu', label: 'Ballet tutu', hint: 'A pink leotard and a layered tulle tutu.', swatch: ['#f9c5da', '#e06f9f'] },
       { id: 'rosebud-ballgown', label: 'Rosebud ballgown', hint: 'A deep rose gown with a layered petal skirt.', swatch: ['#d58ba0', '#963b59'] },

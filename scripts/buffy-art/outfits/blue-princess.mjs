@@ -2,13 +2,8 @@
 // a lace collar and hem, a gold-trimmed overskirt, a heart brooch and a bow.
 import { blurFilter, heartPath, n, sparkle, svg } from '../lib/svg.mjs';
 import { MIRROR, REF } from '../lib/geometry.mjs';
+import { scallopHem } from '../lib/cloth.mjs';
 
-const scallopHem = (x0, x1, y, depth, count) => {
-  const w = (x1 - x0) / count;
-  let d = '';
-  for (let k = 0; k < count; k += 1) d += ` Q${n(x1 - k * w - w / 2)} ${n(y + depth)} ${n(x1 - (k + 1) * w)} ${y}`;
-  return d;
-};
 const lowerTier = `M238 319 L326 319 C341 332 351 344 355.5 354${scallopHem(208.5, 355.5, 354, 7, 8)} C213 344 223 332 238 319 Z`;
 const petticoat = `M238 318 L326 318 C342 332 354 348 359 362${scallopHem(205, 359, 362, 8, 12)} C210 348 222 332 238 318 Z`;
 const lacePoints = Array.from({ length: 12 }, (_, k) => 359 - k * 12.83 - 6.42);

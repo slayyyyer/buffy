@@ -58,6 +58,17 @@ const underside = RIM_BOTTOM.map(([y, hw]) => toCanvas([C + (hw && hw + PAST_FUZ
 const chinLine = [...underside, ...underside.slice(0, -1).reverse().map(flip)];
 export const ABOVE_CHIN = `M512 0 V${n(chinLine[0].y)} L${chinLine.map(({ x, y }) => pt([x, y])).join(' L')} L0 ${n(chinLine[0].y)} V0 Z`;
 
+// ---------------------------------------------------------------- her boots
+// Her left boot, in reference pixels: its outline, and the stepped sole along
+// its bottom and the line along the sole's steps, both trimmed to the outline.
+// The right boot is the left one's mirror image. Footwear an outfit brings
+// (slippers, rain boots) is drawn over her boots in this same outline.
+export const BOOT = {
+  outline: 'M206 401 C204 376 216 358 242 357.5 C268 358 280 376 278 401 Q278 409.5 269.5 409.5 L214.5 409.5 Q206 409.5 206 401 Z',
+  sole: 'M203 412 L203 388 L221.5 388 L221.5 391.5 L236.5 391.5 L236.5 395 L281 395 L281 412 Z',
+  soleEdge: 'M203 388 L221.5 388 L221.5 391.5 L236.5 391.5 L236.5 395 L281 395',
+};
+
 // ---------------------------------------------------------------- the screen
 // The screen sits on the face's pixel grid (canvas units).
 export const CELL = 4.5;

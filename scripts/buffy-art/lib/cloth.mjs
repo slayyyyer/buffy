@@ -1,0 +1,142 @@
+// What her outfits are made of, shared by every outfit module so they match:
+// the shadow cloth casts on her and the blurs its sheen is drawn with, satin
+// shading, knit, sleeve caps with their ruffles or ribbing, skirts with
+// stitched hems, and footwear drawn over her boots. Outfits are drawn in
+// reference pixels, inside <g transform="${REF}">, as blue-princess.mjs is.
+import { felt } from './felt.mjs';
+import { blurFilter, n, pt, stops } from './svg.mjs';
+import { BOOT, C, MIRROR } from './geometry.mjs';
+
+// ---------------------------------------------------------------- shading
+// The filters every outfit shares, as blue-princess's: `cloth`, the soft
+// shadow its cloth casts on her, in the outfit's own shade; and, for satin,
+// `sheen` and `sheenSoft`, the blurs its highlights are drawn with. Knit and
+// fleece have no sheen: their felt lights them.
+export function clothFilters(shade, alpha = 0.28, { satin = true } = {}) {
+  const shadow = `<filter id="cloth" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.4" flood-color="${shade}" flood-opacity="${alpha}"/></filter>`;
+  return satin ? [shadow, blurFilter('sheen', 1.3), blurFilter('sheenSoft', 2.4)].join('\n') : shadow;
+}
+
+// A highlight where satin catches the light: a blurred light stroke.
+export const sheen = (d, { width = 3, opacity = 0.7, soft = false, color = '#fff' } = {}) =>
+  `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" opacity="${opacity}" filter="url(#${soft ? 'sheenSoft' : 'sheen'})"/>`;
+
+// A gradient down the drawing from y0 to y1, in its own units, so every shape
+// it fills is shaded alike. `offsets` as stops() takes them ('0 .5 1').
+export const down = (id, y0, y1, offsets, colors) =>
+  `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y0}" x2="0" y2="${y1}">${stops(offsets, colors)}</linearGradient>`;
+
+// Shading that rounds cloth towards her sides: `color` at `alpha` at x, fading
+// out at her centre line and back in at the mirror of x. Fill a shape with it
+// over its own fill.
+export const sides = (id, color, x, alpha = 0.5) =>
+  `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x}" y1="0" x2="${2 * C - x}" y2="0"><stop offset="0" stop-color="${color}" stop-opacity="${alpha}"/><stop offset=".5" stop-color="${color}" stop-opacity="0"/><stop offset="1" stop-color="${color}" stop-opacity="${alpha}"/></linearGradient>`;
+
+// A round gradient lit from its upper left, for a puff.
+export const puffShade = (id, offsets, colors) => `<radialGradient id="${id}" cx=".36" cy=".3" r=".78">${stops(offsets, colors)}</radialGradient>`;
+
+// ---------------------------------------------------------------- knit
+// Knit and fleece: her own felt recipe, so the wool is as plush as she is,
+// shading in the fabric's own `shade`, with its grain kept faint so it never
+// turns to noise when she is small.
+export const knit = (id, shade, { seed = 5, fuzz = 1.3, lift = 4 } = {}) =>
+  felt(id, { fuzz, freq: 0.5, blur: 6, lift, shadow: shade, shadowAlpha: 0.4, shine: 0.36, rim: 0.22, grain: 0.95, seed, lite: 0.05, dark: 0.03 });
+
+// A cable knitted down a column `width` wide round x, from y0 to y1: one twist
+// of its rope every `pitch`. Stroke it in the knit's shadow, then again a
+// little higher in its light, so it stands up off the knit.
+export function cable(x, y0, y1, width, pitch) {
+  const w = width / 2;
+  const out = [];
+  for (let y = y0; y + pitch <= y1 + 0.01; y += pitch) {
+    out.push(`M${pt([x - w, y])} C${pt([x - w, y + pitch * 0.6])} ${pt([x + w, y + pitch * 0.4])} ${pt([x + w, y + pitch])}`);
+  }
+  return out.join(' ');
+}
+
+// Points along an arc round `centre` (angles in degrees, clockwise from +x, so
+// 90 points straight down), and along a quadratic curve, from t = 0 to 1.
+const polar = ([cx, cy], r, deg) => [cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180)];
+export const onArc = (centre, r, from, to) => (t) => polar(centre, r, from + (to - from) * t);
+export const onCurve = (a, c, b) => (t) => [0, 1].map((i) => (1 - t) ** 2 * a[i] + 2 * (1 - t) * t * c[i] + t * t * b[i]);
+
+// Ribbing: `count` lines across a band, each from a point on one edge to the
+// point as far along the other (an edge is a function from 0..1 to a point).
+export const ribs = (a, b, count) =>
+  Array.from({ length: count }, (_, k) => (k + 0.5) / count).map((t) => `M${pt(a(t))} L${pt(b(t))}`).join(' ');
+
+// ---------------------------------------------------------------- sleeves
+// Where a sleeve caps her left shoulder: blue-princess's puff. Every pose's arm
+// comes out from under a sleeve about this size. Much smaller, an arm's round
+// end shows beside the bodice; much lower, waiting's mittens float on the skirt.
+export const SHOULDER = { centre: [231, 302], r: 20 };
+
+// A band round part of a circle's rim, from `from` to `to` degrees, between
+// radii `inner` and `outer`: a ruffle, a lace or ribbed cuff round a sleeve.
+// Its outer edge is `bumps` scallops, each bulging `depth` past `outer`; with
+// none, it is a plain arc, for ribbing.
+export function rimBand(centre, { from, to, inner, outer, bumps = 0, depth = 0 }) {
+  const large = to - from > 180 ? 1 : 0;
+  let d = `M${pt(polar(centre, outer, from))}`;
+  if (bumps) {
+    // A quadratic bump's middle lies halfway between its control point and the
+    // middle of its chord.
+    const step = (to - from) / bumps;
+    const control = 2 * (outer + depth) - outer * Math.cos((step * Math.PI) / 360);
+    for (let k = 0; k < bumps; k += 1) d += ` Q${pt(polar(centre, control, from + (k + 0.5) * step))} ${pt(polar(centre, outer, from + (k + 1) * step))}`;
+  } else d += ` A${n(outer)} ${n(outer)} 0 ${large} 1 ${pt(polar(centre, outer, to))}`;
+  return `${d} L${pt(polar(centre, inner, to))} A${n(inner)} ${n(inner)} 0 ${large} 0 ${pt(polar(centre, inner, from))} Z`;
+}
+
+// ---------------------------------------------------------------- skirts
+// A scalloped hem: `count` scallops, each bulging `depth` below y, drawn from
+// x1 back to x0, to close a skirt drawn left to right along its waist.
+export function scallopHem(x0, x1, y, depth, count) {
+  const w = (x1 - x0) / count;
+  let d = '';
+  for (let k = 0; k < count; k += 1) d += ` Q${n(x1 - k * w - w / 2)} ${n(y + depth)} ${n(x1 - (k + 1) * w)} ${y}`;
+  return d;
+}
+
+// An A-line skirt shaped as the default dress's: from her waist at y `top`,
+// `waist` either side of her centre line, to a hem at y `hem`, `flare` further
+// out each side. It stays about as narrow as her waist above canvas y 505
+// (reference y 348), so her arms show beside it, and flares below. `hemEdge`
+// draws the hem from its right end back to its left one; plain, it is straight.
+export function skirt({ top, waist, hem, flare, hemEdge = (x0, x1, y) => ` L${n(x0)} ${y}` }) {
+  const [left, right] = [C - waist, C + waist];
+  const h = hem - top;
+  return `M${n(left)} ${top} L${n(right)} ${top} C${n(right + 0.48 * flare)} ${n(top + 0.32 * h)} ${n(right + 0.85 * flare)} ${n(top + 0.68 * h)} ${n(right + flare)} ${hem}${hemEdge(left - flare, right + flare, hem)} C${n(left - 0.85 * flare)} ${n(top + 0.68 * h)} ${n(left - 0.48 * flare)} ${n(top + 0.32 * h)} ${n(left)} ${top} Z`;
+}
+
+// A running stitch along a path: short dashes of thread.
+export const stitches = (d, color, { width = 1, dash = '2.2 1.8', opacity = 0.85 } = {}) =>
+  `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash}" stroke-linecap="round" opacity="${opacity}"/>`;
+
+// ---------------------------------------------------------------- footwear
+// Footwear an outfit brings, drawn over her boots in their own outline, and a
+// stroke past it so her felt boots never show round its fuzz: slippers, rain
+// boots. Both feet are one felted group, lit from her upper left as her boots
+// are. `upper` colours it top to bottom and `shade` its felt; a `sole` band
+// runs along its bottom; `trim` is drawn on her left foot and mirrored.
+export function footwear(id, { upper, shade, sole, soleTop = 398, trim = '', options = {} }) {
+  const defs = [
+    felt(`${id}Felt`, { fuzz: 1.2, blur: 7, lift: 5, shadow: shade, shadowAlpha: 0.42, shine: 0.4, rim: 0.2, seed: 9, grain: 0.9, lite: 0.05, dark: 0.03, ...options }),
+    `<clipPath id="${id}Clip"><path d="${BOOT.outline}"/><path d="${BOOT.outline}" transform="${MIRROR}"/></clipPath>`,
+    down(`${id}Upper`, 358, 409, '0 .55 1', upper),
+  ].join('\n');
+  const foot = (mirror) => `<path d="${BOOT.outline}"${mirror ? ` transform="${MIRROR}"` : ''} fill="url(#${id}Upper)" stroke="url(#${id}Upper)" stroke-width="3"/>`;
+  const band = `M200 ${soleTop} Q242 ${soleTop + 3} 284 ${soleTop} L284 414 L200 414 Z`;
+  const trimmed = trim ? `
+  <g id="${id}Trim">${trim}</g>
+  <use href="#${id}Trim" xlink:href="#${id}Trim" transform="${MIRROR}"/>` : '';
+  const markup = `<g filter="url(#${id}Felt)">
+  ${foot(false)}
+  ${foot(true)}
+  <g clip-path="url(#${id}Clip)">
+    <path d="${band}" fill="${sole}"/>
+    <path d="${band}" transform="${MIRROR}" fill="${sole}"/>
+  </g>${trimmed}
+</g>`;
+  return { defs, markup };
+}

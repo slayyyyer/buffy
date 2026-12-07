@@ -22,6 +22,21 @@ test('the outfits sheet shows every outfit', () => {
   assert.deepEqual(sheetCells('outfits', { manifest }).map((c) => c.label), [...buffy.outfits]);
 });
 
+test('the outfits sheet can dress every outfit over one pose', () => {
+  // As the poses sheet draws waiting: working on an edit.
+  const cells = sheetCells('outfits', { manifest, pose: 'waiting' });
+  assert.deepEqual(cells.map((c) => c.label), [...buffy.outfits]);
+  for (const { label, options } of cells) {
+    assert.equal(options.look.outfit, label);
+    assert.deepEqual([options.state, options.category, options.poseOverride], ['working', 'editing', 'waiting'], label);
+  }
+  const [tea] = sheetCells('outfits', { manifest, pose: 'tea' });
+  assert.deepEqual([tea.options.state, tea.options.hobby, tea.options.poseOverride], ['idle', { id: 'tea' }, 'tea']);
+  // With no pose she stands idle.
+  for (const { options } of sheetCells('outfits', { manifest })) assert.deepEqual([options.state, options.poseOverride], ['idle', undefined]);
+  assert.throws(() => sheetCells('outfits', { manifest, pose: 'cartwheel' }), /cartwheel/);
+});
+
 test('the accessories sheet shows every accessory', () => {
   const expected = [];
   for (const [slot, values] of Object.entries(buffy.accessories)) {

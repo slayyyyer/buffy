@@ -1,46 +1,72 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 640" width="512" height="640"><defs><filter id="glossShadow" x="-.2" y="-.2" width="1.4" height="1.5"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#71143d" flood-opacity=".2"/></filter></defs>
-  <defs>
-    <linearGradient id="mintPj" x1="0" y1="0" x2="0.25" y2="1">
-      <stop offset="0" stop-color="#e4f8ee"/>
-      <stop offset="0.62" stop-color="#cfeddd"/>
-      <stop offset="1" stop-color="#b4ddc9"/>
-    </linearGradient>
-  </defs>
-  <g filter="url(#glossShadow)" id="buffy-pajamas">
-    <!-- nightgown -->
-    <path d="M192 386 C182 422 174 478 158 552 C172 570 340 570 354 552 C338 478 330 422 320 386 C296 372 216 372 192 386 Z"
-      fill="url(#mintPj)" stroke="#7a1645" stroke-width="8" stroke-linejoin="round"/>
-    <!-- scalloped hem -->
-    <path d="M160 548 Q176 566 192 548 Q208 566 224 548 Q240 566 256 548 Q272 566 288 548 Q304 566 320 548 Q336 566 352 548"
-      fill="none" stroke="#fdf8ec" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- collar -->
-    <path d="M214 382 C222 402 242 412 256 412 C270 412 290 402 298 382"
-      fill="none" stroke="#7a1645" stroke-width="7" stroke-linecap="round"/>
-    <path d="M220 382 Q238 400 256 400 Q274 400 292 382 Q274 372 256 372 Q238 372 220 382 Z"
-      fill="#fdf8ec" stroke="#7a1645" stroke-width="6" stroke-linejoin="round"/>
-    <!-- buttons -->
-    <circle cx="256" cy="424" r="4.5" fill="#fdf8ec" stroke="#8aa898" stroke-width="2"/>
-    <circle cx="256" cy="448" r="4.5" fill="#fdf8ec" stroke="#8aa898" stroke-width="2"/>
-    <circle cx="256" cy="472" r="4.5" fill="#fdf8ec" stroke="#8aa898" stroke-width="2"/>
-    <!-- moon pocket -->
-    <path d="M214 486 C214 476 226 472 232 480 L232 500 C226 508 214 504 214 494 Z"
-      fill="#fdf8ec" stroke="#8aa898" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M227 480 C220 486 220 496 227 501 C221 501 217 495 217 490 C217 486 220 482 227 480 Z"
-      fill="#8fbfa7"/>
-    <!-- tiny stitched stars -->
-    <g filter="url(#glossShadow)" fill="#fff8dc" stroke="#a9cdbb" stroke-width="1.4">
-      <path d="M292 432 L294 438 L300 438 L295 442 L297 448 L292 444 L287 448 L289 442 L284 438 L290 438 Z"/>
-      <path d="M196 462 L198 467 L203 467 L199 470 L201 475 L196 472 L191 475 L193 470 L189 467 L194 467 Z"/>
-      <path d="M304 500 L306 505 L311 505 L307 508 L309 513 L304 510 L299 513 L301 508 L297 505 L302 505 Z"/>
-      <path d="M206 524 L208 529 L213 529 L209 532 L211 537 L206 534 L201 537 L203 532 L199 529 L204 529 Z"/>
-    </g>
-    <!-- cloud patch -->
-    <path d="M286 462 C286 454 296 451 301 458 C307 452 316 458 313 466 C318 471 311 478 304 475 C296 480 286 474 288 467 Z"
-      fill="#fdf8ec" stroke="#8aa898" stroke-width="2.4"/>
-    <!-- fluffy cloud slippers -->
-    <ellipse cx="204" cy="558" rx="35" ry="22" fill="#fdf8ec" stroke="#7a1645" stroke-width="7"/>
-    <ellipse cx="308" cy="558" rx="35" ry="22" fill="#fdf8ec" stroke="#7a1645" stroke-width="7"/>
-    <path d="M176 556 Q190 548 204 556 Q218 548 232 556" fill="none" stroke="#d9eadf" stroke-width="5" stroke-linecap="round"/>
-    <path d="M280 556 Q294 548 308 556 Q322 548 336 556" fill="none" stroke="#d9eadf" stroke-width="5" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 640" width="512" height="640"><defs><filter id="cloth" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.4" flood-color="#2c5a4a" flood-opacity="0.26"/></filter>
+<filter id="sheen" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.3"/></filter>
+<filter id="sheenSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+<filter id="cloudFelt" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="9" result="fib"/>
+<feDisplacementMap in="SourceGraphic" in2="fib" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="fz"/>
+<feGaussianBlur in="fz" stdDeviation="7" result="soft"/>
+<feOffset in="soft" dx="-4" dy="-5" result="up"/>
+<feComposite in="fz" in2="up" operator="out" result="lowEdge"/>
+<feFlood flood-color="#7d8bb5" flood-opacity="0.35"/>
+<feComposite in2="lowEdge" operator="in" result="shade"/>
+<feOffset in="soft" dx="3" dy="4" result="down"/>
+<feComposite in="fz" in2="down" operator="out" result="highEdge"/>
+<feFlood flood-color="#fff4f8" flood-opacity="0.4"/>
+<feComposite in2="highEdge" operator="in" result="shine"/>
+<feGaussianBlur in="fz" stdDeviation="3.15" result="tight"/>
+<feComposite in="fz" in2="tight" operator="out" result="edge"/>
+<feFlood flood-color="#7d8bb5" flood-opacity="0.2"/>
+<feComposite in2="edge" operator="in" result="rimShade"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="16" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.98  0 0 0.35 0 -0.2" result="hi"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.6  0 0 0 0 0.12  0 0 0 0 0.3  0 -0.21 0 0 0.09" result="lo"/>
+<feMerge result="tex"><feMergeNode in="fz"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/></feMerge>
+<feComposite in="tex" in2="fz" operator="in"/>
+</filter>
+<clipPath id="cloudClip"><path d="M206 401 C204 376 216 358 242 357.5 C268 358 280 376 278 401 Q278 409.5 269.5 409.5 L214.5 409.5 Q206 409.5 206 401 Z"/><path d="M206 401 C204 376 216 358 242 357.5 C268 358 280 376 278 401 Q278 409.5 269.5 409.5 L214.5 409.5 Q206 409.5 206 401 Z" transform="matrix(-1 0 0 1 564 0)"/></clipPath>
+<linearGradient id="cloudUpper" gradientUnits="userSpaceOnUse" x1="0" y1="358" x2="0" y2="409"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f4f6fb"/><stop offset="1" stop-color="#dfe5f2"/></linearGradient>
+<radialGradient id="cloudPuff" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f7f8fc"/><stop offset="1" stop-color="#e3e8f3"/></radialGradient>
+<linearGradient id="mint" gradientUnits="userSpaceOnUse" x1="0" y1="284" x2="0" y2="372"><stop offset="0" stop-color="#eafaf1"/><stop offset=".5" stop-color="#cdeedd"/><stop offset="1" stop-color="#a9dbc3"/></linearGradient>
+<linearGradient id="mintSides" gradientUnits="userSpaceOnUse" x1="200" y1="0" x2="364" y2="0"><stop offset="0" stop-color="#5fa688" stop-opacity="0.4"/><stop offset=".5" stop-color="#5fa688" stop-opacity="0"/><stop offset="1" stop-color="#5fa688" stop-opacity="0.4"/></linearGradient>
+<radialGradient id="puff" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#f7fffb"/><stop offset=".4" stop-color="#d8f3e6"/><stop offset=".8" stop-color="#b3e0ca"/><stop offset="1" stop-color="#96cdb3"/></radialGradient>
+<linearGradient id="lace" gradientUnits="userSpaceOnUse" x1="0" y1="360" x2="0" y2="376"><stop offset="0" stop-color="#fffefb"/><stop offset="1" stop-color="#f2ece0"/></linearGradient>
+<linearGradient id="pearl" gradientUnits="userSpaceOnUse" x1="0" y1="296" x2="0" y2="314"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6ddd0"/></linearGradient></defs>
+<g transform="matrix(1.3 0 0 1.3 -110.6 53)">
+  <g filter="url(#cloudFelt)">
+  <path d="M206 401 C204 376 216 358 242 357.5 C268 358 280 376 278 401 Q278 409.5 269.5 409.5 L214.5 409.5 Q206 409.5 206 401 Z" fill="url(#cloudUpper)" stroke="url(#cloudUpper)" stroke-width="3"/>
+  <path d="M206 401 C204 376 216 358 242 357.5 C268 358 280 376 278 401 Q278 409.5 269.5 409.5 L214.5 409.5 Q206 409.5 206 401 Z" transform="matrix(-1 0 0 1 564 0)" fill="url(#cloudUpper)" stroke="url(#cloudUpper)" stroke-width="3"/>
+  <g clip-path="url(#cloudClip)">
+    <path d="M200 401 Q242 404 284 401 L284 414 L200 414 Z" fill="#cfe9df"/>
+    <path d="M200 401 Q242 404 284 401 L284 414 L200 414 Z" transform="matrix(-1 0 0 1 564 0)" fill="#cfe9df"/>
   </g>
+  <g id="cloudTrim"><circle cx="220" cy="382" r="11" fill="url(#cloudPuff)"/><circle cx="242" cy="377" r="12.5" fill="url(#cloudPuff)"/><circle cx="264" cy="382" r="11" fill="url(#cloudPuff)"/><circle cx="231" cy="396" r="11" fill="url(#cloudPuff)"/><circle cx="254" cy="396" r="11" fill="url(#cloudPuff)"/></g>
+  <use href="#cloudTrim" xlink:href="#cloudTrim" transform="matrix(-1 0 0 1 564 0)"/>
+</g>
+  <g filter="url(#cloth)">
+    <path d="M216 350 L348 350 C352.8 358 356.5 367 358 375 Q353.25 378.4 348.5 375 Q343.75 378.4 339 375 Q334.25 378.4 329.5 375 Q324.75 378.4 320 375 Q315.25 378.4 310.5 375 Q305.75 378.4 301 375 Q296.25 378.4 291.5 375 Q286.75 378.4 282 375 Q277.25 378.4 272.5 375 Q267.75 378.4 263 375 Q258.25 378.4 253.5 375 Q248.75 378.4 244 375 Q239.25 378.4 234.5 375 Q229.75 378.4 225 375 Q220.25 378.4 215.5 375 Q210.75 378.4 206 375 C207.5 367 211.2 358 216 350 Z" fill="url(#lace)"/>
+    <path d="M243 306 L321 306 C340.68 326.48 355.85 349.52 362 370 Q356.29 374.5 350.57 370 Q344.86 374.5 339.14 370 Q333.43 374.5 327.71 370 Q322 374.5 316.29 370 Q310.57 374.5 304.86 370 Q299.14 374.5 293.43 370 Q287.71 374.5 282 370 Q276.29 374.5 270.57 370 Q264.86 374.5 259.14 370 Q253.43 374.5 247.71 370 Q242 374.5 236.29 370 Q230.57 374.5 224.86 370 Q219.14 374.5 213.43 370 Q207.71 374.5 202 370 C208.15 349.52 223.32 326.48 243 306 Z" fill="url(#mint)"/>
+    <path d="M243 306 L321 306 C340.68 326.48 355.85 349.52 362 370 Q356.29 374.5 350.57 370 Q344.86 374.5 339.14 370 Q333.43 374.5 327.71 370 Q322 374.5 316.29 370 Q310.57 374.5 304.86 370 Q299.14 374.5 293.43 370 Q287.71 374.5 282 370 Q276.29 374.5 270.57 370 Q264.86 374.5 259.14 370 Q253.43 374.5 247.71 370 Q242 374.5 236.29 370 Q230.57 374.5 224.86 370 Q219.14 374.5 213.43 370 Q207.71 374.5 202 370 C208.15 349.52 223.32 326.48 243 306 Z" fill="url(#mintSides)"/>
+    <path d="M247 312 C238 326 230 341 225 358" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity="0.7" filter="url(#sheen)"/>
+    <path d="M300 314 C305 330 309 345 311 360" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity="0.4" filter="url(#sheenSoft)"/>
+    <path d="M206 364 Q282 369.5 358 364" fill="none" stroke="#fffdf6" stroke-width="1.2" stroke-dasharray="2.2 1.8" stroke-linecap="round" opacity="0.85"/>
+    <g fill="#fff6cf"><path d="M261.79 313.25 Q262 312.8 262.21 313.25 L262.69 314.3 Q262.9 314.76 263.4 314.82 L264.55 314.95 Q265.04 315.01 264.68 315.35 L263.83 316.14 Q263.46 316.47 263.56 316.97 L263.78 318.1 Q263.88 318.59 263.44 318.34 L262.44 317.78 Q262 317.54 261.56 317.78 L260.56 318.34 Q260.12 318.59 260.22 318.1 L260.44 316.97 Q260.54 316.47 260.17 316.14 L259.32 315.35 Q258.96 315.01 259.45 314.95 L260.6 314.82 Q261.1 314.76 261.31 314.3 Z"/><path d="M302.79 315.65 Q303 315.2 303.21 315.65 L303.58 316.46 Q303.79 316.91 304.29 316.97 L305.17 317.08 Q305.66 317.13 305.3 317.47 L304.65 318.08 Q304.28 318.42 304.38 318.91 L304.55 319.77 Q304.65 320.27 304.21 320.02 L303.44 319.59 Q303 319.34 302.56 319.59 L301.79 320.02 Q301.35 320.27 301.45 319.77 L301.62 318.91 Q301.72 318.42 301.35 318.08 L300.7 317.47 Q300.34 317.13 300.83 317.08 L301.71 316.97 Q302.21 316.91 302.42 316.46 Z"/><path d="M246.79 328.85 Q247 328.4 247.21 328.85 L247.52 329.54 Q247.73 329.99 248.23 330.05 L248.98 330.14 Q249.47 330.2 249.11 330.54 L248.55 331.05 Q248.19 331.39 248.28 331.88 L248.43 332.61 Q248.53 333.1 248.09 332.86 L247.44 332.49 Q247 332.25 246.56 332.49 L245.91 332.86 Q245.47 333.1 245.57 332.61 L245.72 331.88 Q245.81 331.39 245.45 331.05 L244.89 330.54 Q244.53 330.2 245.02 330.14 L245.77 330.05 Q246.27 329.99 246.48 329.54 Z"/><path d="M283.79 326.05 Q284 325.6 284.21 326.05 L284.75 327.23 Q284.96 327.68 285.46 327.74 L286.74 327.89 Q287.23 327.95 286.87 328.29 L285.92 329.16 Q285.55 329.5 285.65 329.99 L285.9 331.26 Q286 331.75 285.56 331.51 L284.44 330.88 Q284 330.63 283.56 330.88 L282.44 331.51 Q282 331.75 282.1 331.26 L282.35 329.99 Q282.45 329.5 282.08 329.16 L281.13 328.29 Q280.77 327.95 281.26 327.89 L282.54 327.74 Q283.04 327.68 283.25 327.23 Z"/><path d="M320.79 330.65 Q321 330.2 321.21 330.65 L321.58 331.46 Q321.79 331.91 322.29 331.97 L323.17 332.08 Q323.66 332.13 323.3 332.47 L322.65 333.08 Q322.28 333.42 322.38 333.91 L322.55 334.77 Q322.65 335.27 322.21 335.02 L321.44 334.59 Q321 334.34 320.56 334.59 L319.79 335.02 Q319.35 335.27 319.45 334.77 L319.62 333.91 Q319.72 333.42 319.35 333.08 L318.7 332.47 Q318.34 332.13 318.83 332.08 L319.71 331.97 Q320.21 331.91 320.42 331.46 Z"/><path d="M231.79 345.45 Q232 345 232.21 345.45 L232.64 346.38 Q232.85 346.84 233.34 346.89 L234.36 347.01 Q234.85 347.07 234.49 347.41 L233.74 348.11 Q233.37 348.44 233.47 348.94 L233.67 349.94 Q233.76 350.43 233.33 350.18 L232.44 349.68 Q232 349.44 231.56 349.68 L230.67 350.18 Q230.24 350.43 230.33 349.94 L230.53 348.94 Q230.63 348.44 230.26 348.11 L229.51 347.41 Q229.15 347.07 229.64 347.01 L230.66 346.89 Q231.15 346.84 231.36 346.38 Z"/><path d="M265.79 342.85 Q266 342.4 266.21 342.85 L266.52 343.54 Q266.73 343.99 267.23 344.05 L267.98 344.14 Q268.47 344.2 268.11 344.54 L267.55 345.05 Q267.19 345.39 267.28 345.88 L267.43 346.61 Q267.53 347.1 267.09 346.86 L266.44 346.49 Q266 346.25 265.56 346.49 L264.91 346.86 Q264.47 347.1 264.57 346.61 L264.72 345.88 Q264.81 345.39 264.45 345.05 L263.89 344.54 Q263.53 344.2 264.02 344.14 L264.77 344.05 Q265.27 343.99 265.48 343.54 Z"/><path d="M301.79 346.25 Q302 345.8 302.21 346.25 L302.69 347.3 Q302.9 347.76 303.4 347.82 L304.55 347.95 Q305.04 348.01 304.68 348.35 L303.83 349.14 Q303.46 349.47 303.56 349.97 L303.78 351.1 Q303.88 351.59 303.44 351.34 L302.44 350.78 Q302 350.54 301.56 350.78 L300.56 351.34 Q300.12 351.59 300.22 351.1 L300.44 349.97 Q300.54 349.47 300.17 349.14 L299.32 348.35 Q298.96 348.01 299.45 347.95 L300.6 347.82 Q301.1 347.76 301.31 347.3 Z"/><path d="M336.79 349.85 Q337 349.4 337.21 349.85 L337.52 350.54 Q337.73 350.99 338.23 351.05 L338.98 351.14 Q339.47 351.2 339.11 351.54 L338.55 352.05 Q338.19 352.39 338.28 352.88 L338.43 353.61 Q338.53 354.1 338.09 353.86 L337.44 353.49 Q337 353.25 336.56 353.49 L335.91 353.86 Q335.47 354.1 335.57 353.61 L335.72 352.88 Q335.81 352.39 335.45 352.05 L334.89 351.54 Q334.53 351.2 335.02 351.14 L335.77 351.05 Q336.27 350.99 336.48 350.54 Z"/><path d="M250.79 359.05 Q251 358.6 251.21 359.05 L251.47 359.61 Q251.68 360.07 252.17 360.13 L252.79 360.2 Q253.28 360.26 252.92 360.6 L252.46 361.02 Q252.1 361.36 252.19 361.85 L252.31 362.45 Q252.41 362.94 251.97 362.7 L251.44 362.4 Q251 362.15 250.56 362.4 L250.03 362.7 Q249.59 362.94 249.69 362.45 L249.81 361.85 Q249.9 361.36 249.54 361.02 L249.08 360.6 Q248.72 360.26 249.21 360.2 L249.83 360.13 Q250.32 360.07 250.53 359.61 Z"/><path d="M317.79 360.05 Q318 359.6 318.21 360.05 L318.47 360.61 Q318.68 361.07 319.17 361.13 L319.79 361.2 Q320.28 361.26 319.92 361.6 L319.46 362.02 Q319.1 362.36 319.19 362.85 L319.31 363.45 Q319.41 363.94 318.97 363.7 L318.44 363.4 Q318 363.15 317.56 363.4 L317.03 363.7 Q316.59 363.94 316.69 363.45 L316.81 362.85 Q316.9 362.36 316.54 362.02 L316.08 361.6 Q315.72 361.26 316.21 361.2 L316.83 361.13 Q317.32 361.07 317.53 360.61 Z"/></g>
+    <path d="M226 357 C220 354 219 346 224 341.5 C221.5 347 224 353.5 230 355.5 C229 356.8 227.6 357.3 226 357 Z" fill="#fff6cf"/>
+    <path d="M247 285 L317 285 L321 308 L243 308 Z" fill="url(#mint)"/>
+    <path d="M247 285 L317 285 L321 308 L243 308 Z" fill="url(#mintSides)"/>
+    <path d="M243 307.5 Q282 311 321 307.5" fill="none" stroke="#fffdf7" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M243.5 304.5 Q282 308 320.5 304.5" fill="none" stroke="#7fbfa2" stroke-width="0.9" stroke-dasharray="2.2 1.8" stroke-linecap="round" opacity="0.85"/>
+    <g id="collar">
+      <path d="M282 287 C276 298 262 299.5 254.5 295 C250 292.5 250 287.5 252.5 285 L282 285 Z" fill="#fffef8" stroke="#a9cdb9" stroke-width=".9" stroke-linejoin="round"/>
+    </g>
+    <use href="#collar" xlink:href="#collar" transform="matrix(-1 0 0 1 564 0)"/>
+    <circle cx="282" cy="300" r="2.3" fill="url(#pearl)" stroke="#bcd8c9" stroke-width=".5"/>
+    <g id="sleeve">
+      <circle cx="231" cy="302" r="20" fill="url(#puff)"/>
+      <path d="M229 284 Q236 295 232 307 M241.5 292 Q247.5 301 243.5 312" fill="none" stroke="#7fbfa2" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+      <path d="M220 292 Q226.5 285 236.5 286.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.85" filter="url(#sheen)"/>
+      <path d="M239.54 321.18 Q236.48 326.4 231.49 322.99 Q226.66 326.63 223.36 321.56 Q217.5 323.05 216.41 317.11 Q210.43 316.23 211.72 310.32 Q206.54 307.2 210 302.24 Q206.42 297.37 211.53 294.13 L216.17 296.01 A16 16 0 0 0 237.51 316.62 Z" fill="#fffef8" stroke="#bcd8c9" stroke-width=".8" stroke-linejoin="round"/>
+    </g>
+    <use href="#sleeve" xlink:href="#sleeve" transform="matrix(-1 0 0 1 564 0)"/>
+  </g>
+</g>
 </svg>
