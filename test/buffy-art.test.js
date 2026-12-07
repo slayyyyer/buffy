@@ -474,7 +474,8 @@ test('as she types, one mitten presses the keys and the other is lifted off them
     const pressing = mitten(down);
     const lifted = mitten(down === 'left' ? 'right' : 'left');
     assert.ok(pressing.over >= 0.5, `${name}: only ${(100 * pressing.over).toFixed(0)}% of the pressing mitten at ${at(pressing)} is on the keys`);
-    assert.ok(pressing.y - lifted.y >= 20, `${name}: the lifted hand at ${at(lifted)} is only ${(pressing.y - lifted.y).toFixed(1)} above the pressing one`);
+    // 20 higher at least, allowing for the hands being read back from numbers written to 0.01.
+    assert.ok(pressing.y - lifted.y >= 20 - 0.05, `${name}: the lifted hand at ${at(lifted)} is only ${(pressing.y - lifted.y).toFixed(2)} above the pressing one`);
     assert.ok(lifted.over < 1 / 3, `${name}: ${(100 * lifted.over).toFixed(0)}% of the lifted mitten at ${at(lifted)} is over the keyboard`);
     // The shadows her mittens cast fall on the keys, trimmed so none reaches past them.
     const shadows = shapesIn(front).filter(({ ids }) => ids.some((id) => id.endsWith('Shadow')));
