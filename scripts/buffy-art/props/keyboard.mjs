@@ -31,6 +31,9 @@ const on = (u, v) => {
 const quad = (u0, v0, u1, v1) => [on(u0, v0), on(u1, v0), on(u1, v1), on(u0, v1)];
 const body = [on(0, 0), on(1, 0), on(1, 1), [NEAR.right, NEAR.y + THICK], [NEAR.left, NEAR.y + THICK], on(0, 1)];
 
+// The top face, just inside its edge: what a shadow cast on the keys is trimmed to.
+export const TOP = roundPoly(quad(0.008, 0.02, 0.992, 0.99), 11);
+
 // Each row of keys: where it runs down the face, and each key's width and kind.
 const ROWS = [
   { from: 0.13, to: 0.33, keys: [[1, 'cream'], [1, 'cream'], [1, 'cream'], [1, 'pink'], [1, 'cream'], [1, 'cream'], [1, 'gold']] },

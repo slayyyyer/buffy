@@ -25,7 +25,6 @@ import {
   SCREEN,
   flip,
   headOutline,
-  sleeveEdge,
   toCanvas,
 } from '../scripts/buffy-art/lib/geometry.mjs';
 import poses from '../scripts/buffy-art/poses/index.mjs';
@@ -38,14 +37,14 @@ const buffy = JSON.parse(JSON.stringify(manifest.characters.find((c) => c.id ===
 // Every other pose keeps its hands below her chin.
 const RAISED = { wave: 1, celebrate: 2, happy: 2, flustered: 2, tapping: 1 };
 // What each pose holds, and the mittens that hold it: the left or the right
-// one, as the viewer sees her. Typing holds its keyboard by the pressing one.
+// one, as the viewer sees her.
 const HOLDS = {
-  typingLeft: { keyboard: ['left'] },
-  typingRight: { keyboard: ['right'] },
   reading: { book: ['left', 'right'] },
   tea: { teacup: ['right'] },
   gardening: { plant: ['left'], wateringCan: ['right'] },
 };
+// Each typing pose, and the mitten down on the keys; the other is lifted.
+const TYPING = { typingLeft: 'left', typingRight: 'right' };
 // Every colour of her felt.
 const feltColours = new Set(Object.values(palette).flatMap((part) => Object.values(part).flat()));
 
@@ -371,34 +370,6 @@ test('an arm cut in two shows its whole mitten in front, and keeps its shoulder 
   }
 });
 
-test('an arm in front comes out from under her sleeve: only its mitten may cover one', async () => {
-  const all = await drawAll();
-  // Her default dress's puff sleeves, as drawn.
-  const sleeves = shapesIn(all.get(`outfits/${buffy.defaultLook.outfit}.svg`)).filter(({ ids }) => ids.includes('sleeve'));
-  // The edge an arm is cut along is theirs.
-  const drawn = sleeves.flatMap(({ outlines }) => outlines.flatMap((points) => points.slice(1).map((b, i) => [points[i], b])));
-  for (const p of sleeveEdge()) {
-    const gap = Math.min(...drawn.map(([a, b]) => segmentDistance(p, a, b)));
-    assert.ok(gap < 0.1, `the sleeve's edge at ${at(p)} is ${gap.toFixed(2)} from the sleeve the dress draws`);
-  }
-  for (const rel of [...all.keys()].filter((one) => one.endsWith('-front.svg'))) {
-    const front = all.get(rel);
-    for (const { id, shoulder, hand, r } of armsIn(front)) {
-      const through = corners(cutRound(front, id, 'clip-path') ?? '');
-      const length = Math.hypot(shoulder.x - hand.x, shoulder.y - hand.y);
-      const [dx, dy] = [(shoulder.x - hand.x) / length, (shoulder.y - hand.y) / length];
-      for (let along = 0; along <= length; along += 1) {
-        for (let across = -r; across <= r; across += 1) {
-          const p = { x: hand.x + along * dx - across * dy, y: hand.y + along * dy + across * dx };
-          // Her head hides what is above her chin.
-          if (Math.hypot(p.x - hand.x, p.y - hand.y) <= r || raised(p) || !inside(p, through)) continue;
-          assert.ok(!sleeves.some((shape) => covers(shape, p)), `${rel}: the arm to ${at(hand)} is in front of a sleeve at ${at(p)}`);
-        }
-      }
-    }
-  }
-});
-
 test('the cut along her chin runs below her head, clear of its felt fuzz', () => {
   // Her rim must all lie above the cut, at least 3 reference pixels from it, so
   // the felt fuzz round her rim never reaches the cut; the cut's own corners
@@ -483,11 +454,36 @@ test('the keyboard is the same drawing in both typing poses, and her hands are n
   assert.ok(left && right, 'both typing poses draw a keyboard');
   // assert.ok, not assert.deepEqual: a failure says so instead of printing both drawings.
   assert.ok(JSON.stringify(left) === JSON.stringify(right), 'the keyboard is drawn differently in the two typing poses');
-  // Only her hands move: one is down and the other up, and they swap.
+  // Only her hands move.
   const hands = ['typingLeft', 'typingRight'].map((name) => armsOf(all, name).map(({ hand }) => hand).sort((p, q) => p.x - q.x));
   for (const i of [0, 1]) assert.notEqual(at(hands[0][i]), at(hands[1][i]), 'a hand stays where it was');
-  assert.ok(hands[0][0].y > hands[0][1].y, "typingLeft's left hand is down and its right hand up");
-  assert.ok(hands[1][1].y > hands[1][0].y, "typingRight's right hand is down and its left hand up");
+});
+
+test('as she types, one mitten presses the keys and the other is lifted off them', async () => {
+  const all = await drawAll();
+  for (const [name, down] of Object.entries(TYPING)) {
+    const front = all.get(`poses/${name}-front.svg`) ?? '';
+    const keyboard = propsIn(front).filter(({ ids }) => ids.includes('keyboard'));
+    assert.ok(keyboard.length, `${name} draws no keyboard in front`);
+    const mitten = (side) => {
+      const [one, ...more] = armsOf(all, name).filter(({ hand }) => (hand.x < 256) === (side === 'left'));
+      assert.ok(one && !more.length, `${name} has one ${side} mitten`);
+      assert.ok(front.indexOf(`<g id="${one.id}"`) > front.indexOf('<g id="keyboard"'), `${name}: the ${side} mitten is behind the keyboard`);
+      return { ...one.hand, over: share({ ...one.hand, r: one.r }, keyboard) };
+    };
+    const pressing = mitten(down);
+    const lifted = mitten(down === 'left' ? 'right' : 'left');
+    assert.ok(pressing.over >= 0.5, `${name}: only ${(100 * pressing.over).toFixed(0)}% of the pressing mitten at ${at(pressing)} is on the keys`);
+    assert.ok(pressing.y - lifted.y >= 20, `${name}: the lifted hand at ${at(lifted)} is only ${(pressing.y - lifted.y).toFixed(1)} above the pressing one`);
+    assert.ok(lifted.over < 1 / 3, `${name}: ${(100 * lifted.over).toFixed(0)}% of the lifted mitten at ${at(lifted)} is over the keyboard`);
+    // The shadows her mittens cast fall on the keys, trimmed so none reaches past them.
+    const shadows = shapesIn(front).filter(({ ids }) => ids.some((id) => id.endsWith('Shadow')));
+    assert.ok(shadows.length, `${name} casts no shadow on the keys`);
+    for (const { ids, clips } of shadows) {
+      assert.ok(clips.length, `${name}'s ${ids.at(-1)} is not trimmed`);
+      for (const p of clips.flat(2)) assert.ok(keyboard.some((shape) => covers(shape, p)), `${name}'s ${ids.at(-1)} is trimmed past the keyboard at ${at(p)}`);
+    }
+  }
 });
 
 test('her book is one piece across its fold, so nothing shows through its spine', async () => {

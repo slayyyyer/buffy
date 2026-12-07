@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 640" width="512" height="640">
-<defs><mask id="cuthmjbulBack" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="640"><rect width="512" height="640" fill="#fff"/><path d="M234.99 537.66 L213.59 460.3 L213.1 460.44 L212.61 460.57 L212.12 460.71 L211.63 460.84 L211.28 461.46 L210.86 461.86 L210.52 462.52 L210.1 462.91 L209.67 463.29 L209.32 463.89 L208.89 464.25 L208.46 464.61 L208.09 465.16 L207.65 465.49 L207.21 465.82 L206.78 466.14 L206.34 466.46 L205.94 466.93 L205.49 467.22 L205.05 467.5 L204.6 467.78 L204.14 468.05 L203.72 468.44 L203.27 468.69 L202.81 468.93 L202.34 469.16 L201.88 469.39 L201.41 469.61 L200.94 469.82 L200.49 470.08 L200.02 470.27 L199.54 470.46 L199.06 470.63 L198.58 470.8 L198.1 470.95 L197.61 471.1 L197.12 471.25 L196.71 471.65 L196.43 472.56 L196.16 473.46 L195.74 473.85 L195.31 474.21 L194.88 474.56 L194.44 474.88 L194 475.18 L193.55 475.47 L193.09 475.73 L192.63 475.97 L192.17 476.19 L191.7 476.38 L191.22 476.58 L190.73 476.71 L190.24 476.85 L189.75 476.96 L189.25 477.05 L188.72 477.04 L188.2 477.07 L187.63 476.93 L187.09 476.89 L186.49 476.62 L185.87 476.27 L185.22 475.83 L184.55 475.31 L183.86 474.71 L183.26 474.46 L182.77 474.6 L182.28 474.72 L181.78 474.83 L181.28 474.93 L180.76 474.94 L180.24 474.99 L179.73 475.02 L179.17 474.91 L178.64 474.91 L178.06 474.71 L177.46 474.45 L176.91 474.37 L176.22 473.76 L175.49 473.02 L174.62 471.79 L173.95 471.27 L173.46 471.4 L172.97 471.54 L172.48 471.67 L171.99 471.81 L171.5 471.94 L171.01 472.08 L170.52 472.21 L170.03 472.35 L169.54 472.48 L169.05 472.62 L168.56 472.75 L168.07 472.89 L167.58 473.03 L167.09 473.16 L166.6 473.3 L166.12 473.43 L165.63 473.57 L165.14 473.7 L164.65 473.84 L164.16 473.97 L163.67 474.11 L163.18 474.24 L162.69 474.38 L162.2 474.51 L161.71 474.65 L161.22 474.78 L160.73 474.92 L160.24 475.06 L159.75 475.19 L159.26 475.33 L158.77 475.46 L158.28 475.6 L157.79 475.73 L157.31 475.87 L156.82 476 L156.33 476.14 L155.84 476.27 L155.35 476.41 L154.86 476.54 L154.37 476.68 L153.88 476.82 L153.39 476.95 L152.9 477.09 L152.41 477.22 L151.92 477.36 L151.43 477.49 L150.94 477.63 L172.34 554.99 Z" fill="#000" stroke="#fff" stroke-width="6"/></mask></defs><g mask="url(#cuthmjbulBack)"><defs>
-<filter id="arm6mladiFelt" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+<defs><mask id="cut1ho3zbqBack" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="640"><rect width="512" height="640" fill="#fff"/><path d="M202.71 552.89 L206.3 520.59 L202.43 520.16 L202.6 517.36 L202.5 514.55 L202.12 511.77 L201.47 509.04 L200.56 506.39 L199.39 503.83 L197.98 501.41 L196.33 499.13 L194.47 497.03 L192.42 495.12 L190.18 493.42 L187.8 491.95 L185.27 490.72 L182.64 489.74 L179.93 489.02 L177.16 488.57 L174.36 488.4 L171.55 488.5 L168.77 488.88 L166.04 489.53 L163.39 490.44 L160.83 491.61 L158.41 493.02 L156.13 494.67 L154.03 496.53 L152.12 498.58 L150.42 500.82 L148.95 503.2 L147.72 505.73 L146.74 508.36 L146.02 511.07 L145.57 513.84 L141.7 513.41 L138.11 545.71 Z" fill="#000" stroke="#fff" stroke-width="6"/></mask></defs><g mask="url(#cut1ho3zbqBack)"><defs>
+<filter id="arm16lhe3kFelt" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
 <feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="2" seed="8" result="fib"/>
 <feDisplacementMap in="SourceGraphic" in2="fib" scale="1" xChannelSelector="R" yChannelSelector="G" result="fz"/>
 <feGaussianBlur in="fz" stdDeviation="6" result="soft"/>
@@ -22,23 +22,23 @@
 <feMerge result="tex"><feMergeNode in="fz"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/></feMerge>
 <feComposite in="tex" in2="fz" operator="in"/>
 </filter>
-<filter id="arm6mladiSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
-<clipPath id="arm6mladiClip"><path d="M-18.76 -22 L18.76 -22 A22 22 0 0 1 18.76 22 L-18.76 22 A22 22 0 0 1 -18.76 -22 Z"/></clipPath>
-<radialGradient id="arm6mladiMitten" cx=".3" cy=".32" r=".8"><stop offset="0" stop-color="#fbd2e1"/><stop offset=".55" stop-color="#f4aac4"/><stop offset="1" stop-color="#e88bae"/></radialGradient>
-<linearGradient id="arm6mladiCuff" gradientUnits="userSpaceOnUse" x1="0" y1="-22" x2="0" y2="22"><stop offset="0" stop-color="#f26c9c"/><stop offset=".5" stop-color="#e4437a"/><stop offset="1" stop-color="#c92f67"/></linearGradient>
+<filter id="arm16lhe3kSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+<clipPath id="arm16lhe3kClip"><path d="M-20.9 -22 L20.9 -22 A22 22 0 0 1 20.9 22 L-20.9 22 A22 22 0 0 1 -20.9 -22 Z"/></clipPath>
+<radialGradient id="arm16lhe3kMitten" cx=".3" cy=".32" r=".8"><stop offset="0" stop-color="#fbd2e1"/><stop offset=".55" stop-color="#f4aac4"/><stop offset="1" stop-color="#e88bae"/></radialGradient>
+<linearGradient id="arm16lhe3kCuff" gradientUnits="userSpaceOnUse" x1="0" y1="-22" x2="0" y2="22"><stop offset="0" stop-color="#f26c9c"/><stop offset=".5" stop-color="#e4437a"/><stop offset="1" stop-color="#c92f67"/></linearGradient>
 </defs>
-<g id="arm6mladi" transform="matrix(1.3 0 0 1.3 -110.6 53)">
-  <g filter="url(#arm6mladiFelt)"><g transform="translate(230.08 337.31) rotate(-105.46) scale(1 -1)">
-    <path d="M-18.76 -22 L18.76 -22 A22 22 0 0 1 18.76 22 L-18.76 22 A22 22 0 0 1 -18.76 -22 Z" fill="url(#arm6mladiMitten)"/>
-    <g clip-path="url(#arm6mladiClip)">
-      <path d="M12.76 -30 Q5.76 -22.5 12.26 -15 Q5.26 -7.5 12.26 0 Q5.26 7.5 12.26 15 Q5.76 22.5 12.76 30 L53.76 30 L53.76 -30 Z" fill="url(#arm6mladiCuff)"/>
-      <path d="M12.76 -30 Q5.76 -22.5 12.26 -15 Q5.26 -7.5 12.26 0 Q5.26 7.5 12.26 15 Q5.76 22.5 12.76 30" fill="none" stroke="#fa9abd" stroke-width="1.5" opacity=".65"/>
+<g id="arm16lhe3k" transform="matrix(1.3 0 0 1.3 -110.6 53)">
+  <g filter="url(#arm16lhe3kFelt)"><g transform="translate(221.23 336.15) rotate(-83.66)">
+    <path d="M-20.9 -22 L20.9 -22 A22 22 0 0 1 20.9 22 L-20.9 22 A22 22 0 0 1 -20.9 -22 Z" fill="url(#arm16lhe3kMitten)"/>
+    <g clip-path="url(#arm16lhe3kClip)">
+      <path d="M14.9 -30 Q7.9 -22.5 14.4 -15 Q7.4 -7.5 14.4 0 Q7.4 7.5 14.4 15 Q7.9 22.5 14.9 30 L55.9 30 L55.9 -30 Z" fill="url(#arm16lhe3kCuff)"/>
+      <path d="M14.9 -30 Q7.9 -22.5 14.4 -15 Q7.4 -7.5 14.4 0 Q7.4 7.5 14.4 15 Q7.9 22.5 14.9 30" fill="none" stroke="#fa9abd" stroke-width="1.5" opacity=".65"/>
     </g>
-    <ellipse cx="-28.76" cy="-10" rx="7" ry="4.5" fill="#fff" opacity=".35" filter="url(#arm6mladiSoft)"/>
+    <ellipse cx="-30.9" cy="-10" rx="7" ry="4.5" fill="#fff" opacity=".35" filter="url(#arm16lhe3kSoft)"/>
   </g></g>
 </g></g>
-<defs><mask id="cut2v8eyiBack" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="640"><rect width="512" height="640" fill="#fff"/><path d="M376.89 454.11 L349.5 436.61 L347.4 439.9 L344.96 438.51 L342.4 437.36 L339.74 436.47 L337 435.84 L334.22 435.49 L331.41 435.41 L328.61 435.6 L325.85 436.07 L323.14 436.81 L320.52 437.81 L318 439.06 L315.63 440.55 L313.41 442.27 L311.37 444.2 L309.52 446.31 L307.9 448.6 L306.51 451.04 L305.36 453.6 L304.47 456.26 L303.84 459 L303.49 461.78 L303.41 464.59 L303.6 467.39 L304.07 470.15 L304.81 472.86 L305.81 475.48 L307.06 478 L308.55 480.37 L310.27 482.59 L312.2 484.63 L314.31 486.48 L316.6 488.1 L314.5 491.39 L341.89 508.89 Z" fill="#000" stroke="#fff" stroke-width="6"/></mask></defs><g mask="url(#cut2v8eyiBack)"><defs>
-<filter id="arm153x7enFelt" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+<defs><mask id="cutcol0n5Back" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="640"><rect width="512" height="640" fill="#fff"/><path d="M403.7 479.14 L378.42 458.72 L375.97 461.75 L373.7 460.1 L371.28 458.67 L368.74 457.49 L366.09 456.57 L363.36 455.91 L360.58 455.52 L357.78 455.4 L354.97 455.56 L352.2 455.99 L349.48 456.7 L346.85 457.66 L344.32 458.88 L341.93 460.34 L339.68 462.03 L337.62 463.94 L335.75 466.03 L334.1 468.3 L332.67 470.72 L331.49 473.26 L330.57 475.91 L329.91 478.64 L329.52 481.42 L329.4 484.22 L329.56 487.03 L329.99 489.8 L330.7 492.52 L331.66 495.15 L332.88 497.68 L334.34 500.07 L336.03 502.32 L337.94 504.38 L340.03 506.25 L337.58 509.28 L362.86 529.7 Z" fill="#000" stroke="#fff" stroke-width="6"/></mask></defs><g mask="url(#cutcol0n5Back)"><defs>
+<filter id="armtcp84dFelt" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
 <feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="2" seed="8" result="fib"/>
 <feDisplacementMap in="SourceGraphic" in2="fib" scale="1" xChannelSelector="R" yChannelSelector="G" result="fz"/>
 <feGaussianBlur in="fz" stdDeviation="6" result="soft"/>
@@ -60,19 +60,19 @@
 <feMerge result="tex"><feMergeNode in="fz"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/></feMerge>
 <feComposite in="tex" in2="fz" operator="in"/>
 </filter>
-<filter id="arm153x7enSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
-<clipPath id="arm153x7enClip"><path d="M-16.43 -22 L16.43 -22 A22 22 0 0 1 16.43 22 L-16.43 22 A22 22 0 0 1 -16.43 -22 Z"/></clipPath>
-<radialGradient id="arm153x7enMitten" cx=".3" cy=".32" r=".8"><stop offset="0" stop-color="#fbd2e1"/><stop offset=".55" stop-color="#f4aac4"/><stop offset="1" stop-color="#e88bae"/></radialGradient>
-<linearGradient id="arm153x7enCuff" gradientUnits="userSpaceOnUse" x1="0" y1="-22" x2="0" y2="22"><stop offset="0" stop-color="#f26c9c"/><stop offset=".5" stop-color="#e4437a"/><stop offset="1" stop-color="#c92f67"/></linearGradient>
+<filter id="armtcp84dSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+<clipPath id="armtcp84dClip"><path d="M-12.85 -22 L12.85 -22 A22 22 0 0 1 12.85 22 L-12.85 22 A22 22 0 0 1 -12.85 -22 Z"/></clipPath>
+<radialGradient id="armtcp84dMitten" cx=".3" cy=".32" r=".8"><stop offset="0" stop-color="#fbd2e1"/><stop offset=".55" stop-color="#f4aac4"/><stop offset="1" stop-color="#e88bae"/></radialGradient>
+<linearGradient id="armtcp84dCuff" gradientUnits="userSpaceOnUse" x1="0" y1="-22" x2="0" y2="22"><stop offset="0" stop-color="#f26c9c"/><stop offset=".5" stop-color="#e4437a"/><stop offset="1" stop-color="#c92f67"/></linearGradient>
 </defs>
-<g id="arm153x7en" transform="matrix(1.3 0 0 1.3 -110.6 53)">
-  <g filter="url(#arm153x7enFelt)"><g transform="translate(326.62 307.31) rotate(-147.43) scale(1 -1)">
-    <path d="M-16.43 -22 L16.43 -22 A22 22 0 0 1 16.43 22 L-16.43 22 A22 22 0 0 1 -16.43 -22 Z" fill="url(#arm153x7enMitten)"/>
-    <g clip-path="url(#arm153x7enClip)">
-      <path d="M10.43 -30 Q3.43 -22.5 9.93 -15 Q2.93 -7.5 9.93 0 Q2.93 7.5 9.93 15 Q3.43 22.5 10.43 30 L51.43 30 L51.43 -30 Z" fill="url(#arm153x7enCuff)"/>
-      <path d="M10.43 -30 Q3.43 -22.5 9.93 -15 Q2.93 -7.5 9.93 0 Q2.93 7.5 9.93 15 Q3.43 22.5 10.43 30" fill="none" stroke="#fa9abd" stroke-width="1.5" opacity=".65"/>
+<g id="armtcp84d" transform="matrix(1.3 0 0 1.3 -110.6 53)">
+  <g filter="url(#armtcp84dFelt)"><g transform="translate(350.46 323.46) rotate(-141.07) scale(1 -1)">
+    <path d="M-12.85 -22 L12.85 -22 A22 22 0 0 1 12.85 22 L-12.85 22 A22 22 0 0 1 -12.85 -22 Z" fill="url(#armtcp84dMitten)"/>
+    <g clip-path="url(#armtcp84dClip)">
+      <path d="M6.85 -30 Q-0.15 -22.5 6.35 -15 Q-0.65 -7.5 6.35 0 Q-0.65 7.5 6.35 15 Q-0.15 22.5 6.85 30 L47.85 30 L47.85 -30 Z" fill="url(#armtcp84dCuff)"/>
+      <path d="M6.85 -30 Q-0.15 -22.5 6.35 -15 Q-0.65 -7.5 6.35 0 Q-0.65 7.5 6.35 15 Q-0.15 22.5 6.85 30" fill="none" stroke="#fa9abd" stroke-width="1.5" opacity=".65"/>
     </g>
-    <ellipse cx="-26.43" cy="-10" rx="7" ry="4.5" fill="#fff" opacity=".35" filter="url(#arm153x7enSoft)"/>
+    <ellipse cx="-22.85" cy="-10" rx="7" ry="4.5" fill="#fff" opacity=".35" filter="url(#armtcp84dSoft)"/>
   </g></g>
 </g></g>
 </svg>
