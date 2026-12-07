@@ -17,10 +17,11 @@ const caps = {
 const capShade = '#a3466b';
 const heartFill = '#fff8fb';
 
-// The top face is a trapezoid, wider towards the viewer and wide enough to hide
-// the hem of her skirt. on(u, v) is a point of it on the canvas: u across from
+// The top face is a trapezoid, wider towards the viewer and big enough to hide
+// the hem of her skirt, and the ends of her dress's gold trim, which curl up
+// at its far corners. on(u, v) is a point of it on the canvas: u across from
 // its left side, v down from its far edge.
-const FAR = { y: 498, left: 160, right: 352 };
+const FAR = { y: 494, left: 154, right: 358 };
 const NEAR = { y: 549, left: 146, right: 366 };
 const THICK = 11;
 const on = (u, v) => {
