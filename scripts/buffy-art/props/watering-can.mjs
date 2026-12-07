@@ -11,15 +11,16 @@ const water = { fill: ['#e4f7ff', '#8fd4f6'], shade: '#3b8cc4' };
 
 // Drawn round the middle of the can's body, then tipped and moved to where she
 // holds it.
-const AT = { x: 400, y: 508, turn: 28 };
+const AT = { x: 405, y: 486, turn: 20 };
 const body = 'M-27 -22 Q-27 -26 -22 -26 L22 -26 Q27 -26 27 -22 L32 16 Q33 28 22 28 L-22 28 Q-33 28 -32 16 Z';
 const spout = 'M26 20 C44 14 50 -6 66 -23 L57 -30 C46 -14 40 -4 26 0 Z';
 const rose = 'M74 -20 Q78 -25 72 -29 L58 -38 Q52 -41 49 -36 Q48 -33 51 -30 L67 -19 Q71 -16 74 -20 Z';
 const handles = ['M-25 -20 C-60 -28 -64 26 -30 22', 'M-18 -25 C-16 -48 16 -48 18 -25'];
 const bands = ['M-26.5 -19 Q0 -13 26.5 -19', 'M-31 20 Q0 27 31 20'];
 
-// The drops, on the canvas: where each is, and how big.
-const DROPS = [[481, 534, 5], [491, 548, 5.6], [478, 560, 5.4], [491, 574, 5.2]];
+// The drops, on the canvas: where each is, and how big. They fall from the
+// rose onto her sprout.
+const DROPS = [[480, 503, 4.6], [474, 517, 5.2], [482, 530, 5], [473, 544, 5.4]];
 const drop = ([x, y, r]) => `M${n(x)} ${n(y - 1.7 * r)} C${n(x + 0.5 * r)} ${n(y - 0.9 * r)} ${n(x + r)} ${n(y - 0.4 * r)} ${n(x + r)} ${n(y + 0.15 * r)} A${r} ${r} 0 0 1 ${n(x - r)} ${n(y + 0.15 * r)} C${n(x - r)} ${n(y - 0.4 * r)} ${n(x - 0.5 * r)} ${n(y - 0.9 * r)} ${n(x)} ${n(y - 1.7 * r)} Z`;
 
 export default `<defs>

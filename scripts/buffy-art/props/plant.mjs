@@ -11,9 +11,11 @@ const soil = '#6d3a2a';
 const leaf = { fill: ['#b6e88f', '#62b85c'], vein: '#d8f7bd', stem: '#5aa653', shade: '#25703a' };
 const flower = { petal: '#f0639a', middle: '#f8cf58', shade: '#a82458' };
 
-// Drawn round the middle of the pot's rim, then moved to where she holds it.
-// The pot and its soil go first, and the sprout grows out of the soil.
-const AT = { x: 102, y: 491 };
+// Drawn round the middle of the pot's rim, then moved to where it stands: on
+// the ground beside her right boot, its base (48 below the middle of its rim)
+// on the line her shadow lies on, y 630.4. The pot and its soil go first, and
+// the sprout grows out of the soil.
+const AT = { x: 465, y: 582.4 };
 const body = 'M-27 6 L27 6 L21 41 Q20 48 12 48 L-12 48 Q-20 48 -21 41 Z';
 const stem = 'M-0.5 -5 C-0.7 -18.2 2.6 -30.4 0 -44';
 const leftLeaf = 'M-1 -13 C-8 -14 -33 -13 -33 -32 C-33 -38 -29 -39 -25 -38 C-10 -36 -1 -28 -1 -13 Z';

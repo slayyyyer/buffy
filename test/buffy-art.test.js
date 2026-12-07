@@ -41,7 +41,7 @@ const RAISED = { wave: 1, celebrate: 2, happy: 2, flustered: 2, tapping: 1 };
 const HOLDS = {
   reading: { book: ['left', 'right'] },
   tea: { teacup: ['right'] },
-  gardening: { plant: ['left'], wateringCan: ['right'] },
+  gardening: { wateringCan: ['right'] },
 };
 // Each typing pose, and the mitten down on the keys; the other is lifted.
 const TYPING = { typingLeft: 'left', typingRight: 'right' };
@@ -135,6 +135,21 @@ function armsOf(all, name) {
 function propsIn(svg) {
   const arms = new Set(armsIn(svg).map(({ id }) => id));
   return shapesIn(svg).filter(({ ids }) => !ids.some((id) => arms.has(id)));
+}
+
+// The box round a part of a pose's front part, as drawn. The part must be
+// there, and felted.
+function boxOf(all, name, id) {
+  const front = all.get(`poses/${name}-front.svg`) ?? '';
+  const points = shapesIn(front).filter(({ ids }) => ids.includes(id)).flatMap(({ outlines, half }) => outlines.flat().map((p) => ({ ...p, half })));
+  assert.ok(points.length, `${name} draws no ${id}`);
+  assert.ok(partOf(front, id).refers.some(([, text]) => text.includes('<feTurbulence')), `${name}'s ${id} is not felted`);
+  return {
+    left: Math.min(...points.map((p) => p.x - p.half)),
+    right: Math.max(...points.map((p) => p.x + p.half)),
+    top: Math.min(...points.map((p) => p.y - p.half)),
+    bottom: Math.max(...points.map((p) => p.y + p.half)),
+  };
 }
 
 // Points round a circle, or round the arc between two angles.
@@ -527,27 +542,49 @@ test('each prop is held: its mittens rest over it, and no other touches it', asy
 
 test('her tea steams from its cup and her watering can drips from its rose, in felt', async () => {
   const all = await drawAll();
-  // The box round a part, as drawn.
-  const boxOf = (name, id) => {
-    const front = all.get(`poses/${name}-front.svg`) ?? '';
-    const points = shapesIn(front).filter(({ ids }) => ids.includes(id)).flatMap(({ outlines, half }) => outlines.flat().map((p) => ({ ...p, half })));
-    assert.ok(points.length, `${name} draws no ${id}`);
-    assert.ok(partOf(front, id).refers.some(([, text]) => text.includes('<feTurbulence')), `${name}'s ${id} is not felted`);
-    return {
-      left: Math.min(...points.map((p) => p.x - p.half)),
-      right: Math.max(...points.map((p) => p.x + p.half)),
-      top: Math.min(...points.map((p) => p.y - p.half)),
-      bottom: Math.max(...points.map((p) => p.y + p.half)),
-    };
-  };
-  const [cup, steam] = [boxOf('tea', 'teacup'), boxOf('tea', 'steam')];
+  const [cup, steam] = [boxOf(all, 'tea', 'teacup'), boxOf(all, 'tea', 'steam')];
   assert.ok(Math.abs(steam.bottom - cup.top) < 6, `the steam starts ${(cup.top - steam.bottom).toFixed(1)} above the cup`);
   assert.ok(steam.left > cup.left && steam.right < cup.right, 'the steam is not over the cup');
   assert.ok(cup.top - steam.top > 30, `the steam rises only ${(cup.top - steam.top).toFixed(1)}`);
-  const [rose, drops] = [boxOf('gardening', 'rose'), boxOf('gardening', 'drops')];
+  const [rose, drops] = [boxOf(all, 'gardening', 'rose'), boxOf(all, 'gardening', 'drops')];
   assert.ok(Math.abs(drops.top - rose.bottom) < 6, `the drops start ${(drops.top - rose.bottom).toFixed(1)} below the rose`);
   assert.ok(drops.left < rose.right && drops.right > rose.left, 'the drops do not fall from the rose');
   assert.ok(drops.bottom - rose.bottom > 30, `the drops fall only ${(drops.bottom - rose.bottom).toFixed(1)}`);
+});
+
+test('as she gardens, she waters the sprout in its pot on the ground', async () => {
+  const all = await drawAll();
+  const front = all.get('poses/gardening-front.svg') ?? '';
+  // The ground is the line her shadow lies on: overlay/character-system.js:1202
+  // draws the shadow at `(baseY ?? height) - drawHeight * 0.015`, 98.5% of the
+  // way down her drawing. She hovers above it, but the pot stands on it.
+  const GROUND = 640 * 0.985;
+  // The outer edge of her right boot, as the viewer sees her: the mirror of her left boot's at x 157.2.
+  const RIGHT_BOOT = 354.8;
+  const plant = boxOf(all, 'gardening', 'plant');
+  assert.ok(Math.abs(plant.bottom - GROUND) <= 3, `the pot stands on y ${plant.bottom.toFixed(1)}, not on the ground at ${GROUND.toFixed(1)}`);
+  // Beside her, not in front of her, and on the canvas.
+  assert.ok(plant.left > RIGHT_BOOT, `the plant reaches x ${plant.left.toFixed(1)}, over her right boot at ${RIGHT_BOOT}`);
+  assert.ok(plant.right <= 512, `the plant leaves the canvas at x ${plant.right.toFixed(1)}`);
+  // The drops land on the sprout: they fall over it, and the lowest stops
+  // among its flower and leaves, in the top 40% of the plant, above the pot's rim.
+  const drops = boxOf(all, 'gardening', 'drops');
+  assert.ok(drops.left >= plant.left && drops.right <= plant.right, `the drops fall from x ${drops.left.toFixed(1)} to ${drops.right.toFixed(1)}, off the plant from ${plant.left.toFixed(1)} to ${plant.right.toFixed(1)}`);
+  assert.ok(drops.bottom >= plant.top, `the drops stop ${(plant.top - drops.bottom).toFixed(1)} above the sprout`);
+  const leaves = plant.top + 0.4 * (plant.bottom - plant.top);
+  assert.ok(drops.bottom <= leaves, `the drops fall to y ${drops.bottom.toFixed(1)}, past the sprout's leaves at ${leaves.toFixed(1)}`);
+  // No mitten holds it.
+  const shapes = propsIn(front).filter(({ ids }) => ids.includes('plant'));
+  for (const { hand, r } of armsOf(all, 'gardening')) {
+    const over = share({ ...hand, r }, shapes);
+    assert.equal(over, 0, `${(100 * over).toFixed(0)}% of the mitten at ${at(hand)} is over the plant`);
+  }
+  // Her left mitten rests at her side: her left arm is idle's, all of it under her outfit.
+  const [left, ...more] = armsOf(all, 'gardening').filter(({ hand }) => hand.x < 256);
+  assert.ok(left && !more.length, 'gardening has one left arm');
+  const near = (p, q) => Math.hypot(p.x - q.x, p.y - q.y) < 0.05;
+  assert.ok(near(left.shoulder, IDLE_ARM.shoulder) && near(left.hand, IDLE_ARM.hand), `her left arm runs from ${at(left.shoulder)} to ${at(left.hand)}, not as idle's does`);
+  assert.ok(!armsIn(front).some(({ hand }) => hand.x < 256) && !partOf(front, left.id), 'her left arm is drawn in front');
 });
 
 // The curves in the group with this id, as points along each: every path in
