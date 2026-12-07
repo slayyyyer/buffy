@@ -490,6 +490,20 @@ test('the keyboard is the same drawing in both typing poses, and her hands are n
   assert.ok(hands[1][1].y > hands[1][0].y, "typingRight's right hand is down and its left hand up");
 });
 
+test('her book is one piece across its fold, so nothing shows through its spine', async () => {
+  const front = (await drawAll()).get('poses/reading-front.svg');
+  // Halves meeting at the fold would let the background through wherever the
+  // fold falls between two pixels.
+  const book = shapesIn(front).filter(({ ids, filled }) => ids.includes('book') && filled);
+  const atFold = book.filter(({ outlines }) => outlines.flat().some(({ x }) => Math.abs(x - 256) < 5));
+  assert.ok(atFold.length >= 3, `only ${atFold.length} parts of the book reach its fold`);
+  for (const { outlines } of atFold) {
+    const xs = outlines.flat().map(({ x }) => x);
+    const [from, to] = [Math.min(...xs), Math.max(...xs)];
+    assert.ok(from < 246 && to > 266, `a part of the book runs only from x ${from.toFixed(1)} to ${to.toFixed(1)}, stopping at its fold`);
+  }
+});
+
 test('each prop is held: its mittens rest over it, and no other touches it', async () => {
   const all = await drawAll();
   for (const [name, props] of Object.entries(HOLDS)) {

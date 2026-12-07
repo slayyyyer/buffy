@@ -67,24 +67,16 @@
 <feComposite in="tex" in2="fz" operator="in"/>
 </filter>
 <linearGradient id="book-lavender" gradientUnits="userSpaceOnUse" x1="0" y1="460" x2="0" y2="560"><stop offset="0" stop-color="#cfb8f5"/><stop offset="1" stop-color="#a27fd8"/></linearGradient>
-<linearGradient id="book-left" gradientUnits="userSpaceOnUse" x1="154" y1="0" x2="256" y2="0"><stop offset="0" stop-color="#fffaf0"/><stop offset=".6" stop-color="#fff6e8"/><stop offset="1" stop-color="#f9e6d6"/></linearGradient>
-<linearGradient id="book-right" gradientUnits="userSpaceOnUse" x1="358" y1="0" x2="256" y2="0"><stop offset="0" stop-color="#fffaf0"/><stop offset=".6" stop-color="#fff6e8"/><stop offset="1" stop-color="#f9e6d6"/></linearGradient>
-<linearGradient id="book-foldLeft" gradientUnits="userSpaceOnUse" x1="226" y1="0" x2="256" y2="0"><stop offset="0" stop-color="#c98a92" stop-opacity="0"/><stop offset="1" stop-color="#c98a92" stop-opacity=".5"/></linearGradient>
-<linearGradient id="book-foldRight" gradientUnits="userSpaceOnUse" x1="286" y1="0" x2="256" y2="0"><stop offset="0" stop-color="#c98a92" stop-opacity="0"/><stop offset="1" stop-color="#c98a92" stop-opacity=".5"/></linearGradient>
+<linearGradient id="book-faces" gradientUnits="userSpaceOnUse" x1="154" y1="0" x2="358" y2="0"><stop offset="0" stop-color="#fffaf0"/><stop offset=".3" stop-color="#fff6e8"/><stop offset=".5" stop-color="#f9e6d6"/><stop offset=".7" stop-color="#fff6e8"/><stop offset="1" stop-color="#fffaf0"/></linearGradient>
+<linearGradient id="book-fold" gradientUnits="userSpaceOnUse" x1="226" y1="0" x2="286" y2="0"><stop offset="0" stop-color="#c98a92" stop-opacity="0"/><stop offset=".5" stop-color="#c98a92" stop-opacity=".5"/><stop offset="1" stop-color="#c98a92" stop-opacity="0"/></linearGradient>
 <linearGradient id="book-pink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9dc1"/><stop offset="1" stop-color="#ec5a91"/></linearGradient>
 </defs>
 <g id="book">
-  <g filter="url(#book-cover)">
-    <path d="M256 477 C238 462 192 455 149 463 Q141 464 141 471 L138 537 Q138 546 147 545 C187 537 236 543 256 562 Z" fill="url(#book-lavender)"/>
-    <path d="M256 477 C274 462 320 455 363 463 Q371 464 371 471 L374 537 Q374 546 365 545 C325 537 276 543 256 562 Z" fill="url(#book-lavender)"/>
-  </g>
+  <g filter="url(#book-cover)"><path d="M256 477 C238 462 192 455 149 463 Q141 464 141 471 L138 537 Q138 546 147 545 C187 537 236 543 256 562 C276 543 325 537 365 545 Q374 546 374 537 L371 471 Q371 464 363 463 C320 455 274 462 256 477 Z" fill="url(#book-lavender)"/></g>
   <g filter="url(#book-pages)">
-    <path d="M256 483 C240 469 196 462 157 469 Q152 470 152 475 L150 530 Q150 535 155 534 C191 527 238 534 256 551 Z" fill="#f0d4bb"/>
-    <path d="M256 483 C272 469 316 462 355 469 Q360 470 360 475 L362 530 Q362 535 357 534 C321 527 274 534 256 551 Z" fill="#f0d4bb"/>
-    <path d="M256 481 C240 467 198 460 160 467 Q156 468 156 472 L154 523 Q154 528 159 527 C193 520 240 527 256 544 Z" fill="url(#book-left)"/>
-    <path d="M256 481 C272 467 314 460 352 467 Q356 468 356 472 L358 523 Q358 528 353 527 C319 520 272 527 256 544 Z" fill="url(#book-right)"/>
-    <path d="M256 481 C240 467 198 460 160 467 Q156 468 156 472 L154 523 Q154 528 159 527 C193 520 240 527 256 544 Z" fill="url(#book-foldLeft)"/>
-    <path d="M256 481 C272 467 314 460 352 467 Q356 468 356 472 L358 523 Q358 528 353 527 C319 520 272 527 256 544 Z" fill="url(#book-foldRight)"/>
+    <path d="M256 483 C240 469 196 462 157 469 Q152 470 152 475 L150 530 Q150 535 155 534 C191 527 238 534 256 551 C274 534 321 527 357 534 Q362 535 362 530 L360 475 Q360 470 355 469 C316 462 272 469 256 483 Z" fill="#f0d4bb"/>
+    <path d="M256 481 C240 467 198 460 160 467 Q156 468 156 472 L154 523 Q154 528 159 527 C193 520 240 527 256 544 C272 527 319 520 353 527 Q358 528 358 523 L356 472 Q356 468 352 467 C314 460 272 467 256 481 Z" fill="url(#book-faces)"/>
+    <path d="M256 481 C240 467 198 460 160 467 Q156 468 156 472 L154 523 Q154 528 159 527 C193 520 240 527 256 544 C272 527 319 520 353 527 Q358 528 358 523 L356 472 Q356 468 352 467 C314 460 272 467 256 481 Z" fill="url(#book-fold)"/>
   </g>
   <g fill="none" stroke="#ae8edb" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="10 8">
     <path d="M196 483 Q220 482 243 490"/>
