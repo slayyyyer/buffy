@@ -340,10 +340,15 @@ test("her raised arms' shoulders are tucked into the sleeves of her default dres
 
 test('an arm cut in two shows its whole mitten in front, and keeps its shoulder under her outfit', async () => {
   const all = await drawAll();
-  // Any arm drawn in a front part is one cut in two, whichever pose it is in.
-  for (const rel of [...all.keys()].filter((one) => one.endsWith('-front.svg'))) {
-    const [back, front] = [all.get(rel.replace('-front', '')), all.get(rel)];
-    const [, name] = rel.match(/^poses\/(.+)-front\.svg$/);
+  for (const name of Object.keys(poses)) {
+    const [back, front = ''] = [all.get(`poses/${name}.svg`), all.get(`poses/${name}-front.svg`)];
+    // An arm cut in the back part goes in the front part too, through the same
+    // cut: left out of either, it loses a hand or a shoulder.
+    for (const { id, hand } of armsIn(back)) {
+      assert.equal(cutRound(front, id, 'clip-path'), cutRound(back, id, 'mask'), `${name}: the arm to ${at(hand)} is not cut alike in its two parts`);
+    }
+    if (!front) continue;
+    // Any arm drawn in a front part is one cut in two, whichever pose it is in.
     const arms = armsIn(front);
     assert.ok(arms.length, `${name} draws no arm in front`);
     const up = arms.filter(({ hand }) => raised(hand)).length;
