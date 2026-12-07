@@ -102,3 +102,10 @@ Felt base, cached, scale 3.5 (Task 8, checkpoint 1). The probe warns below 50 fp
 - Wave: add felt-style motion lines beside her waving mitten, and move the wave heart off her pink rim so it shows.
 - Touch-ups: make the thinking and needs-you faces read differently from idle, brighten the working face's >_ prompt, and keep confetti off her screen.
 - Accessories (decided the same day): Buffy's bows, beret, party hat, sun hat, glasses and wands are not redrawn. They are hidden for her, and she keeps the tiara.
+
+### Checkpoint 2: signed off 2026-12-06
+
+- Shown: every pose at 1× and 2×, the five prop poses at 3×, typing animated as the app swaps its two poses, and the effects sheet.
+- Raised arms (happy, celebrate, wave, tapping, flustered): keep them as drawn. Their faces and effects tell them apart.
+- Gardening: she waters the sprout. The pot stands on the ground under the watering can's spout, so the drops land on the sprout, and her other mitten rests at her side.
+- The other poses are signed off as drawn.
