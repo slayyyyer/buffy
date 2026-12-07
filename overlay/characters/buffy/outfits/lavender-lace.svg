@@ -1,68 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 640" width="512" height="640"><defs><filter id="glossShadow" x="-.2" y="-.2" width="1.4" height="1.5"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#71143d" flood-opacity=".2"/></filter></defs>
-  <defs>
-    <linearGradient id="laceDress" x1="0" y1="0" x2="0.3" y2="1">
-      <stop offset="0" stop-color="#f3e9fb"/>
-      <stop offset="0.58" stop-color="#d8c1ea"/>
-      <stop offset="1" stop-color="#b697d1"/>
-    </linearGradient>
-    <linearGradient id="laceTrim" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#fff9fd"/>
-      <stop offset="1" stop-color="#e6d6f2"/>
-    </linearGradient>
-  </defs>
-  <g filter="url(#glossShadow)" id="buffy-lavender-lace" stroke-linejoin="round">
-    <!-- A-line lace skirt -->
-    <path d="M202 450 C184 492 170 536 164 568 C204 590 308 590 348 568 C342 536 328 492 310 450 Z"
-      fill="url(#laceDress)" stroke="#7a1645" stroke-width="7"/>
-    <!-- sheer overskirt -->
-    <path d="M216 454 C202 494 192 536 188 566 C220 582 292 582 324 566 C320 536 310 494 296 454 Z"
-      fill="#f9f1ff" opacity="0.35"/>
-    <!-- scalloped lace hem -->
-    <path d="M172 564 Q186 580 200 564 Q214 580 228 564 Q242 580 256 564 Q270 580 284 564 Q298 580 312 564 Q326 580 340 564"
-      fill="none" stroke="url(#laceTrim)" stroke-width="9" stroke-linecap="round"/>
-    <!-- lace trellis pattern -->
-    <g filter="url(#glossShadow)" fill="none" stroke="#b99ad4" stroke-width="2" stroke-linecap="round" opacity="0.75">
-      <path d="M206 478 Q224 506 218 554 M232 470 Q246 508 242 566 M280 470 Q266 508 270 566 M306 478 Q288 506 294 554"/>
-      <path d="M196 500 Q224 488 246 506 Q272 524 314 508 M190 532 Q222 520 246 536 Q274 552 318 536"/>
-    </g>
-    <!-- tiny lace flowers -->
-    <g filter="url(#glossShadow)" fill="#fff8fc" stroke="#c6aadb" stroke-width="1.2">
-      <circle cx="212" cy="520" r="3"/><circle cx="208" cy="526" r="3"/><circle cx="216" cy="526" r="3"/><circle cx="212" cy="532" r="3"/>
-      <circle cx="298" cy="490" r="2.8"/><circle cx="294" cy="496" r="2.8"/><circle cx="302" cy="496" r="2.8"/><circle cx="298" cy="502" r="2.8"/>
-      <circle cx="286" cy="548" r="2.6"/><circle cx="282" cy="554" r="2.6"/><circle cx="290" cy="554" r="2.6"/>
-    </g>
-    <!-- bodice -->
-    <path d="M198 380 C192 408 192 438 202 458 C226 470 286 470 310 458 C320 438 320 408 314 380 C292 370 220 370 198 380 Z"
-      fill="url(#laceDress)" stroke="#7a1645" stroke-width="8"/>
-    <!-- square neckline with lace edge -->
-    <path d="M214 382 L298 382 L295 404 L217 404 Z"
-      fill="#fbf5ff" stroke="#7a1645" stroke-width="4.5"/>
-    <path d="M218 386 L294 386" stroke="#d8c1ea" stroke-width="3" stroke-linecap="round"/>
-    <path d="M218 400 L294 400" stroke="#b697d1" stroke-width="2.5" stroke-linecap="round"/>
-    <!-- cap sleeves -->
-    <path d="M198 388 C176 392 168 408 174 424 C188 432 198 418 204 406 Z"
-      fill="#e7d6f1" stroke="#7a1645" stroke-width="5.5"/>
-    <path d="M314 388 C336 392 344 408 338 424 C324 432 314 418 308 406 Z"
-      fill="#e7d6f1" stroke="#7a1645" stroke-width="5.5"/>
-    <path d="M178 414 Q190 418 198 410 M334 414 Q322 418 314 410"
-      fill="none" stroke="#fff9fd" stroke-width="3" stroke-linecap="round"/>
-    <!-- pearl buttons -->
-    <g filter="url(#glossShadow)" fill="#fff9f0" stroke="#b79a7e" stroke-width="1.2">
-      <circle cx="256" cy="416" r="3.6"/>
-      <circle cx="256" cy="432" r="3.6"/>
-      <circle cx="256" cy="448" r="3.6"/>
-    </g>
-    <!-- waistband -->
-    <path d="M198 452 C226 462 286 462 314 452 L315 464 C286 474 226 474 198 464 Z"
-      fill="#d9c2e9" stroke="#7a1645" stroke-width="4.5"/>
-    <!-- small tulle bow at the back -->
-    <g filter="url(#glossShadow)" transform="translate(256 462)">
-      <path d="M0 0 C-12 -10 -28 -7 -25 2 C-23 9 -10 10 0 4 Z" fill="#c7acdf" stroke="#7a1645" stroke-width="3"/>
-      <path d="M0 0 C12 -10 28 -7 25 2 C23 9 10 10 0 4 Z" fill="#c7acdf" stroke="#7a1645" stroke-width="3"/>
-      <circle cx="0" cy="2" r="4" fill="#8f6caa" stroke="#7a1645" stroke-width="2"/>
-    </g>
-    <!-- lace cuffs -->
-    <path d="M174 422 Q182 430 190 422 M338 422 Q330 430 322 422"
-      fill="none" stroke="#fff9fd" stroke-width="4" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 640" width="512" height="640"><defs><filter id="cloth" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.4" flood-color="#4a3366" flood-opacity="0.26"/></filter>
+<filter id="sheen" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.3"/></filter>
+<filter id="sheenSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+<linearGradient id="lavender" gradientUnits="userSpaceOnUse" x1="0" y1="318" x2="0" y2="384"><stop offset="0" stop-color="#e4d1f3"/><stop offset=".5" stop-color="#d2b8ea"/><stop offset="1" stop-color="#b898d6"/></linearGradient>
+<linearGradient id="lavenderSides" gradientUnits="userSpaceOnUse" x1="200" y1="0" x2="364" y2="0"><stop offset="0" stop-color="#6b4d8f" stop-opacity="0.42"/><stop offset=".5" stop-color="#6b4d8f" stop-opacity="0"/><stop offset="1" stop-color="#6b4d8f" stop-opacity="0.42"/></linearGradient>
+<linearGradient id="bodiceLavender" gradientUnits="userSpaceOnUse" x1="0" y1="286" x2="0" y2="318"><stop offset="0" stop-color="#dcc6ef"/><stop offset="1" stop-color="#c4a6e2"/></linearGradient>
+<linearGradient id="waistband" gradientUnits="userSpaceOnUse" x1="0" y1="314" x2="0" y2="325"><stop offset="0" stop-color="#ab88cb"/><stop offset="1" stop-color="#8a67ab"/></linearGradient>
+<linearGradient id="whiteLace" gradientUnits="userSpaceOnUse" x1="0" y1="285" x2="0" y2="384"><stop offset="0" stop-color="#fffdff"/><stop offset="1" stop-color="#f3ecfa"/></linearGradient>
+<pattern id="trellis" width="10" height="10" patternUnits="userSpaceOnUse" x="277" y="318"><path d="M0 5 L5 0 L10 5 L5 10 Z" fill="none" stroke="#fff" stroke-width=".7" opacity=".6"/><circle cx="5" cy="5" r="1.3" fill="#fff" opacity=".75"/><circle cx="0" cy="0" r=".8" fill="#fff" opacity=".6"/><circle cx="10" cy="0" r=".8" fill="#fff" opacity=".6"/><circle cx="0" cy="10" r=".8" fill="#fff" opacity=".6"/><circle cx="10" cy="10" r=".8" fill="#fff" opacity=".6"/></pattern>
+<clipPath id="midiClip"><path d="M240 318 L324 318 C341.05 327 353 337.5 355 348 C357.56 362.4 365.5 373.6 370 380 Q363.71 384.4 357.43 380 Q351.14 384.4 344.86 380 Q338.57 384.4 332.29 380 Q326 384.4 319.71 380 Q313.43 384.4 307.14 380 Q300.86 384.4 294.57 380 Q288.29 384.4 282 380 Q275.71 384.4 269.43 380 Q263.14 384.4 256.86 380 Q250.57 384.4 244.29 380 Q238 384.4 231.71 380 Q225.43 384.4 219.14 380 Q212.86 384.4 206.57 380 Q200.29 384.4 194 380 C198.5 373.6 206.44 362.4 209 348 C211 337.5 222.95 327 240 318 Z"/></clipPath>
+<radialGradient id="puff" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#f6effc"/><stop offset=".4" stop-color="#e1ccf3"/><stop offset=".8" stop-color="#cbaee8"/><stop offset="1" stop-color="#b394d6"/></radialGradient>
+<radialGradient id="pearl" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#fbf3ea"/><stop offset="1" stop-color="#e0cfc0"/></radialGradient></defs>
+<g transform="matrix(1.3 0 0 1.3 -110.6 53)" filter="url(#cloth)">
+  <path d="M240 318 L324 318 C341.05 327 353 337.5 355 348 C357.56 362.4 365.5 373.6 370 380 Q363.71 384.4 357.43 380 Q351.14 384.4 344.86 380 Q338.57 384.4 332.29 380 Q326 384.4 319.71 380 Q313.43 384.4 307.14 380 Q300.86 384.4 294.57 380 Q288.29 384.4 282 380 Q275.71 384.4 269.43 380 Q263.14 384.4 256.86 380 Q250.57 384.4 244.29 380 Q238 384.4 231.71 380 Q225.43 384.4 219.14 380 Q212.86 384.4 206.57 380 Q200.29 384.4 194 380 C198.5 373.6 206.44 362.4 209 348 C211 337.5 222.95 327 240 318 Z" fill="url(#lavender)"/>
+  <path d="M240 318 L324 318 C341.05 327 353 337.5 355 348 C357.56 362.4 365.5 373.6 370 380 Q363.71 384.4 357.43 380 Q351.14 384.4 344.86 380 Q338.57 384.4 332.29 380 Q326 384.4 319.71 380 Q313.43 384.4 307.14 380 Q300.86 384.4 294.57 380 Q288.29 384.4 282 380 Q275.71 384.4 269.43 380 Q263.14 384.4 256.86 380 Q250.57 384.4 244.29 380 Q238 384.4 231.71 380 Q225.43 384.4 219.14 380 Q212.86 384.4 206.57 380 Q200.29 384.4 194 380 C198.5 373.6 206.44 362.4 209 348 C211 337.5 222.95 327 240 318 Z" fill="url(#trellis)"/>
+  <path d="M240 318 L324 318 C341.05 327 353 337.5 355 348 C357.56 362.4 365.5 373.6 370 380 Q363.71 384.4 357.43 380 Q351.14 384.4 344.86 380 Q338.57 384.4 332.29 380 Q326 384.4 319.71 380 Q313.43 384.4 307.14 380 Q300.86 384.4 294.57 380 Q288.29 384.4 282 380 Q275.71 384.4 269.43 380 Q263.14 384.4 256.86 380 Q250.57 384.4 244.29 380 Q238 384.4 231.71 380 Q225.43 384.4 219.14 380 Q212.86 384.4 206.57 380 Q200.29 384.4 194 380 C198.5 373.6 206.44 362.4 209 348 C211 337.5 222.95 327 240 318 Z" fill="url(#lavenderSides)"/>
+  <path d="M258 326 C250 342 242 358 236 374" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" opacity="0.5" filter="url(#sheenSoft)"/>
+  <path d="M304 326 C309 342 314 356 318 372" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity="0.3" filter="url(#sheenSoft)"/>
+  <g clip-path="url(#midiClip)">
+    <path d="M186 372 H378 V388 H186 Z" fill="url(#whiteLace)" stroke="#cdb6e3" stroke-width=".8"/>
+    <g fill="#bfa2dc"><circle cx="200.29" cy="378" r="1.3"/><circle cx="212.86" cy="378" r="1.3"/><circle cx="225.43" cy="378" r="1.3"/><circle cx="238" cy="378" r="1.3"/><circle cx="250.57" cy="378" r="1.3"/><circle cx="263.14" cy="378" r="1.3"/><circle cx="275.71" cy="378" r="1.3"/><circle cx="288.29" cy="378" r="1.3"/><circle cx="300.86" cy="378" r="1.3"/><circle cx="313.43" cy="378" r="1.3"/><circle cx="326" cy="378" r="1.3"/><circle cx="338.57" cy="378" r="1.3"/><circle cx="351.14" cy="378" r="1.3"/><circle cx="363.71" cy="378" r="1.3"/></g>
   </g>
+  <path d="M370 380 Q363.71 384.4 357.43 380 Q351.14 384.4 344.86 380 Q338.57 384.4 332.29 380 Q326 384.4 319.71 380 Q313.43 384.4 307.14 380 Q300.86 384.4 294.57 380 Q288.29 384.4 282 380 Q275.71 384.4 269.43 380 Q263.14 384.4 256.86 380 Q250.57 384.4 244.29 380 Q238 384.4 231.71 380 Q225.43 384.4 219.14 380 Q212.86 384.4 206.57 380 Q200.29 384.4 194 380" fill="none" stroke="#cdb6e3" stroke-width=".7" stroke-linejoin="round"/>
+  <path d="M247 285 L317 285 L321 318 L243 318 Z" fill="url(#bodiceLavender)"/>
+  <path d="M247 285 L317 285 L321 318 L243 318 Z" fill="url(#trellis)"/>
+  <path d="M247 285 L317 285 L321 318 L243 318 Z" fill="url(#lavenderSides)"/>
+  <path d="M258 293 C255 300 255 307 258 313" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity="0.7" filter="url(#sheenSoft)"/>
+  <circle cx="282" cy="298.5" r="2.7" fill="url(#pearl)"/><circle cx="282" cy="305.5" r="2.7" fill="url(#pearl)"/><circle cx="282" cy="312.5" r="2.7" fill="url(#pearl)"/>
+  <path d="M242 314.5 Q282 318.5 322 314.5 L322.8 321 Q282 325 241.2 321 Z" fill="url(#waistband)"/>
+  <path d="M248 317 Q282 321 316 317" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity="0.55" filter="url(#sheen)"/>
+  <g id="sleeve">
+    <circle cx="231" cy="302" r="20" fill="url(#puff)"/>
+    <path d="M229 284 Q236 295 232 307 M241.5 292 Q247.5 301 243.5 312" fill="none" stroke="#a585c7" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+    <path d="M220 292 Q226.5 285 236.5 286.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.85" filter="url(#sheen)"/>
+    <path d="M239.54 321.18 Q237.44 327.29 232.67 322.93 Q228.66 328 225.62 322.3 Q220.15 325.74 219.17 319.35 Q212.87 320.78 214.07 314.43 Q207.66 313.68 210.9 308.09 Q205.1 305.25 210.02 301.06 Q205.5 296.45 211.53 294.13 L216.17 296.01 A16 16 0 0 0 237.51 316.62 Z" fill="url(#whiteLace)" stroke="#cdb6e3" stroke-width=".8" stroke-linejoin="round"/>
+  </g>
+  <use href="#sleeve" xlink:href="#sleeve" transform="matrix(-1 0 0 1 564 0)"/>
+</g>
 </svg>

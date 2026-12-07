@@ -1,7 +1,8 @@
 // What her outfits are made of, shared by every outfit module so they match:
 // the shadow cloth casts on her and the blurs its sheen is drawn with, satin
 // shading, knit, sleeve caps with their ruffles or ribbing, puff sleeves and
-// collars, skirts with stitched hems, and footwear drawn over her boots.
+// collars, skirts with stitched hems, gowns belling out below her hips,
+// pearls, and footwear drawn over her boots.
 // Outfits are drawn in reference pixels, inside <g transform="${REF}">, as
 // blue-princess.mjs is.
 import { felt } from './felt.mjs';
@@ -179,9 +180,52 @@ export function skirt({ top, waist, hem, flare, hemEdge = (x0, x1, y) => ` L${n(
   return `M${n(left)} ${top} L${n(right)} ${top} C${n(right + 0.48 * flare)} ${n(top + 0.32 * h)} ${n(right + 0.85 * flare)} ${n(top + 0.68 * h)} ${n(right + flare)} ${hem}${hemEdge(left - flare, right + flare, hem)} C${n(left - 0.85 * flare)} ${n(top + 0.68 * h)} ${n(left - 0.48 * flare)} ${n(top + 0.32 * h)} ${n(left)} ${top} Z`;
 }
 
+// Where a gown may start to flare: canvas y 505, where the default dress's
+// skirt is 73 either side of her centre line. Above it a skirt keeps no wider,
+// so her arms show beside it.
+export const HIP = { y: 348, half: 73 };
+
+// A gown's skirt: from her waist at y `top`, `waist` either side of her centre
+// line, out along the default dress's line to HIP, then down and out to a hem
+// at y `hem`, below HIP, `half` either side, belling out most near the hem.
+// `hemEdge` as skirt()'s.
+export function gown({ top, waist, hem, half, hemEdge = (x0, x1, y) => ` L${n(x0)} ${y}` }) {
+  const [h, drop] = [HIP.y - top, hem - HIP.y];
+  // Its right side, a curve to HIP and another on to the hem, meeting smoothly.
+  const right = [
+    [C + waist + 0.55 * (HIP.half - waist), top + 0.3 * h],
+    [C + HIP.half - 2, HIP.y - 0.35 * h],
+    [C + HIP.half, HIP.y],
+    [C + HIP.half + 0.08 * drop, HIP.y + 0.45 * drop],
+    [C + half - 0.3 * (half - HIP.half), hem - 0.2 * drop],
+    [C + half, hem],
+  ];
+  const left = right.map(([x, y]) => [2 * C - x, y]);
+  const curve = (...points) => `C${points.map(pt).join(' ')}`;
+  return `M${pt([C - waist, top])} L${pt([C + waist, top])} ${curve(...right.slice(0, 3))} ${curve(...right.slice(3))}${hemEdge(C - half, C + half, hem)} ${curve(left[4], left[3], left[2])} ${curve(left[1], left[0], [C - waist, top])} Z`;
+}
+
+// A hem of rounded petals, as scallopHem draws scallops: `count` petals, each
+// bulging `depth` below y and a little wider than its share, so they overlap
+// like a flower's.
+export function petalHem(x0, x1, y, depth, count) {
+  const w = (x1 - x0) / count;
+  let d = '';
+  for (let k = 0; k < count; k += 1) {
+    const [from, to] = [x1 - k * w, x1 - (k + 1) * w];
+    d += ` C${n(from + 0.12 * w)} ${n(y + (4 / 3) * depth)} ${n(to - 0.12 * w)} ${n(y + (4 / 3) * depth)} ${n(to)} ${y}`;
+  }
+  return d;
+}
+
 // A running stitch along a path: short dashes of thread.
 export const stitches = (d, color, { width = 1, dash = '2.2 1.8', opacity = 0.85 } = {}) =>
   `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash}" stroke-linecap="round" opacity="${opacity}"/>`;
+
+// A pearl at a point, `r` round, lit from its upper left: a trim, a button.
+// Fill it with pearlShade's gradient, `id`.
+export const pearlShade = (id) => puffShade(id, '0 .6 1', ['#ffffff', '#fbf3ea', '#e0cfc0']);
+export const pearl = ([x, y], r, id = 'pearl') => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="url(#${id})"/>`;
 
 // ---------------------------------------------------------------- footwear
 // Footwear an outfit brings, drawn over her boots in their own outline, and a

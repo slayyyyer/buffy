@@ -10,6 +10,11 @@ import * as rainy from './rainy.mjs';
 import * as overalls from './overalls.mjs';
 import * as cherrySundress from './cherry-sundress.mjs';
 import * as tulipSkirt from './tulip-skirt.mjs';
+import * as pinkPrincess from './pink-princess.mjs';
+import * as rosebudBallgown from './rosebud-ballgown.mjs';
+import * as balletTutu from './ballet-tutu.mjs';
+import * as fairyDress from './fairy-dress.mjs';
+import * as lavenderLace from './lavender-lace.mjs';
 
 export default {
   'blue-princess': bluePrincess,
@@ -22,4 +27,9 @@ export default {
   overalls,
   'cherry-sundress': cherrySundress,
   'tulip-skirt': tulipSkirt,
+  'pink-princess': pinkPrincess,
+  'rosebud-ballgown': rosebudBallgown,
+  'ballet-tutu': balletTutu,
+  'fairy-dress': fairyDress,
+  'lavender-lace': lavenderLace,
 };
