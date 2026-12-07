@@ -208,7 +208,7 @@ test('the art script draws her body, head, idle arms and the blue princess dress
   for (const rel of ['base.svg', 'head.svg', 'poses/idle.svg', 'outfits/blue-princess.svg']) assert.ok(all.has(rel), rel);
 });
 
-// Her everyday outfits, redrawn in felt and satin: Task 10a's five so far.
+// Her everyday outfits, redrawn in felt and satin.
 const EVERYDAY = ['dress', 'cozy', 'hoodie', 'pinafore', 'pajamas'];
 
 test('the art script draws the everyday outfits', async () => {

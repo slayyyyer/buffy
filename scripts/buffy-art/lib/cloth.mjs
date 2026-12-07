@@ -100,9 +100,10 @@ export function scallopHem(x0, x1, y, depth, count) {
 
 // An A-line skirt shaped as the default dress's: from her waist at y `top`,
 // `waist` either side of her centre line, to a hem at y `hem`, `flare` further
-// out each side. It stays about as narrow as her waist above canvas y 505
-// (reference y 348), so her arms show beside it, and flares below. `hemEdge`
-// draws the hem from its right end back to its left one; plain, it is straight.
+// out each side, flaring most near the hem. Keep it no wider than the default
+// dress's above canvas y 505 (reference y 348), so her arms show beside it.
+// `hemEdge` draws the hem from its right end back to its left one; plain, it
+// is straight.
 export function skirt({ top, waist, hem, flare, hemEdge = (x0, x1, y) => ` L${n(x0)} ${y}` }) {
   const [left, right] = [C - waist, C + waist];
   const h = hem - top;
