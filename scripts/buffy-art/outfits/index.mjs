@@ -15,6 +15,10 @@ import * as rosebudBallgown from './rosebud-ballgown.mjs';
 import * as balletTutu from './ballet-tutu.mjs';
 import * as fairyDress from './fairy-dress.mjs';
 import * as lavenderLace from './lavender-lace.mjs';
+import * as starlight from './starlight.mjs';
+import * as pearlParty from './pearl-party.mjs';
+import * as cranberryBowDress from './cranberry-bow-dress.mjs';
+import * as moonlitTulle from './moonlit-tulle.mjs';
 
 export default {
   'blue-princess': bluePrincess,
@@ -32,4 +36,8 @@ export default {
   'ballet-tutu': balletTutu,
   'fairy-dress': fairyDress,
   'lavender-lace': lavenderLace,
+  starlight,
+  'pearl-party': pearlParty,
+  'cranberry-bow-dress': cranberryBowDress,
+  'moonlit-tulle': moonlitTulle,
 };

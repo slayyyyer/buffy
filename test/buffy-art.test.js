@@ -210,13 +210,21 @@ test('the art script draws her body, head, idle arms and the blue princess dress
   for (const rel of ['base.svg', 'head.svg', 'poses/idle.svg', 'outfits/blue-princess.svg']) assert.ok(all.has(rel), rel);
 });
 
-// Her everyday outfits and her gowns, redrawn in felt and satin.
-const EVERYDAY = ['dress', 'cozy', 'hoodie', 'pinafore', 'pajamas', 'rainy', 'overalls', 'cherry-sundress', 'tulip-skirt'];
-const GOWNS = ['pink-princess', 'fairy-dress', 'ballet-tutu', 'rosebud-ballgown', 'lavender-lace'];
+// Her outfits, by id: every one her manifest offers but 'none', which has no
+// drawing. The checks of her outfits below take them from here too, so an
+// outfit added later can't slip past them.
+const OUTFITS = buffy.outfits.filter((id) => id !== 'none');
 
-test('the art script draws the everyday outfits and the gowns', async () => {
-  const all = await drawAll();
-  for (const id of [...EVERYDAY, ...GOWNS]) assert.ok(all.has(`outfits/${id}.svg`), id);
+// An outfit's drawing, by id.
+function outfit(all, id) {
+  const svg = all.get(`outfits/${id}.svg`);
+  assert.ok(svg, `the art script draws no ${id}`);
+  return svg;
+}
+
+test('the art script draws every outfit', async () => {
+  const drawn = [...(await drawAll()).keys()].filter((rel) => rel.startsWith('outfits/'));
+  assert.deepEqual(drawn.sort(), OUTFITS.map((id) => `outfits/${id}.svg`).sort());
 });
 
 // The poses whose arms come out from under her sleeves (Rule 3 of the outfits):
@@ -284,10 +292,8 @@ function shoulderCheck(all) {
 
 test('every outfit caps her shoulders as well as the blue princess dress does', async () => {
   const all = await drawAll();
-  const outfits = [...all.keys()].filter((rel) => rel.startsWith('outfits/')).map((rel) => rel.slice('outfits/'.length, -'.svg'.length));
-  for (const id of ['blue-princess', ...EVERYDAY, ...GOWNS]) assert.ok(outfits.includes(id), `the art script draws no ${id}`);
   const bare = shoulderCheck(all);
-  for (const id of outfits) assert.deepEqual(bare(id, all.get(`outfits/${id}.svg`)), []);
+  for (const id of OUTFITS) assert.deepEqual(bare(id, outfit(all, id)), []);
 });
 
 test('the shoulder check fails an outfit whose sleeves are taken off', async () => {
@@ -363,9 +369,8 @@ function widthCheck(all) {
 
 test('every outfit keeps as narrow as her dresses down to where a skirt may flare', async () => {
   const all = await drawAll();
-  const outfits = [...all.keys()].filter((rel) => rel.startsWith('outfits/')).map((rel) => rel.slice('outfits/'.length, -'.svg'.length));
   const narrow = widthCheck(all);
-  for (const id of outfits) assert.deepEqual(narrow(id, all.get(`outfits/${id}.svg`)), []);
+  for (const id of OUTFITS) assert.deepEqual(narrow(id, outfit(all, id)), []);
 });
 
 test('the width check fails an outfit whose skirt runs wider above where it may flare', async () => {

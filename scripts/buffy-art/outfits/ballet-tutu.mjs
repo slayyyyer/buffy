@@ -4,7 +4,7 @@
 // out from them, and under the plate layers of frills, each a little shorter
 // and a deeper pink than the one over it; puffed tulle cap sleeves; and satin
 // ballet slippers with their ribbons crossed over them.
-import { HIP, bell, clothFilters, down, footwear, gown, puffShade, puffSleeve, scallopHem, sheen, sides } from '../lib/cloth.mjs';
+import { HIP, bell, clothFilters, down, footwear, gown, puffShade, puffSleeve, scallopHem, sheen, sides, waistband } from '../lib/cloth.mjs';
 import { C, MIRROR, REF } from '../lib/geometry.mjs';
 import { n, pt, sparkle, svg } from '../lib/svg.mjs';
 
@@ -102,7 +102,7 @@ const peplumGathers = Array.from({ length: 11 }, (_, k) => {
   return `M${pt([C + s * (PEPLUM.waist - 4), PEPLUM.top + 6])} L${pt([C + s * (PEPLUM.half - 5), PEPLUM.hem - 1])}`;
 }).join(' ');
 const leotard = `M247 285 L317 285 L323 ${WAIST + 4} L241 ${WAIST + 4} Z`;
-const band = `M240 ${WAIST - 3.5} Q${C} ${WAIST + 0.5} 324 ${WAIST - 3.5} L325 ${WAIST + 3} Q${C} ${WAIST + 7} 239 ${WAIST + 3} Z`;
+const band = waistband(WAIST, { half: 42, above: 3.5, below: 3, flare: 1 });
 // The lacing down the leotard's front: eyelets either side of her centre
 // line, and the ribbon crossing between them.
 const EYELETS = [294, 301, 308, 315].map((y) => [C - 6.5, y]);

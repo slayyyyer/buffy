@@ -3,7 +3,7 @@
 // petal's edge catching the light; a boned bodice with a wine satin waistband
 // and a rosebud between two leaves at her waist; and deep rose puff sleeves
 // cupped in pale rose petals.
-import { clothFilters, down, gown, pearl, pearlShade, petalHem, puffShade, puffSleeve, sheen, sides } from '../lib/cloth.mjs';
+import { clothFilters, down, gown, pearl, pearlShade, petalHem, puffShade, puffSleeve, sheen, sides, waistband } from '../lib/cloth.mjs';
 import { C, MIRROR, REF } from '../lib/geometry.mjs';
 import { n, pt, svg } from '../lib/svg.mjs';
 
@@ -33,7 +33,7 @@ const TIERS = [
   };
 });
 const bodice = `M247 285 L317 285 L323 ${WAIST} L241 ${WAIST} Z`;
-const band = `M240 ${WAIST - 4} Q${C} ${WAIST} 324 ${WAIST - 4} L325 ${WAIST + 4} Q${C} ${WAIST + 8.5} 239 ${WAIST + 4} Z`;
+const band = waistband(WAIST, { half: 42, above: 4, below: 4, flare: 1, dip: 4.5 });
 // The boning down the bodice, curving in to her waist.
 const boning = 'M261 290 Q259.5 303 261.5 315 M303 290 Q304.5 303 302.5 315 M282 293 L282 315';
 // The rosebud at her waist: a leaf reaching out to her right (mirrored for her

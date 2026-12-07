@@ -3,7 +3,7 @@
 // with eyelets; a lavender bodice in the same lace, with three pearl buttons
 // down it and a deeper lavender waistband; and puff sleeves with scalloped
 // lace cuffs.
-import { clothFilters, down, gown, pearl, pearlShade, puffShade, puffSleeve, scallopHem, sheen, sides } from '../lib/cloth.mjs';
+import { clothFilters, down, gown, pearl, pearlShade, puffShade, puffSleeve, scallopHem, sheen, sides, waistband } from '../lib/cloth.mjs';
 import { C, MIRROR, REF } from '../lib/geometry.mjs';
 import { n, svg } from '../lib/svg.mjs';
 
@@ -17,7 +17,7 @@ const midi = gown({ top: WAIST, waist: 42, hem: HEM, half: HALF, hemEdge });
 const BAND = 8;
 const eyelets = Array.from({ length: 14 }, (_, k) => [C - HALF + ((k + 0.5) * 2 * HALF) / 14, HEM - 2]);
 const bodice = `M247 285 L317 285 L321 ${WAIST} L243 ${WAIST} Z`;
-const band = `M242 ${WAIST - 3.5} Q${C} ${WAIST + 0.5} 322 ${WAIST - 3.5} L322.8 ${WAIST + 3} Q${C} ${WAIST + 7} 241.2 ${WAIST + 3} Z`;
+const band = waistband(WAIST, { half: 40, above: 3.5, below: 3, flare: 0.8 });
 const BUTTONS = [298.5, 305.5, 312.5].map((y) => [C, y]);
 
 export default function draw() {

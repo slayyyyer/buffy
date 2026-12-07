@@ -2,7 +2,7 @@
 // deeper lavender underskirt, each petal veined down its middle; a lavender
 // bodice with a pink flower between two leaves at its waist; flutter sleeves
 // of lavender chiffon; and fairy sparkles across the petals.
-import { clothFilters, down, frillShade, frillStrap, gown, scallopHem, sheen, sides } from '../lib/cloth.mjs';
+import { clothFilters, down, frillShade, frillStrap, gown, scallopHem, sheen, sides, waistband } from '../lib/cloth.mjs';
 import { C, MIRROR, REF } from '../lib/geometry.mjs';
 import { pt, sparkle, svg } from '../lib/svg.mjs';
 
@@ -42,7 +42,7 @@ const outlines = (petals) => petals.map(({ outline }) => outline).join(' ');
 const veins = (petals) => petals.map(({ vein }) => vein).join(' ');
 
 const bodice = `M247 285 L317 285 L321 ${WAIST + 1} L243 ${WAIST + 1} Z`;
-const band = `M242 ${WAIST - 3} Q${C} ${WAIST + 1} 322 ${WAIST - 3} L322.6 ${WAIST + 2.5} Q${C} ${WAIST + 6.5} 241.4 ${WAIST + 2.5} Z`;
+const band = waistband(WAIST, { half: 40, above: 3, below: 2.5, flare: 0.6 });
 // The flower at her waist: five pink petals round a gold heart, between two
 // leaves.
 const FLOWER = [C, WAIST];

@@ -1,8 +1,8 @@
 // What her outfits are made of, shared by every outfit module so they match:
 // the shadow cloth casts on her and the blurs its sheen is drawn with, satin
 // shading, knit, sleeve caps with their ruffles or ribbing, puff sleeves and
-// collars, skirts with stitched hems, gowns belling out below her hips,
-// pearls, and footwear drawn over her boots.
+// collars, waistbands, skirts with stitched hems, gowns belling out below her
+// hips, pearls, and footwear drawn over her boots.
 // Outfits are drawn in reference pixels, inside <g transform="${REF}">, as
 // blue-princess.mjs is.
 import { felt } from './felt.mjs';
@@ -157,6 +157,15 @@ export function frillStrap({ fill, overlay, shade, shine, back, front }) {
 // is drawn over its top.
 export const collar = (fill, edge) =>
   `<path d="M282 287 C276 298 262 299.5 254.5 295 C250 292.5 250 287.5 252.5 285 L282 285 Z" fill="${fill}" stroke="${edge}" stroke-width=".9" stroke-linejoin="round"/>`;
+
+// ---------------------------------------------------------------- waists
+// A waistband round her waist at y `waist`, `half` either side of her centre
+// line, from `above` over her waist to `below` under it, its lower ends
+// leaning out by `flare`. Both its edges bow down at her front as her waist
+// rounds towards us, through a point 4 below their ends, or `dip` below for
+// its lower edge.
+export const waistband = (waist, { half, above, below, flare, dip = 4 }) =>
+  `M${n(C - half)} ${n(waist - above)} Q${C} ${n(waist - above + 4)} ${n(C + half)} ${n(waist - above)} L${n(C + half + flare)} ${n(waist + below)} Q${C} ${n(waist + below + dip)} ${n(C - half - flare)} ${n(waist + below)} Z`;
 
 // ---------------------------------------------------------------- skirts
 // A scalloped hem: `count` scallops, each bulging `depth` below y, drawn from
