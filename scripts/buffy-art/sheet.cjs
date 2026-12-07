@@ -10,16 +10,24 @@ const { app, BrowserWindow } = require('electron');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const COLUMNS = { faces: 6, icon: 1 };
+// What each option that takes a value expects after it.
+const NEEDS = { '--sheet': 'a sheet name', '--pose': 'a pose name', '--scale': 'a number', '--out': 'a file', '--seconds': 'a number' };
 
 function parseArgs(argv) {
   const args = { sheet: null, pose: null, scale: 1, cache: true, out: null, perf: false, seconds: 10, gpu: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
-    if (arg === '--sheet') args.sheet = argv[++i];
-    else if (arg === '--pose') args.pose = argv[++i];
-    else if (arg === '--scale') args.scale = Number(argv[++i]);
-    else if (arg === '--out') args.out = argv[++i];
-    else if (arg === '--seconds') args.seconds = Number(argv[++i]);
+    // The option's value: the next argument, which must be there and not be another option.
+    const value = () => {
+      const next = argv[++i];
+      if (next === undefined || next.startsWith('--')) throw new Error(`${arg} needs ${NEEDS[arg]} after it`);
+      return next;
+    };
+    if (arg === '--sheet') args.sheet = value();
+    else if (arg === '--pose') args.pose = value();
+    else if (arg === '--scale') args.scale = Number(value());
+    else if (arg === '--out') args.out = value();
+    else if (arg === '--seconds') args.seconds = Number(value());
     else if (arg === '--no-cache') args.cache = false;
     else if (arg === '--perf') args.perf = true;
     else if (arg === '--gpu') args.gpu = true;
@@ -101,7 +109,14 @@ async function run(args) {
   console.log(out);
 }
 
-const cliArgs = parseArgs(process.argv.slice(2));
+let cliArgs;
+try {
+  cliArgs = parseArgs(process.argv.slice(2));
+} catch (error) {
+  // Before anything is drawn, so a mistyped command never writes over a sheet.
+  console.error(error.message);
+  process.exit(1);
+}
 // Perf runs go through the CPU rasteriser so filters and compositing show up in the numbers.
 if (cliArgs.perf && !cliArgs.gpu) app.disableHardwareAcceleration();
 app.commandLine.appendSwitch('force-device-scale-factor', '1');

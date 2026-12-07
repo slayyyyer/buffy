@@ -2,7 +2,7 @@
 // front, puffed knit sleeves and a ribbed hem and cuffs, a little stitched
 // heart, and toffee slippers with fleecy cuffs over her boots. Quiet morning
 // wears it.
-import { cable, clothFilters, down, footwear, knit, onArc, onCurve, rimBand, ribs, sides, stitches } from '../lib/cloth.mjs';
+import { cable, clothFilters, down, footwear, knit, onArc, onCurve, puffShade, rimBand, ribs, sides, stitches } from '../lib/cloth.mjs';
 import { MIRROR, REF } from '../lib/geometry.mjs';
 import { heartPath, n, svg } from '../lib/svg.mjs';
 
@@ -33,7 +33,7 @@ export default function draw() {
       down('oatmeal', 284, 360, '0 .55 1', ['#faefdf', '#efdcc0', '#dcc09c']),
       sides('oatSides', '#b48c62', 211, 0.4),
       down('rib', 340, 360, '0 1', ['#ecd9bd', '#d4b791']),
-      `<radialGradient id="puffKnit" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#fdf6ea"/><stop offset=".55" stop-color="#eedbbf"/><stop offset="1" stop-color="#d5b892"/></radialGradient>`,
+      puffShade('puffKnit', '0 .55 1', ['#fdf6ea', '#eedbbf', '#d5b892']),
     ].join('\n'),
     `
 <g transform="${REF}">

@@ -1,7 +1,7 @@
 // The pajamas: a long mint nightgown sprinkled with tiny stars and a crescent
 // moon, with a cream collar and lace-trimmed yoke, puff sleeves with lace
 // cuffs, and a lace hem; and fluffy cloud slippers over her boots.
-import { clothFilters, down, footwear, puffShade, rimBand, scallopHem, sheen, sides, skirt, stitches, SHOULDER } from '../lib/cloth.mjs';
+import { clothFilters, collar, down, footwear, puffShade, puffSleeve, scallopHem, sheen, sides, skirt, stitches } from '../lib/cloth.mjs';
 import { MIRROR, REF } from '../lib/geometry.mjs';
 import { starPath, svg } from '../lib/svg.mjs';
 
@@ -12,7 +12,6 @@ const gown = skirt({ top: YOKE, waist: 39, hem: HEM, flare: 41, hemEdge: (x0, x1
 const underskirt = skirt({ top: 350, waist: 66, hem: 375, flare: 10, hemEdge: (x0, x1, y) => scallopHem(x0, x1, y, 3.4, 16) });
 const hemStitch = 'M206 364 Q282 369.5 358 364';
 const yoke = 'M247 285 L317 285 L321 308 L243 308 Z';
-const collar = 'M282 287 C276 298 262 299.5 254.5 295 C250 292.5 250 287.5 252.5 285 L282 285 Z';
 // Tiny stars across the gown, [x, y, size].
 const STARS = [[262, 316, 3.2], [303, 318, 2.8], [247, 331, 2.6], [284, 329, 3.4], [321, 333, 2.8], [232, 348, 3], [266, 345, 2.6], [302, 349, 3.2], [337, 352, 2.6], [251, 361, 2.4], [318, 362, 2.4]];
 const moon = 'M226 357 C220 354 219 346 224 341.5 C221.5 347 224 353.5 230 355.5 C229 356.8 227.6 357.3 226 357 Z';
@@ -57,15 +56,12 @@ export default function draw() {
     <path d="M243 307.5 Q282 311 321 307.5" fill="none" stroke="#fffdf7" stroke-width="3.2" stroke-linecap="round"/>
     ${stitches('M243.5 304.5 Q282 308 320.5 304.5', '#7fbfa2', { width: 0.9 })}
     <g id="collar">
-      <path d="${collar}" fill="#fffef8" stroke="#a9cdb9" stroke-width=".9" stroke-linejoin="round"/>
+      ${collar('#fffef8', '#a9cdb9')}
     </g>
     <use href="#collar" xlink:href="#collar" transform="${MIRROR}"/>
     <circle cx="282" cy="300" r="2.3" fill="url(#pearl)" stroke="#bcd8c9" stroke-width=".5"/>
     <g id="sleeve">
-      <circle cx="${SHOULDER.centre[0]}" cy="${SHOULDER.centre[1]}" r="${SHOULDER.r}" fill="url(#puff)"/>
-      <path d="M229 284 Q236 295 232 307 M241.5 292 Q247.5 301 243.5 312" fill="none" stroke="#7fbfa2" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
-      ${sheen('M220 292 Q226.5 285 236.5 286.5', { width: 3, opacity: 0.85 })}
-      <path d="${rimBand(SHOULDER.centre, { from: 66, to: 202, inner: 16, outer: 21, bumps: 6, depth: 1.8 })}" fill="#fffef8" stroke="#bcd8c9" stroke-width=".8" stroke-linejoin="round"/>
+      ${puffSleeve({ fill: 'url(#puff)', fold: '#7fbfa2', shine: 0.85, cuff: { bumps: 6, depth: 1.8, fill: '#fffef8', edge: '#bcd8c9' } }).join('\n      ')}
     </g>
     <use href="#sleeve" xlink:href="#sleeve" transform="${MIRROR}"/>
   </g>

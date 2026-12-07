@@ -6,7 +6,7 @@
 <linearGradient id="blouse" gradientUnits="userSpaceOnUse" x1="0" y1="284" x2="0" y2="322"><stop offset="0" stop-color="#fffcf5"/><stop offset=".6" stop-color="#f9edda"/><stop offset="1" stop-color="#ead5b4"/></linearGradient>
 <radialGradient id="puff" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#fbf1e1"/><stop offset=".8" stop-color="#ecd7b6"/><stop offset="1" stop-color="#dcc099"/></radialGradient>
 <linearGradient id="lace" gradientUnits="userSpaceOnUse" x1="0" y1="345" x2="0" y2="366"><stop offset="0" stop-color="#fffefb"/><stop offset="1" stop-color="#f3e8d8"/></linearGradient>
-<linearGradient id="heartGold" gradientUnits="userSpaceOnUse" x1="0" y1="292" x2="0" y2="300"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d9a32e"/></linearGradient>
+<linearGradient id="heartGold" gradientUnits="userSpaceOnUse" x1="0" y1="301" x2="0" y2="308"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d9a32e"/></linearGradient>
 <linearGradient id="strawberry" gradientUnits="userSpaceOnUse" x1="0" y1="332" x2="0" y2="353"><stop offset="0" stop-color="#f2617e"/><stop offset="1" stop-color="#c22e50"/></linearGradient></defs>
 <g transform="matrix(1.3 0 0 1.3 -110.6 53)" filter="url(#cloth)">
   <path d="M224 340 L340 340 C348.16 347.2 354.45 355.3 357 362.5 Q351.23 366.5 345.46 362.5 Q339.69 366.5 333.92 362.5 Q328.15 366.5 322.38 362.5 Q316.62 366.5 310.85 362.5 Q305.08 366.5 299.31 362.5 Q293.54 366.5 287.77 362.5 Q282 366.5 276.23 362.5 Q270.46 366.5 264.69 362.5 Q258.92 366.5 253.15 362.5 Q247.38 366.5 241.62 362.5 Q235.85 366.5 230.08 362.5 Q224.31 366.5 218.54 362.5 Q212.77 366.5 207 362.5 C209.55 355.3 215.84 347.2 224 340 Z" fill="url(#lace)"/>
@@ -21,15 +21,15 @@
   <path d="M313 340 L313.4 341 M317 344 L317.4 345 M321 340 L321.4 341 M315 348 L315.4 349 M319 348 L319.4 349" fill="none" stroke="#ffe7a8" stroke-width="1.3" stroke-linecap="round"/>
   <path d="M317 333.5 L313 330.5 L315.5 334 L311.5 334.5 L316 335.5 L317 338 L318 335.5 L322.5 334.5 L318.5 334 L321 330.5 Z" fill="#7cbf6e" stroke="#4f9a4c" stroke-width=".5" stroke-linejoin="round"/>
   <path d="M247 285 L317 285 L322 316 L242 316 Z" fill="url(#blouse)"/>
+  <path d="M257 300 L307 300 L311 318 L253 318 Z" fill="url(#berry)"/>
+  <path d="M257 300 L307 300 L311 318 L253 318 Z" fill="url(#berrySides)"/>
+  <path d="M261 304 C260 308 260 312 261 315" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity="0.6" filter="url(#sheenSoft)"/>
+  <path d="M259.5 303 L304.5 303 L308 315 L256 315 Z" fill="none" stroke="#fff0f3" stroke-width="0.9" stroke-dasharray="2.2 1.8" stroke-linecap="round" opacity="0.85"/>
+  <path d="M241 316.5 Q282 320.5 323 316.5" fill="none" stroke="#c45876" stroke-width="3" stroke-linecap="round"/>
   <g id="collar">
     <path d="M282 287 C276 298 262 299.5 254.5 295 C250 292.5 250 287.5 252.5 285 L282 285 Z" fill="#fffefa" stroke="#dcc092" stroke-width=".9" stroke-linejoin="round"/>
   </g>
   <use href="#collar" xlink:href="#collar" transform="matrix(-1 0 0 1 564 0)"/>
-  <path d="M256 292 L308 292 L311 318 L253 318 Z" fill="url(#berry)"/>
-  <path d="M256 292 L308 292 L311 318 L253 318 Z" fill="url(#berrySides)"/>
-  <path d="M261 297 C259 304 259 310 261 315" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity="0.6" filter="url(#sheenSoft)"/>
-  <path d="M258.5 295 L305.5 295 L308 315 L256 315 Z" fill="none" stroke="#fff0f3" stroke-width="0.9" stroke-dasharray="2.2 1.8" stroke-linecap="round" opacity="0.85"/>
-  <path d="M241 316.5 Q282 320.5 323 316.5" fill="none" stroke="#c45876" stroke-width="3" stroke-linecap="round"/>
   <g id="sleeve">
     <circle cx="231" cy="302" r="20" fill="url(#puff)"/>
     <path d="M229 284 Q236 295 232 307 M241.5 292 Q247.5 301 243.5 312" fill="none" stroke="#cfb084" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
@@ -38,7 +38,7 @@
   </g>
   <use href="#sleeve" xlink:href="#sleeve" transform="matrix(-1 0 0 1 564 0)"/>
   <g id="button">
-    <path d="M259.5 299.3 C258.73 298.57 256.3 297.17 256.3 295.55 C256.3 294.15 257.64 293.48 258.6 293.7 C259.12 293.81 259.5 294.2 259.5 294.71 C259.5 294.2 259.88 293.81 260.4 293.7 C261.36 293.48 262.7 294.15 262.7 295.55 C262.7 297.17 260.27 298.57 259.5 299.3 Z" fill="url(#heartGold)" stroke="#b07a1c" stroke-width=".6"/>
+    <path d="M261.5 307.3 C260.73 306.57 258.3 305.17 258.3 303.55 C258.3 302.15 259.64 301.48 260.6 301.7 C261.12 301.81 261.5 302.2 261.5 302.71 C261.5 302.2 261.88 301.81 262.4 301.7 C263.36 301.48 264.7 302.15 264.7 303.55 C264.7 305.17 262.27 306.57 261.5 307.3 Z" fill="url(#heartGold)" stroke="#b07a1c" stroke-width=".6"/>
   </g>
   <use href="#button" xlink:href="#button" transform="matrix(-1 0 0 1 564 0)"/>
 </g>

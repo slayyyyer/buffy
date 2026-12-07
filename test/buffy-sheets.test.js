@@ -1,12 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import electronPath from 'electron';
 
 import { loadClassic } from './helpers/classic.js';
 import { SHEET_NAMES, sheetCells } from '../scripts/buffy-art/sheets.mjs';
 
 const require = createRequire(import.meta.url);
 const catalog = require('../overlay/catalog.cjs');
+const RUNNER = fileURLToPath(new URL('../scripts/buffy-art/sheet.cjs', import.meta.url));
 
 const { BUFFY_MANIFEST: manifest } = loadClassic(new URL('../overlay/characters/manifest.js', import.meta.url));
 const buffy = manifest.characters.find((c) => c.id === 'buffy');
@@ -35,6 +43,23 @@ test('the outfits sheet can dress every outfit over one pose', () => {
   // With no pose she stands idle.
   for (const { options } of sheetCells('outfits', { manifest })) assert.deepEqual([options.state, options.poseOverride], ['idle', undefined]);
   assert.throws(() => sheetCells('outfits', { manifest, pose: 'cartwheel' }), /cartwheel/);
+});
+
+test('the sheet runner stops with a message when --pose has no pose after it', async () => {
+  // A trailing --pose was once ignored, and the idle sheet drawn over outfits.png.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-sheet-'));
+  try {
+    for (const tail of [['--pose'], ['--pose', '--scale', '2']]) {
+      const out = path.join(dir, 'outfits.png');
+      const argv = [RUNNER, '--sheet', 'outfits', '--out', out, ...tail];
+      const run = await promisify(execFile)(electronPath, argv).then(() => ({ code: 0, stderr: '' }), (error) => error);
+      assert.equal(run.code, 1, `${tail.join(' ')}: the runner did not fail`);
+      assert.match(run.stderr, /--pose needs a pose name/, tail.join(' '));
+      assert.ok(!fs.existsSync(out), `${tail.join(' ')}: the runner drew a sheet`);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('the accessories sheet shows every accessory', () => {

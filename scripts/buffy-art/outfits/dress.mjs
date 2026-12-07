@@ -2,7 +2,7 @@
 // shoulders, a Peter Pan collar and two pearl buttons, a plum satin sash tied in
 // one small bow, and a pleated skirt of cloud scallops, stitched along its hem,
 // over a lace petticoat. Primrose wears it.
-import { clothFilters, down, rimBand, scallopHem, sheen, sides, skirt, stitches } from '../lib/cloth.mjs';
+import { clothFilters, collar, down, rimBand, scallopHem, sheen, sides, skirt, stitches } from '../lib/cloth.mjs';
 import { MIRROR, REF } from '../lib/geometry.mjs';
 import { n, stops, svg } from '../lib/svg.mjs';
 
@@ -23,7 +23,6 @@ const bodice = 'M247 285 L317 285 L323 317 L241 317 Z';
 const FRILL = [248, 300];
 const frillBack = rimBand(FRILL, { from: 118, to: 250, inner: 5, outer: 34, bumps: 5, depth: 3.4 });
 const frillFront = rimBand(FRILL, { from: 128, to: 250, inner: 4, outer: 23, bumps: 4, depth: 2.6 });
-const collar = 'M282 287 C276 299 262 300.5 254 296 C249.5 293.5 249.5 288 252 285 L282 285 Z';
 const sash = 'M240.5 312.5 Q282 317 323.5 312.5 L324.5 321 Q282 326 239.5 321 Z';
 const bowLoop = 'M282 318 C278.5 312 269 311 268.5 317 C268 323 278 323.5 282 318 Z';
 const bowTail = 'M281 319.5 L276.5 329.5 L280.5 328 L282.5 320 Z';
@@ -62,7 +61,7 @@ export default function draw() {
   </g>
   <use href="#frill" xlink:href="#frill" transform="${MIRROR}"/>
   <g id="collar">
-    <path d="${collar}" fill="#fffefa" stroke="#d6b88a" stroke-width=".9" stroke-linejoin="round"/>
+    ${collar('#fffefa', '#d6b88a')}
   </g>
   <use href="#collar" xlink:href="#collar" transform="${MIRROR}"/>
   <circle cx="282" cy="301" r="2.7" fill="url(#pearl)" stroke="#d3bc9c" stroke-width=".6"/>

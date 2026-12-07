@@ -22,6 +22,8 @@ const cuffRibs = ribs(onArc(SLEEVE, cuff.inner, cuff.from, cuff.to), onArc(SLEEV
 const hoodRim = 'M238 287 C250 312 314 312 326 287';
 const hood = `${hoodRim} L328 280 L236 280 Z`;
 // The kangaroo pocket across her tummy, its openings slanting in at the sides.
+// A step darker than the body, and darkest just under its top seam, so it
+// reads as a patch sewn on.
 const pocket = 'M249 322 L315 322 C320 330 325 337 330 344 L234 344 C239 337 244 330 249 322 Z';
 const pocketOpen = 'M249 322 C246 331 241 338 234 344';
 const cord = (x) => `M${x} 305.5 C${x - 1.5} 310 ${x + 1.5} 314 ${x} 318.5`;
@@ -35,6 +37,7 @@ export default function draw() {
       down('lavender', 284, 366, '0 .55 1', ['#f4edfd', '#e1d2f4', '#c9b3e8']),
       sides('lavSides', '#8d72c4', 208, 0.42),
       down('lavRib', 340, 368, '0 1', ['#dccbf1', '#bea5e1']),
+      down('pocket', 322, 344, '0 .25 1', ['#c0a8e5', '#d0bced', '#bfa6e2']),
       down('lining', 286, 306, '0 1', ['#9479c6', '#b8a0de']),
       down('rimFleece', 290, 310, '0 1', ['#faf6ff', '#e4d7f6']),
       `<radialGradient id="slouch" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#f7f2fe"/><stop offset=".55" stop-color="#e2d4f5"/><stop offset="1" stop-color="#c3aae4"/></radialGradient>`,
@@ -48,7 +51,8 @@ export default function draw() {
     <path d="${hood}" fill="url(#lining)"/>
     <path d="${hoodRim}" fill="none" stroke="#9479c6" stroke-width="7.5" stroke-linecap="round" opacity=".45" transform="translate(0 1.6)"/>
     <path d="${hoodRim}" fill="none" stroke="url(#rimFleece)" stroke-width="7" stroke-linecap="round"/>
-    <path d="${pocket}" fill="url(#lavRib)"/>
+    <path d="${pocket}" fill="url(#pocket)"/>
+    <path d="${pocket}" fill="url(#lavSides)"/>
     <path d="${pocketOpen}" fill="none" stroke="#a88ed4" stroke-width="1.6" stroke-linecap="round"/>
     <path d="${pocketOpen}" transform="${MIRROR}" fill="none" stroke="#a88ed4" stroke-width="1.6" stroke-linecap="round"/>
     <path d="${hem}" fill="url(#lavRib)"/>

@@ -24,6 +24,7 @@
 <linearGradient id="lavender" gradientUnits="userSpaceOnUse" x1="0" y1="284" x2="0" y2="366"><stop offset="0" stop-color="#f4edfd"/><stop offset=".55" stop-color="#e1d2f4"/><stop offset="1" stop-color="#c9b3e8"/></linearGradient>
 <linearGradient id="lavSides" gradientUnits="userSpaceOnUse" x1="208" y1="0" x2="356" y2="0"><stop offset="0" stop-color="#8d72c4" stop-opacity="0.42"/><stop offset=".5" stop-color="#8d72c4" stop-opacity="0"/><stop offset="1" stop-color="#8d72c4" stop-opacity="0.42"/></linearGradient>
 <linearGradient id="lavRib" gradientUnits="userSpaceOnUse" x1="0" y1="340" x2="0" y2="368"><stop offset="0" stop-color="#dccbf1"/><stop offset="1" stop-color="#bea5e1"/></linearGradient>
+<linearGradient id="pocket" gradientUnits="userSpaceOnUse" x1="0" y1="322" x2="0" y2="344"><stop offset="0" stop-color="#c0a8e5"/><stop offset=".25" stop-color="#d0bced"/><stop offset="1" stop-color="#bfa6e2"/></linearGradient>
 <linearGradient id="lining" gradientUnits="userSpaceOnUse" x1="0" y1="286" x2="0" y2="306"><stop offset="0" stop-color="#9479c6"/><stop offset="1" stop-color="#b8a0de"/></linearGradient>
 <linearGradient id="rimFleece" gradientUnits="userSpaceOnUse" x1="0" y1="290" x2="0" y2="310"><stop offset="0" stop-color="#faf6ff"/><stop offset="1" stop-color="#e4d7f6"/></linearGradient>
 <radialGradient id="slouch" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#f7f2fe"/><stop offset=".55" stop-color="#e2d4f5"/><stop offset="1" stop-color="#c3aae4"/></radialGradient>
@@ -35,7 +36,8 @@
     <path d="M238 287 C250 312 314 312 326 287 L328 280 L236 280 Z" fill="url(#lining)"/>
     <path d="M238 287 C250 312 314 312 326 287" fill="none" stroke="#9479c6" stroke-width="7.5" stroke-linecap="round" opacity=".45" transform="translate(0 1.6)"/>
     <path d="M238 287 C250 312 314 312 326 287" fill="none" stroke="url(#rimFleece)" stroke-width="7" stroke-linecap="round"/>
-    <path d="M249 322 L315 322 C320 330 325 337 330 344 L234 344 C239 337 244 330 249 322 Z" fill="url(#lavRib)"/>
+    <path d="M249 322 L315 322 C320 330 325 337 330 344 L234 344 C239 337 244 330 249 322 Z" fill="url(#pocket)"/>
+    <path d="M249 322 L315 322 C320 330 325 337 330 344 L234 344 C239 337 244 330 249 322 Z" fill="url(#lavSides)"/>
     <path d="M249 322 C246 331 241 338 234 344" fill="none" stroke="#a88ed4" stroke-width="1.6" stroke-linecap="round"/>
     <path d="M249 322 C246 331 241 338 234 344" transform="matrix(-1 0 0 1 564 0)" fill="none" stroke="#a88ed4" stroke-width="1.6" stroke-linecap="round"/>
     <path d="M209 347 Q282 351.5 355 347 L352.5 362.5 Q282 367 211.5 362.5 Z" fill="url(#lavRib)"/>

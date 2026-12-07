@@ -29,7 +29,7 @@
   </g>
   <use href="#frill" xlink:href="#frill" transform="matrix(-1 0 0 1 564 0)"/>
   <g id="collar">
-    <path d="M282 287 C276 299 262 300.5 254 296 C249.5 293.5 249.5 288 252 285 L282 285 Z" fill="#fffefa" stroke="#d6b88a" stroke-width=".9" stroke-linejoin="round"/>
+    <path d="M282 287 C276 298 262 299.5 254.5 295 C250 292.5 250 287.5 252.5 285 L282 285 Z" fill="#fffefa" stroke="#d6b88a" stroke-width=".9" stroke-linejoin="round"/>
   </g>
   <use href="#collar" xlink:href="#collar" transform="matrix(-1 0 0 1 564 0)"/>
   <circle cx="282" cy="301" r="2.7" fill="url(#pearl)" stroke="#d3bc9c" stroke-width=".6"/>

@@ -1,8 +1,9 @@
 // What her outfits are made of, shared by every outfit module so they match:
 // the shadow cloth casts on her and the blurs its sheen is drawn with, satin
-// shading, knit, sleeve caps with their ruffles or ribbing, skirts with
-// stitched hems, and footwear drawn over her boots. Outfits are drawn in
-// reference pixels, inside <g transform="${REF}">, as blue-princess.mjs is.
+// shading, knit, sleeve caps with their ruffles or ribbing, puff sleeves and
+// collars, skirts with stitched hems, and footwear drawn over her boots.
+// Outfits are drawn in reference pixels, inside <g transform="${REF}">, as
+// blue-princess.mjs is.
 import { felt } from './felt.mjs';
 import { blurFilter, n, pt, stops } from './svg.mjs';
 import { BOOT, C, MIRROR } from './geometry.mjs';
@@ -87,6 +88,33 @@ export function rimBand(centre, { from, to, inner, outer, bumps = 0, depth = 0 }
   } else d += ` A${n(outer)} ${n(outer)} 0 ${large} 1 ${pt(polar(centre, outer, to))}`;
   return `${d} L${pt(polar(centre, inner, to))} A${n(inner)} ${n(inner)} 0 ${large} 0 ${pt(polar(centre, inner, from))} Z`;
 }
+
+// A puff sleeve over her left shoulder, made as blue-princess's is: a round
+// puff in `fill` (a puffShade gradient), two folds gathered down it in `fold`,
+// a sheen across its top as bright as `shine`, and a `cuff` round its lower
+// rim where her arm comes out: rimBand's options (blue-princess's span and
+// radii unless given) with its `fill` and `edge`. The folds, sheen and cuff
+// sit on the puff as blue-princess's sit on SHOULDER, grown or shrunk with it.
+// Its parts, in drawing order, for a <g> to hold; mirror the <g> for the right
+// sleeve.
+export function puffSleeve({ fill, fold, shine = 0.85, cuff, centre = SHOULDER.centre, r = SHOULDER.r }) {
+  const grow = r / SHOULDER.r;
+  const at = (dx, dy) => pt([centre[0] + dx * grow, centre[1] + dy * grow]);
+  const { fill: cuffFill, edge, ...band } = cuff;
+  return [
+    `<circle cx="${n(centre[0])}" cy="${n(centre[1])}" r="${n(r)}" fill="${fill}"/>`,
+    `<path d="M${at(-2, -18)} Q${at(5, -7)} ${at(1, 5)} M${at(10.5, -10)} Q${at(16.5, -1)} ${at(12.5, 10)}" fill="none" stroke="${fold}" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>`,
+    sheen(`M${at(-11, -10)} Q${at(-4.5, -17)} ${at(5.5, -15.5)}`, { width: 3, opacity: shine }),
+    `<path d="${rimBand(centre, { from: 66, to: 202, inner: 16 * grow, outer: 21 * grow, ...band })}" fill="${cuffFill}" stroke="${edge}" stroke-width=".8" stroke-linejoin="round"/>`,
+  ];
+}
+
+// ---------------------------------------------------------------- collars
+// A Peter Pan collar's left half, rounding out from her centre line under her
+// chin, in `fill` with a fine `edge`; mirror it for the right half. Her head
+// is drawn over its top.
+export const collar = (fill, edge) =>
+  `<path d="M282 287 C276 298 262 299.5 254.5 295 C250 292.5 250 287.5 252.5 285 L282 285 Z" fill="${fill}" stroke="${edge}" stroke-width=".9" stroke-linejoin="round"/>`;
 
 // ---------------------------------------------------------------- skirts
 // A scalloped hem: `count` scallops, each bulging `depth` below y, drawn from
