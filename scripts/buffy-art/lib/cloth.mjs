@@ -1,8 +1,8 @@
 // What her outfits are made of, shared by every outfit module so they match:
 // the shadow cloth casts on her and the blurs its sheen is drawn with, satin
-// shading, knit, sleeve caps with their ruffles or ribbing, puff sleeves and
-// collars, waistbands, skirts with stitched hems, gowns belling out below her
-// hips, pearls, and footwear drawn over her boots.
+// shading, knit, sleeve caps with their ruffles or ribbing, puff sleeves,
+// bodices and collars, waistbands, skirts with stitched hems, gowns belling
+// out below her hips, pearls, and footwear drawn over her boots.
 // Outfits are drawn in reference pixels, inside <g transform="${REF}">, as
 // blue-princess.mjs is.
 import { felt } from './felt.mjs';
@@ -150,6 +150,13 @@ export function frillStrap({ fill, overlay, shade, shine, back, front }) {
     sheen(`M${at(-12, -16)} Q${at(-23, -12)} ${at(-27, -1)}`, { width: 2.6, opacity: shine }),
   ];
 }
+
+// ---------------------------------------------------------------- bodices
+// A bodice cut straight across under her chin, from x 247 to 317 at y 285,
+// where her head is drawn over it, down to her waist at y `waist`, `half`
+// either side of her centre line there.
+export const straightBodice = (waist, half) =>
+  `M247 285 L317 285 L${n(C + half)} ${n(waist)} L${n(C - half)} ${n(waist)} Z`;
 
 // ---------------------------------------------------------------- collars
 // A Peter Pan collar's left half, rounding out from her centre line under her

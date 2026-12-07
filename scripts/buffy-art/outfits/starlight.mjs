@@ -3,7 +3,7 @@
 // scalloped edge, and the night sky of it scattered with tiny gold stars that
 // glow; a plum bodice, a gold sash clasped with a gold star, and plum satin
 // puff sleeves with gold-edged ruffles. Night garden wears it.
-import { clothFilters, down, gown, puffShade, puffSleeve, scallopHem, sheen, sides, waistband } from '../lib/cloth.mjs';
+import { clothFilters, down, gown, puffShade, puffSleeve, scallopHem, sheen, sides, straightBodice, waistband } from '../lib/cloth.mjs';
 import { C, MIRROR, REF } from '../lib/geometry.mjs';
 import { sparkle, starPath, svg } from '../lib/svg.mjs';
 
@@ -17,7 +17,7 @@ const hemLine = `M${C + HALF} ${HEM}${hemEdge(C - HALF, C + HALF, HEM)}`;
 const VEIL = { hem: 373, half: 84 };
 const veilEdge = (x0, x1, y) => scallopHem(x0, x1, y, 4.5, 8);
 const veil = gown({ top: WAIST, waist: 42, hem: VEIL.hem, half: VEIL.half, hemEdge: veilEdge });
-const bodice = `M247 285 L317 285 L322 ${WAIST} L242 ${WAIST} Z`;
+const bodice = straightBodice(WAIST, 40);
 const sash = waistband(WAIST, { half: 41, above: 4, below: 3.5, flare: 0.6 });
 // The gold star clasping the sash at her front.
 const clasp = starPath(C, WAIST + 0.5, 7.4, { inset: 0.48, round: 1.3 });

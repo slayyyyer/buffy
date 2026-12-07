@@ -4,7 +4,7 @@
 // waist; tiny gold moons drift over the tulle with a twinkle here and there;
 // a midnight bodice with a tiny gold moon at its heart and a gold waistband;
 // and puffed tulle sleeves.
-import { clothFilters, down, gown, puffShade, puffSleeve, scallopHem, sheen, sides, waistband } from '../lib/cloth.mjs';
+import { clothFilters, down, gown, puffShade, puffSleeve, scallopHem, sheen, sides, straightBodice, waistband } from '../lib/cloth.mjs';
 import { C, MIRROR, REF } from '../lib/geometry.mjs';
 import { n, pt, sparkle, svg } from '../lib/svg.mjs';
 
@@ -21,7 +21,7 @@ const TIERS = [
   const edge = (x0, x1, y) => scallopHem(x0, x1, y, 3, count);
   return { outline: gown({ top: WAIST, waist: 42, hem, half, hemEdge: edge }), rim: `M${C + half} ${hem}${edge(C - half, C + half, hem)}` };
 });
-const bodice = `M247 285 L317 285 L321 ${WAIST} L243 ${WAIST} Z`;
+const bodice = straightBodice(WAIST, 39);
 const band = waistband(WAIST, { half: 40, above: 3, below: 3, flare: 0.6 });
 
 // A crescent moon `r` round at (x, y), opening towards `deg` (clockwise from

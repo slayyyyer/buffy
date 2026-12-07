@@ -3,7 +3,7 @@
 // Pan collar and two ivory buttons; a deeper cranberry waistband tied at her
 // front in a big ivory satin bow, its tails falling over the skirt; and
 // cranberry puff sleeves with ivory cuffs.
-import { clothFilters, collar, down, gown, puffShade, puffSleeve, sheen, sides, stitches, waistband } from '../lib/cloth.mjs';
+import { clothFilters, collar, down, gown, puffShade, puffSleeve, sheen, sides, stitches, straightBodice, waistband } from '../lib/cloth.mjs';
 import { C, MIRROR, REF } from '../lib/geometry.mjs';
 import { n, svg } from '../lib/svg.mjs';
 
@@ -17,7 +17,7 @@ const BAND = 7;
 // a light on the ridge beside it. `s` runs from her left (-1) to her right.
 const PLEATS = [-0.72, -0.43, -0.14, 0.14, 0.43, 0.72];
 const pleat = (s, dx = 0) => `M${n(C + s * 36 + dx)} ${WAIST + 5} L${n(C + s * (HALF - 9) + dx * 1.5)} ${HEM - BAND}`;
-const bodice = `M247 285 L317 285 L322 ${WAIST} L242 ${WAIST} Z`;
+const bodice = straightBodice(WAIST, 40);
 const band = waistband(WAIST, { half: 41, above: 4, below: 4, flare: 1 });
 const BUTTONS = [[C, 299.5], [C, 306]];
 // The sleeves' cuffs are plain ivory bands, reaching as far past the puff as
