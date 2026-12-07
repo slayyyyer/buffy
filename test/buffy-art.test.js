@@ -18,6 +18,7 @@ import {
   IDLE_ARM,
   IDLE_HANDS,
   MIRROR,
+  PAST_FUZZ,
   PIXEL_GRID,
   RAISED_ARM,
   REF,
@@ -209,11 +210,72 @@ test('the art script draws her body, head, idle arms and the blue princess dress
 });
 
 // Her everyday outfits, redrawn in felt and satin.
-const EVERYDAY = ['dress', 'cozy', 'hoodie', 'pinafore', 'pajamas'];
+const EVERYDAY = ['dress', 'cozy', 'hoodie', 'pinafore', 'pajamas', 'rainy', 'overalls', 'cherry-sundress', 'tulip-skirt'];
 
 test('the art script draws the everyday outfits', async () => {
   const all = await drawAll();
   for (const id of EVERYDAY) assert.ok(all.has(`outfits/${id}.svg`), id);
+});
+
+// The poses whose arms come out from under her sleeves (Rule 3 of the outfits):
+// in each, no outfit may leave the round end of an arm showing beside the bodice
+// as a ball.
+const CAPPED = ['idle', 'wave', 'flustered', 'waiting', 'typingLeft', 'typingRight'];
+// An outfit whose style truly can't cap her shoulders as the blue princess
+// dress does, by id: how many more canvas units of an arm's end it may leave
+// showing, and why. None needs one yet.
+const UNCAPPED = {};
+
+// Whether a drawing paints a point. A drawing has hundreds of shapes and a
+// point lies in few of them, so each shape's box is tried first.
+function painter(svg) {
+  const boxed = shapesIn(svg).map((shape) => {
+    const points = shape.outlines.flat();
+    const [xs, ys] = [points.map(({ x }) => x), points.map(({ y }) => y)];
+    return { shape, left: Math.min(...xs) - shape.half, right: Math.max(...xs) + shape.half, top: Math.min(...ys) - shape.half, bottom: Math.max(...ys) + shape.half };
+  });
+  return (p) => boxed.some(({ shape, left, right, top, bottom }) => p.x >= left && p.x <= right && p.y >= top && p.y <= bottom && covers(shape, p));
+}
+
+// How much of the round end at an arm's shoulder shows, in canvas units along
+// its edge, sampled a degree at a time just inside the arm's outline, where
+// none of the drawings painted over the arm covers it. Only the middle of the
+// round end counts, 60° either side of the way away from the hand: past that,
+// the half circle turns into the arm's sides, which a skirt leaves in sight.
+function showing({ shoulder, hand, r }, over) {
+  const away = Math.atan2(shoulder.y - hand.y, shoulder.x - hand.x);
+  const edge = r - 1.5;
+  let degrees = 0;
+  for (let deg = -59.5; deg < 60; deg += 1) {
+    const turn = away + (deg * Math.PI) / 180;
+    const p = { x: shoulder.x + edge * Math.cos(turn), y: shoulder.y + edge * Math.sin(turn) };
+    if (!over.some((paints) => paints(p))) degrees += 1;
+  }
+  return (degrees * edge * Math.PI) / 180;
+}
+
+test('every outfit caps her shoulders as well as the blue princess dress does', async () => {
+  const all = await drawAll();
+  const outfits = [...all.keys()].filter((rel) => rel.startsWith('outfits/')).map((rel) => rel.slice('outfits/'.length, -'.svg'.length));
+  for (const id of ['blue-princess', ...EVERYDAY]) assert.ok(outfits.includes(id), `the art script draws no ${id}`);
+  // Her head is drawn over every outfit, so it covers an arm's end too.
+  const head = painter(all.get('head.svg'));
+  const paints = Object.fromEntries(outfits.map((id) => [id, painter(all.get(`outfits/${id}.svg`))]));
+  // The blue princess dress is the floor. A sleeve's edge may land as far
+  // again as her felt's fuzz reaches, too little to read as a ball.
+  const slack = PAST_FUZZ * SCALE;
+  for (const name of CAPPED) {
+    const arms = armsOf(all, name);
+    assert.equal(arms.length, 2, `${name} draws her two arms`);
+    for (const arm of arms) {
+      const floor = showing(arm, [head, paints['blue-princess']]);
+      for (const id of outfits) {
+        const shown = showing(arm, [head, paints[id]]);
+        const most = floor + slack + (UNCAPPED[id]?.extra ?? 0);
+        assert.ok(shown <= most, `${id} in ${name}: ${shown.toFixed(1)} of the arm's end at ${at(arm.shoulder)} shows, where the blue princess dress leaves ${floor.toFixed(1)}`);
+      }
+    }
+  }
 });
 
 test('every front part is in the manifest, and every manifest front part is drawn', async () => {

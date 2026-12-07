@@ -1,69 +1,72 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 640" width="512" height="640"><defs><filter id="glossShadow" x="-.2" y="-.2" width="1.4" height="1.5"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#71143d" flood-opacity=".2"/></filter></defs>
-  <defs>
-    <linearGradient id="tulipSkirt" x1="0" y1="0" x2="0.3" y2="1">
-      <stop offset="0" stop-color="#f2b7c7"/>
-      <stop offset="0.58" stop-color="#e394ab"/>
-      <stop offset="1" stop-color="#c9718c"/>
-    </linearGradient>
-    <linearGradient id="mintKnit" x1="0" y1="0" x2="0.3" y2="1">
-      <stop offset="0" stop-color="#d7f4e5"/>
-      <stop offset="1" stop-color="#9fd8c0"/>
-    </linearGradient>
-  </defs>
-  <g filter="url(#glossShadow)" id="buffy-tulip-skirt" stroke-linejoin="round">
-    <!-- cream blouse under the cardigan -->
-    <path d="M204 382 C198 408 198 432 206 446 C228 456 284 456 306 446 C314 432 314 408 308 382 C286 372 226 372 204 382 Z"
-      fill="#fff8eb" stroke="#7a1645" stroke-width="7"/>
-    <!-- blouse collar -->
-    <path d="M218 380 Q234 396 246 384 Q256 392 266 384 Q280 396 294 380 Q274 370 256 376 Q238 370 218 380 Z"
-      fill="#fffdf6" stroke="#7a1645" stroke-width="3.5"/>
-    <!-- cropped mint cardigan -->
-    <path d="M202 388 C194 406 194 430 202 444 L222 444 L222 394 Z"
-      fill="url(#mintKnit)" stroke="#7a1645" stroke-width="5.5"/>
-    <path d="M310 388 C318 406 318 430 310 444 L290 444 L290 394 Z"
-      fill="url(#mintKnit)" stroke="#7a1645" stroke-width="5.5"/>
-    <path d="M202 388 C212 382 220 380 228 380 M310 388 C300 382 292 380 284 380"
-      fill="none" stroke="#7a1645" stroke-width="5" stroke-linecap="round"/>
-    <!-- cardigan buttons -->
-    <g filter="url(#glossShadow)" fill="#fdf8e8" stroke="#7fbfa4" stroke-width="1.4">
-      <circle cx="219" cy="408" r="2.8"/><circle cx="219" cy="426" r="2.8"/>
-      <circle cx="293" cy="408" r="2.8"/><circle cx="293" cy="426" r="2.8"/>
-    </g>
-    <!-- ribbed cardigan hem -->
-    <path d="M200 438 C208 444 216 444 224 440 M312 438 C304 444 296 444 288 440"
-      fill="none" stroke="#7fbfa4" stroke-width="4" stroke-linecap="round"/>
-    <!-- high-waisted tulip skirt -->
-    <path d="M210 448 C192 480 180 516 174 542 C202 558 310 558 338 542 C332 516 320 480 302 448 Z"
-      fill="url(#tulipSkirt)" stroke="#7a1645" stroke-width="7"/>
-    <!-- waistband -->
-    <path d="M206 442 C228 452 284 452 306 442 L308 460 C284 470 228 470 204 460 Z"
-      fill="#d9819a" stroke="#7a1645" stroke-width="4.5"/>
-    <!-- pleats -->
-    <g filter="url(#glossShadow)" fill="none" stroke="#b95e7b" stroke-width="3.5" stroke-linecap="round" opacity="0.78">
-      <path d="M220 466 Q208 504 202 538"/>
-      <path d="M238 466 Q232 506 230 544"/>
-      <path d="M256 466 V548"/>
-      <path d="M274 466 Q280 506 282 544"/>
-      <path d="M292 466 Q304 504 310 538"/>
-    </g>
-    <!-- tulip overlap at the hem -->
-    <path d="M202 536 C226 550 286 550 310 536 C300 556 280 564 256 564 C232 564 212 556 202 536 Z"
-      fill="#d9819a" stroke="#7a1645" stroke-width="4" opacity="0.8"/>
-    <path d="M206 536 Q232 548 256 542 Q280 548 306 536" fill="none" stroke="#f8d6de" stroke-width="5" stroke-linecap="round"/>
-    <!-- tiny tulip pin on the cardigan -->
-    <g filter="url(#glossShadow)" transform="translate(238 404)">
-      <path d="M0 6 C-8 0 -5 -10 0 -10 C5 -10 8 0 0 6 Z" fill="#f6c1d8" stroke="#a9546d" stroke-width="2"/>
-      <path d="M0 6 V12" stroke="#6f8d52" stroke-width="2" stroke-linecap="round"/>
-      <path d="M0 10 Q-7 8 -8 2 M0 9 Q7 7 8 2" fill="none" stroke="#6f8d52" stroke-width="2" stroke-linecap="round"/>
-    </g>
-    <!-- white socks and Mary Janes -->
-    <path d="M198 548 C194 558 194 568 198 578 L220 578 C224 568 224 556 220 548 Z"
-      fill="#fff9ec" stroke="#7a1645" stroke-width="5"/>
-    <path d="M292 548 C288 558 288 568 292 578 L314 578 C318 568 318 556 314 548 Z"
-      fill="#fff9ec" stroke="#7a1645" stroke-width="5"/>
-    <ellipse cx="204" cy="582" rx="27" ry="13" fill="#8f4b60" stroke="#7a1645" stroke-width="6"/>
-    <ellipse cx="308" cy="582" rx="27" ry="13" fill="#8f4b60" stroke="#7a1645" stroke-width="6"/>
-    <path d="M180 578 Q204 590 228 578 M284 578 Q308 590 332 578" fill="none" stroke="#f8d6de" stroke-width="3.5" stroke-linecap="round"/>
-    <path d="M188 570 L194 558 M320 570 L314 558" fill="none" stroke="#8f4b60" stroke-width="4" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 640" width="512" height="640"><defs><filter id="cloth" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.4" flood-color="#3f6b58" flood-opacity="0.26"/></filter>
+<filter id="sheen" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.3"/></filter>
+<filter id="sheenSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+<filter id="mintKnit" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="2" seed="7" result="fib"/>
+<feDisplacementMap in="SourceGraphic" in2="fib" scale="1.3" xChannelSelector="R" yChannelSelector="G" result="fz"/>
+<feGaussianBlur in="fz" stdDeviation="6" result="soft"/>
+<feOffset in="soft" dx="-3.2" dy="-4" result="up"/>
+<feComposite in="fz" in2="up" operator="out" result="lowEdge"/>
+<feFlood flood-color="#5f9a80" flood-opacity="0.4"/>
+<feComposite in2="lowEdge" operator="in" result="shade"/>
+<feOffset in="soft" dx="2.4" dy="3.2" result="down"/>
+<feComposite in="fz" in2="down" operator="out" result="highEdge"/>
+<feFlood flood-color="#fff4f8" flood-opacity="0.36"/>
+<feComposite in2="highEdge" operator="in" result="shine"/>
+<feGaussianBlur in="fz" stdDeviation="2.7" result="tight"/>
+<feComposite in="fz" in2="tight" operator="out" result="edge"/>
+<feFlood flood-color="#5f9a80" flood-opacity="0.22"/>
+<feComposite in2="edge" operator="in" result="rimShade"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="3" seed="14" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.98  0 0 0.35 0 -0.2" result="hi"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.6  0 0 0 0 0.12  0 0 0 0 0.3  0 -0.21 0 0 0.09" result="lo"/>
+<feMerge result="tex"><feMergeNode in="fz"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/></feMerge>
+<feComposite in="tex" in2="fz" operator="in"/>
+</filter>
+<linearGradient id="blouse" gradientUnits="userSpaceOnUse" x1="0" y1="285" x2="0" y2="324"><stop offset="0" stop-color="#fffcf3"/><stop offset="1" stop-color="#f3e6cc"/></linearGradient>
+<linearGradient id="pink" gradientUnits="userSpaceOnUse" x1="0" y1="318" x2="0" y2="361"><stop offset="0" stop-color="#f4b1c2"/><stop offset=".5" stop-color="#e08ca3"/><stop offset="1" stop-color="#c56e88"/></linearGradient>
+<linearGradient id="pinkSides" gradientUnits="userSpaceOnUse" x1="210" y1="0" x2="354" y2="0"><stop offset="0" stop-color="#a24f69" stop-opacity="0.42"/><stop offset=".5" stop-color="#a24f69" stop-opacity="0"/><stop offset="1" stop-color="#a24f69" stop-opacity="0.42"/></linearGradient>
+<linearGradient id="mint" gradientUnits="userSpaceOnUse" x1="0" y1="284" x2="0" y2="328"><stop offset="0" stop-color="#dcf5e9"/><stop offset=".5" stop-color="#c2ebd8"/><stop offset="1" stop-color="#a2d5bd"/></linearGradient>
+<linearGradient id="mintSides" gradientUnits="userSpaceOnUse" x1="222" y1="0" x2="342" y2="0"><stop offset="0" stop-color="#6fa98f" stop-opacity="0.4"/><stop offset=".5" stop-color="#6fa98f" stop-opacity="0"/><stop offset="1" stop-color="#6fa98f" stop-opacity="0.4"/></linearGradient>
+<linearGradient id="mintRib" gradientUnits="userSpaceOnUse" x1="0" y1="300" x2="0" y2="330"><stop offset="0" stop-color="#b4e1cc"/><stop offset="1" stop-color="#94cab1"/></linearGradient>
+<radialGradient id="mintPuff" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#e8f9f0"/><stop offset=".55" stop-color="#c7ecdb"/><stop offset="1" stop-color="#a0d2bb"/></radialGradient></defs>
+<g transform="matrix(1.3 0 0 1.3 -110.6 53)" filter="url(#cloth)">
+  <path d="M247 285 L317 285 L321 324 L243 324 Z" fill="url(#blouse)"/>
+  <g fill="#fffefb" stroke="#d9c4a2" stroke-width=".6">
+    <circle cx="282" cy="303" r="1.9"/>
+    <circle cx="282" cy="312" r="1.9"/>
   </g>
+  <path d="M239 316 L325 316 C339.88 329.44 351.35 344.56 356 358 L356 360.2 L341.2 358 L341.2 360.2 L326.4 358 L326.4 360.2 L311.6 358 L311.6 360.2 L296.8 358 L296.8 360.2 L282 358 L282 358 L267.2 360.2 L267.2 358 L252.4 360.2 L252.4 358 L237.6 360.2 L237.6 358 L222.8 360.2 L222.8 358 L208 360.2 L208 358 C212.65 344.56 224.12 329.44 239 316 Z" fill="url(#pink)"/>
+  <path d="M239 316 L325 316 C339.88 329.44 351.35 344.56 356 358 L356 360.2 L341.2 358 L341.2 360.2 L326.4 358 L326.4 360.2 L311.6 358 L311.6 360.2 L296.8 358 L296.8 360.2 L282 358 L282 358 L267.2 360.2 L267.2 358 L252.4 360.2 L252.4 358 L237.6 360.2 L237.6 358 L222.8 360.2 L222.8 358 L208 360.2 L208 358 C212.65 344.56 224.12 329.44 239 316 Z" fill="url(#pinkSides)"/>
+  <path d="M247.6 321 L222.8 358 M256.2 321 L237.6 358 M264.8 321 L252.4 358 M273.4 321 L267.2 358 M282 321 L282 358 M290.6 321 L296.8 358 M299.2 321 L311.6 358 M307.8 321 L326.4 358 M316.4 321 L341.2 358" fill="none" stroke="#b05a75" stroke-width="1" stroke-linecap="round" opacity=".6"/>
+  <path d="M249.4 321 L225.8 358 M258 321 L240.6 358 M266.6 321 L255.4 358 M275.2 321 L270.2 358 M283.8 321 L285 358 M288.8 321 L293.8 358 M297.4 321 L308.6 358 M306 321 L323.4 358 M314.6 321 L338.2 358" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.55" filter="url(#sheen)"/>
+  <path d="M239 316 L325 316 L325.5 320.5 L238.5 320.5 Z" fill="#d9849c"/>
+  <g filter="url(#mintKnit)">
+    <g id="front">
+      <path d="M247 284 L272 284 L268 327 L233 327 C233.5 313 237 297 247 284 Z" fill="url(#mint)"/>
+      <path d="M247 284 L272 284 L268 327 L233 327 C233.5 313 237 297 247 284 Z" fill="url(#mintSides)"/>
+      <path d="M233.6 319 L268.8 319 L268 327 L233 327 Z" fill="url(#mintRib)"/>
+      <path d="M234.86 319 L234.25 327 M237.37 319 L236.75 327 M239.89 319 L239.25 327 M242.4 319 L241.75 327 M244.91 319 L244.25 327 M247.43 319 L246.75 327 M249.94 319 L249.25 327 M252.46 319 L251.75 327 M254.97 319 L254.25 327 M257.49 319 L256.75 327 M260 319 L259.25 327 M262.51 319 L261.75 327 M265.03 319 L264.25 327 M267.54 319 L266.75 327" fill="none" stroke="#86bba2" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>
+      <path d="M268 284 L272 284 L268 327 L264 327 Z" fill="url(#mintRib)"/>
+    </g>
+    <use href="#front" xlink:href="#front" transform="matrix(-1 0 0 1 564 0)"/>
+    <g id="sleeve">
+      <circle cx="229" cy="306" r="23" fill="url(#mintPuff)"/>
+      <path d="M226.7 285.3 Q234.75 297.95 230.15 311.75 M241.07 294.5 Q247.97 304.85 243.38 317.5" fill="none" stroke="#8cbfa7" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+      <path d="M236.88 330.25 A25.5 25.5 0 0 1 206.08 294.82 L213.27 298.33 A17.5 17.5 0 0 0 234.41 322.64 Z" fill="url(#mintRib)" stroke="#8cbfa7" stroke-width=".8" stroke-linejoin="round"/>
+      <path d="M232.61 323.12 L234.26 330.95 M228.92 323.5 L228.88 331.5 M225.23 323.09 L223.5 330.9 M221.7 321.91 L218.37 329.18 M218.51 320.01 L213.72 326.41 M215.79 317.48 L209.75 322.73 M213.67 314.44 L206.66 318.29 M212.23 311.01 L204.57 313.3 M211.55 307.36 L203.58 307.98 M211.66 303.65 L203.73 302.57 M212.55 300.04 L205.02 297.32" fill="none" stroke="#86bba2" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>
+    </g>
+    <use href="#sleeve" xlink:href="#sleeve" transform="matrix(-1 0 0 1 564 0)"/>
+  </g>
+  <g fill="#f19db3" stroke="#c96c86" stroke-width=".6">
+    <circle cx="295.67" cy="302" r="2"/><circle cx="296.6" cy="312" r="2"/><circle cx="297.53" cy="322" r="2"/>
+  </g>
+  <path d="M260 310.5 Q260.5 315 259.5 319" fill="none" stroke="#4f8a5e" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M260 315.5 Q264.5 312 266.5 314 Q263.5 317.5 260 315.5 Z" fill="#5f9e6e"/>
+  <path d="M255.5 303 L257.5 306.5 L260 302.5 L262.5 306.5 L264.5 303 Q265 309.5 260 310.5 Q255 309.5 255.5 303 Z" fill="#ee8da7" stroke="#cf6a88" stroke-width=".6" stroke-linejoin="round"/>
+  <g id="collar">
+    <path d="M282 287 C276 298 262 299.5 254.5 295 C250 292.5 250 287.5 252.5 285 L282 285 Z" fill="#fffbf2" stroke="#d9c09c" stroke-width=".9" stroke-linejoin="round"/>
+  </g>
+  <use href="#collar" xlink:href="#collar" transform="matrix(-1 0 0 1 564 0)"/>
+</g>
 </svg>

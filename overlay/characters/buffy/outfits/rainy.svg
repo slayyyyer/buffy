@@ -1,40 +1,83 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 640" width="512" height="640"><defs><filter id="glossShadow" x="-.2" y="-.2" width="1.4" height="1.5"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#71143d" flood-opacity=".2"/></filter></defs>
-  <defs>
-    <linearGradient id="rain" x1="0" y1="0" x2="0.2" y2="1">
-      <stop offset="0" stop-color="#ffe8a6"/>
-      <stop offset="0.6" stop-color="#f8d274"/>
-      <stop offset="1" stop-color="#e6b94f"/>
-    </linearGradient>
-    <linearGradient id="boot" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#7d8fa6"/>
-      <stop offset="1" stop-color="#56667d"/>
-    </linearGradient>
-  </defs>
-  <g filter="url(#glossShadow)" id="buffy-rainy">
-    <!-- boots -->
-    <g filter="url(#glossShadow)">
-      <path d="M170 520 C170 504 186 498 202 498 C220 498 232 506 232 522 L232 572 C232 582 224 588 212 588 L178 588 C170 588 166 580 166 572 Z"
-        fill="url(#boot)" stroke="#3d2a3f" stroke-width="7" stroke-linejoin="round"/>
-      <path d="M278 522 C278 506 294 498 310 498 C328 498 344 504 344 520 L344 572 C344 580 340 588 332 588 L298 588 C286 588 278 582 278 572 Z"
-        fill="url(#boot)" stroke="#3d2a3f" stroke-width="7" stroke-linejoin="round"/>
-      <path d="M166 566 H232" stroke="#ffd98a" stroke-width="7" stroke-linecap="round"/>
-      <path d="M278 566 H344" stroke="#ffd98a" stroke-width="7" stroke-linecap="round"/>
-    </g>
-    <!-- coat -->
-    <path d="M172 382 C150 424 146 484 156 536 C190 556 322 556 356 536 C366 484 362 424 340 382 C312 366 200 366 172 382 Z"
-      fill="url(#rain)" stroke="#7a1645" stroke-width="8" stroke-linejoin="round"/>
-    <!-- lapels -->
-    <path d="M206 376 L246 434 L222 448 L190 398 Z" fill="#fff0bf" stroke="#7a1645" stroke-width="6" stroke-linejoin="round"/>
-    <path d="M306 376 L266 434 L290 448 L322 398 Z" fill="#fff0bf" stroke="#7a1645" stroke-width="6" stroke-linejoin="round"/>
-    <!-- buttons and pockets -->
-    <circle cx="256" cy="452" r="6" fill="#fff2c2" stroke="#8a6224" stroke-width="3"/>
-    <circle cx="256" cy="486" r="6" fill="#fff2c2" stroke="#8a6224" stroke-width="3"/>
-    <path d="M184 474 C184 466 214 466 214 474 L212 500 H186 Z" fill="#efd07e" stroke="#8a6224" stroke-width="5" stroke-linejoin="round"/>
-    <path d="M298 474 C298 466 328 466 328 474 L326 500 H300 Z" fill="#efd07e" stroke="#8a6224" stroke-width="5" stroke-linejoin="round"/>
-    <!-- tiny cloud pin -->
-    <path d="M276 414 C276 404 288 400 294 408 C302 402 312 410 308 418 C314 424 306 432 298 428 C290 434 278 428 280 420 Z"
-      fill="#fff8e6" stroke="#8a6224" stroke-width="2.5"/>
-    <!-- coat hem -->
-    <path d="M158 528 Q256 552 354 528" fill="none" stroke="#c59a3c" stroke-width="6" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 640" width="512" height="640"><defs><filter id="cloth" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.4" flood-color="#80560e" flood-opacity="0.26"/></filter>
+<filter id="sheen" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.3"/></filter>
+<filter id="sheenSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+<filter id="rainBootFelt" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="2" seed="9" result="fib"/>
+<feDisplacementMap in="SourceGraphic" in2="fib" scale="1.2" xChannelSelector="R" yChannelSelector="G" result="fz"/>
+<feGaussianBlur in="fz" stdDeviation="7" result="soft"/>
+<feOffset in="soft" dx="-4" dy="-5" result="up"/>
+<feComposite in="fz" in2="up" operator="out" result="lowEdge"/>
+<feFlood flood-color="#8f5f10" flood-opacity="0.42"/>
+<feComposite in2="lowEdge" operator="in" result="shade"/>
+<feOffset in="soft" dx="3" dy="4" result="down"/>
+<feComposite in="fz" in2="down" operator="out" result="highEdge"/>
+<feFlood flood-color="#fff4f8" flood-opacity="0.4"/>
+<feComposite in2="highEdge" operator="in" result="shine"/>
+<feGaussianBlur in="fz" stdDeviation="3.15" result="tight"/>
+<feComposite in="fz" in2="tight" operator="out" result="edge"/>
+<feFlood flood-color="#8f5f10" flood-opacity="0.2"/>
+<feComposite in2="edge" operator="in" result="rimShade"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="16" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.98  0 0 0.35 0 -0.2" result="hi"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.6  0 0 0 0 0.12  0 0 0 0 0.3  0 -0.21 0 0 0.09" result="lo"/>
+<feMerge result="tex"><feMergeNode in="fz"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/></feMerge>
+<feComposite in="tex" in2="fz" operator="in"/>
+</filter>
+<clipPath id="rainBootClip"><path d="M206 401 C204 376 216 358 242 357.5 C268 358 280 376 278 401 Q278 409.5 269.5 409.5 L214.5 409.5 Q206 409.5 206 401 Z"/><path d="M206 401 C204 376 216 358 242 357.5 C268 358 280 376 278 401 Q278 409.5 269.5 409.5 L214.5 409.5 Q206 409.5 206 401 Z" transform="matrix(-1 0 0 1 564 0)"/></clipPath>
+<linearGradient id="rainBootUpper" gradientUnits="userSpaceOnUse" x1="0" y1="358" x2="0" y2="409"><stop offset="0" stop-color="#fdd46f"/><stop offset=".55" stop-color="#efb547"/><stop offset="1" stop-color="#d59b2f"/></linearGradient>
+<linearGradient id="coat" gradientUnits="userSpaceOnUse" x1="0" y1="287" x2="0" y2="372"><stop offset="0" stop-color="#ffeaa2"/><stop offset=".5" stop-color="#fdd66c"/><stop offset="1" stop-color="#efb94c"/></linearGradient>
+<linearGradient id="coatSides" gradientUnits="userSpaceOnUse" x1="208" y1="0" x2="356" y2="0"><stop offset="0" stop-color="#c88f28" stop-opacity="0.38"/><stop offset=".5" stop-color="#c88f28" stop-opacity="0"/><stop offset="1" stop-color="#c88f28" stop-opacity="0.38"/></linearGradient>
+<radialGradient id="coatPuff" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#fffadf"/><stop offset=".4" stop-color="#ffe48f"/><stop offset=".8" stop-color="#f6c95f"/><stop offset="1" stop-color="#e4ac45"/></radialGradient>
+<linearGradient id="cuff" gradientUnits="userSpaceOnUse" x1="0" y1="300" x2="0" y2="330"><stop offset="0" stop-color="#f9cf68"/><stop offset="1" stop-color="#e2a944"/></linearGradient>
+<linearGradient id="collarFill" gradientUnits="userSpaceOnUse" x1="0" y1="289" x2="0" y2="315"><stop offset="0" stop-color="#fff2c0"/><stop offset="1" stop-color="#fbdd8c"/></linearGradient>
+<linearGradient id="flapFill" gradientUnits="userSpaceOnUse" x1="0" y1="335" x2="0" y2="347"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f0bf55"/></linearGradient>
+<linearGradient id="button" gradientUnits="userSpaceOnUse" x1="0" y1="313" x2="0" y2="352"><stop offset="0" stop-color="#fffbf2"/><stop offset="1" stop-color="#f1dfbd"/></linearGradient></defs>
+<g transform="matrix(1.3 0 0 1.3 -110.6 53)">
+  <g filter="url(#rainBootFelt)">
+  <path d="M206 401 C204 376 216 358 242 357.5 C268 358 280 376 278 401 Q278 409.5 269.5 409.5 L214.5 409.5 Q206 409.5 206 401 Z" fill="url(#rainBootUpper)" stroke="url(#rainBootUpper)" stroke-width="3"/>
+  <path d="M206 401 C204 376 216 358 242 357.5 C268 358 280 376 278 401 Q278 409.5 269.5 409.5 L214.5 409.5 Q206 409.5 206 401 Z" transform="matrix(-1 0 0 1 564 0)" fill="url(#rainBootUpper)" stroke="url(#rainBootUpper)" stroke-width="3"/>
+  <g clip-path="url(#rainBootClip)">
+    <path d="M200 398 Q242 401 284 398 L284 414 L200 414 Z" fill="#c4882a"/>
+    <path d="M200 398 Q242 401 284 398 L284 414 L200 414 Z" transform="matrix(-1 0 0 1 564 0)" fill="#c4882a"/>
   </g>
+  <g id="rainBootTrim"><path d="M222 397 C219 386 222 375 229 369" fill="none" stroke="#fff7dc" stroke-width="3.4" stroke-linecap="round" opacity=".7"/></g>
+  <use href="#rainBootTrim" xlink:href="#rainBootTrim" transform="matrix(-1 0 0 1 564 0)"/>
+</g>
+  <g filter="url(#cloth)">
+    <path d="M248 287 L316 287 C334.72 311.96 349.15 340.04 355 365 Q282 374 209 365 C214.85 340.04 229.28 311.96 248 287 Z" fill="url(#coat)"/>
+    <path d="M248 287 L316 287 C334.72 311.96 349.15 340.04 355 365 Q282 374 209 365 C214.85 340.04 229.28 311.96 248 287 Z" fill="url(#coatSides)"/>
+    <path d="M252 302 C244 320 236 340 230 360" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" opacity="0.8" filter="url(#sheen)"/>
+    <path d="M313 304 C319 322 323 340 326 357" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity="0.45" filter="url(#sheenSoft)"/>
+    <path d="M212 361 Q282 370 352 361" fill="none" stroke="#d29a36" stroke-width="1.1" stroke-dasharray="2.2 1.8" stroke-linecap="round" opacity="0.85"/>
+    <path d="M285 309 L285.5 366" fill="none" stroke="#dca542" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M288.5 311 L289 364" fill="none" stroke="#d29a36" stroke-width="0.9" stroke-dasharray="2.2 1.8" stroke-linecap="round" opacity="0.85"/>
+    <g id="pocket">
+      <path d="M232 339 L258 339 L257.5 357 L233.5 357 Z" fill="url(#coat)"/>
+      <path d="M235 342 L236 354.5 L255.5 354.5 L256 342" fill="none" stroke="#d29a36" stroke-width="0.9" stroke-dasharray="2.2 1.8" stroke-linecap="round" opacity="0.85"/>
+      <path d="M230.5 335 L259.5 335 L259 342 Q245 346.5 231 342 Z" fill="url(#flapFill)" stroke="#d9a443" stroke-width=".8" stroke-linejoin="round"/>
+      <circle cx="245" cy="341.5" r="2.2" fill="url(#button)" stroke="#cf9a3c" stroke-width=".6"/>
+    </g>
+    <use href="#pocket" xlink:href="#pocket" transform="matrix(-1 0 0 1 564 0)"/>
+    <circle cx="282" cy="318" r="3.8" fill="url(#button)" stroke="#cf9a3c" stroke-width=".8"/>
+    <circle cx="282" cy="333" r="3.8" fill="url(#button)" stroke="#cf9a3c" stroke-width=".8"/>
+    <circle cx="282" cy="348" r="3.8" fill="url(#button)" stroke="#cf9a3c" stroke-width=".8"/>
+    <g fill="#c99239"><circle cx="280.8" cy="317.6" r=".6"/><circle cx="283.2" cy="318.4" r=".6"/><circle cx="280.8" cy="332.6" r=".6"/><circle cx="283.2" cy="333.4" r=".6"/><circle cx="280.8" cy="347.6" r=".6"/><circle cx="283.2" cy="348.4" r=".6"/></g>
+    <path d="M299 324 Q295 324 296.5 320 Q297.5 316 301.5 317 Q303.5 312 308.5 313.5 Q313.5 312 314.5 317.5 Q318.5 318.5 316.5 324 Z" fill="#fffdf6"/>
+    <path d="M299 324 Q295 324 296.5 320 Q297.5 316 301.5 317 Q303.5 312 308.5 313.5 Q313.5 312 314.5 317.5 Q318.5 318.5 316.5 324 Z" fill="none" stroke="#9dbde6" stroke-width="0.7" stroke-dasharray="1.3 1.1" stroke-linecap="round" opacity="0.85"/>
+    <path d="M303 326.4 Q305 329.4 303 330.6 Q301 329.4 303 326.4 Z M310 328.4 Q312 331.4 310 332.6 Q308 331.4 310 328.4 Z" fill="#86b2ea"/>
+    <g id="collar">
+      <path d="M282 289 L256 311.5 Q250.5 315 248 309 L240 289 Z" fill="#b98222" opacity=".4" transform="translate(.8 2)" filter="url(#sheen)"/>
+      <path d="M282 289 L256 311.5 Q250.5 315 248 309 L240 289 Z" fill="url(#collarFill)" stroke="#d59f3e" stroke-width=".9" stroke-linejoin="round"/>
+      <path d="M272 298 L257.5 310" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity="0.85" filter="url(#sheen)"/>
+    </g>
+    <use href="#collar" xlink:href="#collar" transform="matrix(-1 0 0 1 564 0)"/>
+    <g id="sleeve">
+      <circle cx="231" cy="302" r="21" fill="url(#coatPuff)"/>
+      <path d="M228.9 283.1 Q236.25 294.65 232.05 307.25 M242.03 291.5 Q248.32 300.95 244.13 312.5" fill="none" stroke="#d6a53e" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+      <path d="M219.45 291.5 Q226.28 284.15 236.78 285.73" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.9" filter="url(#sheen)"/>
+      <path d="M240.35 323.01 A23 23 0 0 1 209.67 293.38 L215.7 295.82 A16.5 16.5 0 0 0 237.71 317.07 Z" fill="url(#cuff)" stroke="#d39b32" stroke-width=".8" stroke-linejoin="round"/>
+    </g>
+    <use href="#sleeve" xlink:href="#sleeve" transform="matrix(-1 0 0 1 564 0)"/>
+  </g>
+</g>
 </svg>

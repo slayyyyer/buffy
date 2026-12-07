@@ -2,7 +2,7 @@
 // shoulders, a Peter Pan collar and two pearl buttons, a plum satin sash tied in
 // one small bow, and a pleated skirt of cloud scallops, stitched along its hem,
 // over a lace petticoat. Primrose wears it.
-import { clothFilters, collar, down, rimBand, scallopHem, sheen, sides, skirt, stitches } from '../lib/cloth.mjs';
+import { clothFilters, collar, down, frills, scallopHem, sheen, sides, skirt, stitches } from '../lib/cloth.mjs';
 import { MIRROR, REF } from '../lib/geometry.mjs';
 import { n, stops, svg } from '../lib/svg.mjs';
 
@@ -18,11 +18,6 @@ const eyelets = Array.from({ length: 13 }, (_, k) => 211.5 + k * 11.75);
 const pleat = (t, dx = 0) => `M${n(239 + 86 * t + dx)} ${WAIST + 3} L${n(207 + 150 * t + dx * 1.6)} ${HEM - 2}`;
 const PLEATS = [0.2, 0.4, 0.6, 0.8];
 const bodice = 'M247 285 L317 285 L323 317 L241 317 Z';
-// The frilled strap over her left shoulder: two tiers of ruffle fanning out
-// from her armhole, the upper one shading the lower.
-const FRILL = [248, 300];
-const frillBack = rimBand(FRILL, { from: 118, to: 250, inner: 5, outer: 34, bumps: 5, depth: 3.4 });
-const frillFront = rimBand(FRILL, { from: 128, to: 250, inner: 4, outer: 23, bumps: 4, depth: 2.6 });
 const sash = 'M240.5 312.5 Q282 317 323.5 312.5 L324.5 321 Q282 326 239.5 321 Z';
 const bowLoop = 'M282 318 C278.5 312 269 311 268.5 317 C268 323 278 323.5 282 318 Z';
 const bowTail = 'M281 319.5 L276.5 329.5 L280.5 328 L282.5 320 Z';
@@ -52,10 +47,10 @@ export default function draw() {
   ${sheen('M258 292 C255 299 255 306 258 311', { width: 3, opacity: 0.75, soft: true })}
   ${sheen('M306 292 C308 299 308 305 306 311', { width: 2.2, opacity: 0.45, soft: true })}
   <g id="frill">
-    <path d="${frillBack}" fill="url(#frillFill)" stroke="#d6b88a" stroke-width=".8" stroke-linejoin="round"/>
+    <path d="${frills.back}" fill="url(#frillFill)" stroke="#d6b88a" stroke-width=".8" stroke-linejoin="round"/>
     <path d="M244 298 Q229 300 216 297 M244 304 Q228 312 220 318 M246 308 Q236 320 231 330" fill="none" stroke="#cfae7c" stroke-width="1.3" stroke-linecap="round" opacity=".6"/>
-    <path d="${frillFront}" fill="#c39661" opacity=".35" transform="translate(.8 2)" filter="url(#sheen)"/>
-    <path d="${frillFront}" fill="url(#frillFill)" stroke="#dcc092" stroke-width=".7" stroke-linejoin="round"/>
+    <path d="${frills.front}" fill="#c39661" opacity=".35" transform="translate(.8 2)" filter="url(#sheen)"/>
+    <path d="${frills.front}" fill="url(#frillFill)" stroke="#dcc092" stroke-width=".7" stroke-linejoin="round"/>
     <path d="M245 300 Q235 303 229 302 M245 305 Q238 312 234 317" fill="none" stroke="#d6b88a" stroke-width="1" stroke-linecap="round" opacity=".55"/>
     ${sheen('M236 284 Q225 288 221 299', { width: 2.6, opacity: 0.95 })}
   </g>

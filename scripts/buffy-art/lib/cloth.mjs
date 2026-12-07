@@ -91,12 +91,12 @@ export function rimBand(centre, { from, to, inner, outer, bumps = 0, depth = 0 }
 
 // A puff sleeve over her left shoulder, made as blue-princess's is: a round
 // puff in `fill` (a puffShade gradient), two folds gathered down it in `fold`,
-// a sheen across its top as bright as `shine`, and a `cuff` round its lower
-// rim where her arm comes out: rimBand's options (blue-princess's span and
-// radii unless given) with its `fill` and `edge`. The folds, sheen and cuff
-// sit on the puff as blue-princess's sit on SHOULDER, grown or shrunk with it.
-// Its parts, in drawing order, for a <g> to hold; mirror the <g> for the right
-// sleeve.
+// a sheen across its top as bright as `shine` (none for knit, which has no
+// sheen), and a `cuff` round its lower rim where her arm comes out: rimBand's
+// options (blue-princess's span and radii unless given) with its `fill` and
+// `edge`. The folds, sheen and cuff sit on the puff as blue-princess's sit on
+// SHOULDER, grown or shrunk with it. Its parts, in drawing order, for a <g> to
+// hold; mirror the <g> for the right sleeve.
 export function puffSleeve({ fill, fold, shine = 0.85, cuff, centre = SHOULDER.centre, r = SHOULDER.r }) {
   const grow = r / SHOULDER.r;
   const at = (dx, dy) => pt([centre[0] + dx * grow, centre[1] + dy * grow]);
@@ -104,10 +104,20 @@ export function puffSleeve({ fill, fold, shine = 0.85, cuff, centre = SHOULDER.c
   return [
     `<circle cx="${n(centre[0])}" cy="${n(centre[1])}" r="${n(r)}" fill="${fill}"/>`,
     `<path d="M${at(-2, -18)} Q${at(5, -7)} ${at(1, 5)} M${at(10.5, -10)} Q${at(16.5, -1)} ${at(12.5, 10)}" fill="none" stroke="${fold}" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>`,
-    sheen(`M${at(-11, -10)} Q${at(-4.5, -17)} ${at(5.5, -15.5)}`, { width: 3, opacity: shine }),
+    ...(shine ? [sheen(`M${at(-11, -10)} Q${at(-4.5, -17)} ${at(5.5, -15.5)}`, { width: 3, opacity: shine })] : []),
     `<path d="${rimBand(centre, { from: 66, to: 202, inner: 16 * grow, outer: 21 * grow, ...band })}" fill="${cuffFill}" stroke="${edge}" stroke-width=".8" stroke-linejoin="round"/>`,
   ];
 }
+
+// A frilled strap over her left shoulder, the cloud dress's: two tiers of
+// ruffle fanning out from her armhole, the smaller `front` one drawn over the
+// `back` one. The back tier reaches over her arm's round end as far as a puff
+// sleeve does. Their outlines; mirror them for the right strap.
+const FRILL = [248, 300];
+export const frills = {
+  back: rimBand(FRILL, { from: 118, to: 250, inner: 5, outer: 34, bumps: 5, depth: 3.4 }),
+  front: rimBand(FRILL, { from: 128, to: 250, inner: 4, outer: 23, bumps: 4, depth: 2.6 }),
+};
 
 // ---------------------------------------------------------------- collars
 // A Peter Pan collar's left half, rounding out from her centre line under her
