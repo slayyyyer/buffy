@@ -185,6 +185,17 @@ export function skirt({ top, waist, hem, flare, hemEdge = (x0, x1, y) => ` L${n(
 // so her arms show beside it.
 export const HIP = { y: 348, half: 73 };
 
+// A bell of cloth hung from her waist, as a gown's skirt and the tutu's
+// layers are: straight across her waist at y `top`, `waist` either side of
+// her centre line, down her right along two curves through the six points
+// `right` (the second ending at the right end of its hem), back along the hem
+// by `edge`, and up the mirror image of her right.
+export function bell(top, waist, right, edge) {
+  const left = right.map(([x, y]) => [2 * C - x, y]);
+  const curve = (...points) => `C${points.map(pt).join(' ')}`;
+  return `M${pt([C - waist, top])} L${pt([C + waist, top])} ${curve(...right.slice(0, 3))} ${curve(...right.slice(3))}${edge} ${curve(left[4], left[3], left[2])} ${curve(left[1], left[0], [C - waist, top])} Z`;
+}
+
 // A gown's skirt: from her waist at y `top`, `waist` either side of her centre
 // line, out along the default dress's line to HIP, then down and out to a hem
 // at y `hem`, below HIP, `half` either side, belling out most near the hem.
@@ -200,9 +211,7 @@ export function gown({ top, waist, hem, half, hemEdge = (x0, x1, y) => ` L${n(x0
     [C + half - 0.3 * (half - HIP.half), hem - 0.2 * drop],
     [C + half, hem],
   ];
-  const left = right.map(([x, y]) => [2 * C - x, y]);
-  const curve = (...points) => `C${points.map(pt).join(' ')}`;
-  return `M${pt([C - waist, top])} L${pt([C + waist, top])} ${curve(...right.slice(0, 3))} ${curve(...right.slice(3))}${hemEdge(C - half, C + half, hem)} ${curve(left[4], left[3], left[2])} ${curve(left[1], left[0], [C - waist, top])} Z`;
+  return bell(top, waist, right, hemEdge(C - half, C + half, hem));
 }
 
 // A hem of rounded petals, as scallopHem draws scallops: `count` petals, each

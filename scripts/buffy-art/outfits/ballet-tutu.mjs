@@ -4,7 +4,7 @@
 // out from them, and under the plate layers of frills, each a little shorter
 // and a deeper pink than the one over it; puffed tulle cap sleeves; and satin
 // ballet slippers with their ribbons crossed over them.
-import { HIP, clothFilters, down, footwear, gown, puffShade, puffSleeve, scallopHem, sheen, sides } from '../lib/cloth.mjs';
+import { HIP, bell, clothFilters, down, footwear, gown, puffShade, puffSleeve, scallopHem, sheen, sides } from '../lib/cloth.mjs';
 import { C, MIRROR, REF } from '../lib/geometry.mjs';
 import { n, pt, sparkle, svg } from '../lib/svg.mjs';
 
@@ -30,18 +30,36 @@ function frills(x1, x0, y, sag, depth, count) {
   }
   return d;
 }
+// A point t of the way along a cubic curve through four points.
+const cubicAt = (a, b, c, d, t) => [0, 1].map((i) => (1 - t) ** 3 * a[i] + 3 * (1 - t) ** 2 * t * b[i] + 3 * (1 - t) * t * t * c[i] + t ** 3 * d[i]);
+// Whether a point lies `depth` or more under the top edge of a layer whose
+// right side is `right` (as bell() takes it): the edge read in short straight
+// steps along the curves bell() draws, from where the layer is gathered on
+// out to its rim's end. Her left mirrors her right.
+function under(right, depth) {
+  const edge = [[[C + GATHER, TOP], ...right.slice(0, 3)], right.slice(2)].flatMap((curve) => Array.from({ length: 33 }, (_, k) => cubicAt(...curve, k / 32)));
+  return ([x, y]) => {
+    const u = C + Math.abs(x - C);
+    const j = edge.findIndex(([ex]) => ex >= u);
+    if (j < 0) return false;
+    if (j === 0) return y >= TOP + depth;
+    const [[x0, y0], [x1, y1]] = [edge[j - 1], edge[j]];
+    return y >= y0 + ((u - x0) / (x1 - x0)) * (y1 - y0) + depth;
+  };
+}
 // The plate and the layers of frills under it, from the lowest up: each
-// stands out to `half` either side at y `rim`, its edge sagging `sag` at her
+// stands out to `half` either side at y `rim`, its edge sagging SAG at her
 // centre line. Their tops are all the plate's, hidden under the peplum. A
 // layer is deepest in the shadow of the one over it, and piped white along
 // its frills.
+const SAG = 6;
 const FRILL_EDGE = ' stroke="#fff7fa" stroke-width="1.5" stroke-linejoin="round"';
 const LAYERS = [
-  { rim: 366, half: 84, sag: 6, frill: [2.2, 16] },
-  { rim: 361, half: 94, sag: 6, frill: [2.2, 18] },
-  { rim: 356, half: 102, sag: 6, frill: [2.2, 20] },
-  { rim: 351.5, half: 108, sag: 6, frill: [2.4, 24], plate: true },
-].map(({ rim, half, sag, frill, plate = false }, i) => {
+  { rim: 366, half: 84, frill: [2.2, 16] },
+  { rim: 361, half: 94, frill: [2.2, 18] },
+  { rim: 356, half: 102, frill: [2.2, 20] },
+  { rim: 351.5, half: 108, frill: [2.4, 24], plate: true },
+].map(({ rim, half, frill, plate = false }, i) => {
   const right = [
     [C + GATHER + 12, TOP + 1.5],
     [C + HIP.half - 2, HIP.y - 3],
@@ -50,18 +68,31 @@ const LAYERS = [
     [C + half - 0.12 * (half - HIP.half), rim - 0.12 * (rim - HIP.y)],
     [C + half, rim],
   ];
-  const left = right.map(([x, y]) => [2 * C - x, y]);
-  const curve = (...points) => `C${points.map(pt).join(' ')}`;
-  const edge = frills(C + half, C - half, rim, sag, ...frill);
-  const outline = `M${pt([C - GATHER, TOP])} L${pt([C + GATHER, TOP])} ${curve(...right.slice(0, 3))} ${curve(...right.slice(3))}${edge} ${curve(left[4], left[3], left[2])} ${curve(left[1], left[0], [C - GATHER, TOP])} Z`;
-  // The tulle gathered in towards her waist: lines from its rim in.
+  const outline = bell(TOP, GATHER, right, frills(C + half, C - half, rim, SAG, ...frill));
+  // The tulle gathered in towards her waist: threads from its rim in, .8
+  // wide, each `reach` of the way to her waist. Where the layer thins to its
+  // tips, a thread stops while its end is still a thread's width under the
+  // top edge, so it never runs out off the cloth.
   const count = 9 + 2 * i;
+  const reach = plate ? 0.45 : 0.3;
+  const onCloth = under(right, 0.8);
   const gathers = Array.from({ length: count }, (_, k) => {
     const s = (2 * (k + 0.5)) / count - 1;
-    const foot = [C + s * (half - 5), rim + sag * (1 - s * s) - 0.5];
+    const foot = [C + s * (half - 5), rim + SAG * (1 - s * s) - 0.5];
     const head = [C + s * (GATHER + 6), TOP + 3];
-    const t = plate ? 0.45 : 0.3;
-    return `M${pt(foot)} L${pt([foot[0] + (head[0] - foot[0]) * t, foot[1] + (head[1] - foot[1]) * t])}`;
+    const along = (t) => [foot[0] + (head[0] - foot[0]) * t, foot[1] + (head[1] - foot[1]) * t];
+    let length = reach;
+    if (!onCloth(along(reach))) {
+      // Halve the way back and forth to where its end would leave the cloth.
+      let [on, off] = [0, reach];
+      for (let q = 0; q < 16; q += 1) {
+        const mid = (on + off) / 2;
+        if (onCloth(along(mid))) on = mid;
+        else off = mid;
+      }
+      length = on;
+    }
+    return `M${pt(foot)} L${pt(along(length))}`;
   }).join(' ');
   return { id: `tulle${i}`, outline, gathers, plate };
 });

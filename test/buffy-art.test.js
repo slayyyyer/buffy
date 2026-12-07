@@ -10,6 +10,7 @@ import * as palette from '../scripts/buffy-art/lib/palette.mjs';
 import { arm, cut } from '../scripts/buffy-art/lib/arms.mjs';
 import {
   ABOVE_CHIN,
+  C,
   CROWN,
   EYES,
   FACE_BOX,
@@ -298,6 +299,87 @@ test('the shoulder check fails an outfit whose sleeves are taken off', async () 
   assert.ok(dressed.includes('<g id="sleeve">') && !/id="sleeve"|#sleeve/.test(stripped), 'both sleeves are taken off');
   assert.deepEqual(bare('pajamas', dressed), [], 'the pajamas fail with their sleeves on');
   assert.ok(bare('pajamas', stripped).length, 'the check passes the pajamas with their sleeves taken off');
+});
+
+// Rule 4 of the outfits: from below her sleeves down to where a skirt may
+// flare, every outfit keeps about as narrow as her dresses, so a strip of her
+// arm shows beside it and a mitten drawn over it never reads as a loose ball.
+// The canvas rows from below where her sleeves end and waiting's mitten
+// starts (its top is at y 477) to the last one above y 505, where a gown's
+// skirt starts to flare (HIP in lib/cloth.mjs).
+const NARROW = { from: 480, to: 504 };
+// An outfit whose style truly runs wider there, by id: how many more canvas
+// units either side of her centre line it may reach, and why.
+const WIDER = {
+  cozy: { extra: 10, why: 'R39: a knit sweater with full sleeves, whose ribbed cuffs end where her mittens start, so they read as hands coming out of sleeves' },
+  hoodie: { extra: 14.5, why: 'R39: an oversized hoodie with full sleeves, whose ribbed cuffs end where her mittens start, so they read as hands coming out of sleeves' },
+  'tulip-skirt': { extra: 5.5, why: "R39: its cardigan's sleeves are the cloud sweater's knit sleeves, whose ribbed cuffs end where her mittens start" },
+};
+
+// How far a drawing reaches either side of her centre line on each canvas row
+// from `from` to `to`: the outermost point it paints on the row, found a
+// quarter unit at a time in from the canvas's edge, on whichever side reaches
+// further. Her centre line is x 256.
+function reaches(svg, { from, to }) {
+  const paints = painter(svg);
+  return Array.from({ length: to - from + 1 }, (_, k) => {
+    const y = from + k;
+    let reach = 0;
+    for (let x = 0; x < 256; x += 0.25) {
+      if (paints({ x, y })) {
+        reach = 256 - x;
+        break;
+      }
+    }
+    // On her right, only a point further out than her left reaches can count.
+    for (let x = 512; x > 256 + reach; x -= 0.25) {
+      if (paints({ x, y })) {
+        reach = x - 256;
+        break;
+      }
+    }
+    return reach;
+  });
+}
+
+// Rule 4's check, made from all the drawings: a function of an outfit, its id
+// and its drawing, that lists each row in NARROW where the outfit reaches
+// further from her centre line than the wider of the cloud dress and the blue
+// princess dress does. Its edge may land as far out again as her felt's fuzz
+// reaches, as a sleeve's may in the shoulder check: the strip of arm beside it
+// narrows by less than the fuzz round the arm's own edge. An outfit in WIDER
+// may reach as much more as it is allowed.
+function widthCheck(all) {
+  const [dress, princess] = ['dress', 'blue-princess'].map((id) => reaches(all.get(`outfits/${id}.svg`), NARROW));
+  const slack = PAST_FUZZ * SCALE;
+  return (id, svg) => {
+    const most = slack + (WIDER[id]?.extra ?? 0);
+    return reaches(svg, NARROW).flatMap((reach, k) => {
+      const limit = Math.max(dress[k], princess[k]);
+      return reach <= limit + most ? [] : [`${id} at y ${NARROW.from + k}: reaches ${reach.toFixed(2)} from her centre line, where the dress and the blue princess dress reach ${limit.toFixed(2)}`];
+    });
+  };
+}
+
+test('every outfit keeps as narrow as her dresses down to where a skirt may flare', async () => {
+  const all = await drawAll();
+  const outfits = [...all.keys()].filter((rel) => rel.startsWith('outfits/')).map((rel) => rel.slice('outfits/'.length, -'.svg'.length));
+  const narrow = widthCheck(all);
+  for (const id of outfits) assert.deepEqual(narrow(id, all.get(`outfits/${id}.svg`)), []);
+});
+
+test('the width check fails an outfit whose skirt runs wider above where it may flare', async () => {
+  const all = await drawAll();
+  const narrow = widthCheck(all);
+  // The berry pinafore's skirt, and the shading over it, stretched a fifth
+  // wider either side of her centre line: wider on every row, those above
+  // y 505 too.
+  const dressed = all.get('outfits/pinafore.svg');
+  const [, skirt] = dressed.match(/<path d="([^"]+)" fill="url\(#berry\)"\/>/);
+  const stretched = dressed.replaceAll(`<path d="${skirt}"`, `<path d="${skirt}" transform="matrix(1.2 0 0 1 ${-0.2 * C} 0)"`);
+  assert.equal(stretched.split(' transform="matrix(1.2 0 0 1 ').length, 3, 'the skirt and its shading are stretched');
+  assert.deepEqual(narrow('pinafore', dressed), [], 'the pinafore fails as drawn');
+  assert.ok(narrow('pinafore', stretched).length, 'the check passes the pinafore with its skirt stretched wider');
 });
 
 test('every front part is in the manifest, and every manifest front part is drawn', async () => {
