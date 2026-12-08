@@ -277,7 +277,15 @@ function painter(svg) {
     const [xs, ys] = [points.map(({ x }) => x), points.map(({ y }) => y)];
     return { shape, left: Math.min(...xs) - shape.half, right: Math.max(...xs) + shape.half, top: Math.min(...ys) - shape.half, bottom: Math.max(...ys) + shape.half };
   });
-  return (p) => boxed.some(({ shape, left, right, top, bottom }) => p.x >= left && p.x <= right && p.y >= top && p.y <= bottom && covers(shape, p));
+  const paints = (p) => boxed.some(({ shape, left, right, top, bottom }) => p.x >= left && p.x <= right && p.y >= top && p.y <= bottom && covers(shape, p));
+  // How far left and right the shapes that can paint on a row reach, or null
+  // when none can.
+  paints.span = (y) => {
+    const on = boxed.filter(({ top, bottom }) => y >= top && y <= bottom);
+    if (!on.length) return null;
+    return { left: Math.min(...on.map(({ left }) => left)), right: Math.max(...on.map(({ right }) => right)) };
+  };
+  return paints;
 }
 
 // How much of the round end at an arm's shoulder shows, in canvas units along
@@ -358,22 +366,25 @@ const WIDER = {
 // How far a drawing reaches either side of her centre line on each canvas row
 // from `from` to `to`: the outermost point it paints on the row, found a
 // quarter unit at a time in from the canvas's edge, on whichever side reaches
-// further. Her centre line is x 256.
+// further. Each search starts at the quarter unit just outside the boxes of
+// the shapes on the row, since nothing further out is painted.
 function reaches(svg, { from, to }) {
   const paints = painter(svg);
   return Array.from({ length: to - from + 1 }, (_, k) => {
     const y = from + k;
+    const span = paints.span(y);
+    if (!span) return 0;
     let reach = 0;
-    for (let x = 0; x < 256; x += 0.25) {
+    for (let x = Math.max(0, Math.floor(span.left * 4) / 4); x < MIDLINE; x += 0.25) {
       if (paints({ x, y })) {
-        reach = 256 - x;
+        reach = MIDLINE - x;
         break;
       }
     }
     // On her right, only a point further out than her left reaches can count.
-    for (let x = 512; x > 256 + reach; x -= 0.25) {
+    for (let x = Math.min(512, Math.ceil(span.right * 4) / 4); x > MIDLINE + reach; x -= 0.25) {
       if (paints({ x, y })) {
-        reach = x - 256;
+        reach = x - MIDLINE;
         break;
       }
     }
