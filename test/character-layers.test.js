@@ -188,6 +188,25 @@ test('bitmaps are built at device pixels', async () => {
   assert.deepEqual(sizes(created), ['1024,1280']);
 });
 
+// Her bitmaps are sized from the page's transform, read before her own sway,
+// breath and bob scale and turn her: read after them, every frame would build
+// every layer again.
+test('frames reuse her bitmaps at the device pixel ratio while she breathes, bobs and sways', async () => {
+  const { characters, created } = load({ cache: true });
+  await characters.preload('doll');
+  // The renderer sets the device pixel ratio once, as it sizes the canvas.
+  const { ctx } = recordingContext({ scale: 2 });
+  const frame = (now, state) => characters.draw(ctx, { characterId: 'doll', look: LOOK, width: 512, height: 640 / 0.96, state, now, stateSince: 0, poseOverride: 'idle' });
+  frame(0, 'idle');
+  const built = created.length;
+  assert.deepEqual(sizes(created), ['1024,1280']);
+  for (const state of ['idle', 'hello', 'needs-you', 'error']) {
+    for (let now = 37; now < 3000; now += 211) frame(now, state);
+  }
+  assert.equal(created.length, built, 'a frame built a layer again');
+  assert.deepEqual(ctx.getTransform(), { a: 2, b: 0, c: 0, d: 2, e: 0, f: 0 }, 'a frame left its transform behind');
+});
+
 test('alternating typing poses reuses their bitmaps', async () => {
   const typing = doll('typer', { poses: { idle: 'typer/idle.svg', typingLeft: 'typer/left.svg', typingRight: 'typer/right.svg' } });
   manifest.characters.push(typing);
