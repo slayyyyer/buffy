@@ -1,8 +1,9 @@
 // The cranberry bow dress: a cranberry satin A-line, pleated from her waist
 // and banded in ivory round its hem; a cranberry bodice with a white Peter
-// Pan collar and two ivory buttons; a deeper cranberry waistband tied at her
-// front in a big ivory satin bow, its tails falling over the skirt; and
-// cranberry puff sleeves with ivory cuffs.
+// Pan collar and two ivory buttons; a big ivory satin bow at her front, its
+// tails falling over the skirt; and cranberry puff sleeves with ivory cuffs.
+// A deeper cranberry waistband is drawn under the bow, but its loops and her
+// sleeves leave little of it to see.
 import { clothFilters, collar, down, gown, puffShade, puffSleeve, sheen, sides, stitches, straightBodice, waistband } from '../lib/cloth.mjs';
 import { C, MIRROR, REF } from '../lib/geometry.mjs';
 import { n, svg } from '../lib/svg.mjs';

@@ -54,7 +54,7 @@ const keys = ROWS.flatMap(({ from, to, keys: row }) => {
 const key = ({ kind, face }) =>
   `    <path d="${roundPoly(face.map(([x, y]) => [x, y + LIP]), 5)}" fill="${caps[kind].side}"/><path d="${roundPoly(face, 5)}" fill="url(#keyboard-${kind})"/>`;
 
-// A pixel heart on the space bar, in the cells her face is drawn with.
+// A pixel heart on the space bar, in cells of 2 canvas units (her face's are 4.5).
 const HEART = ['.#.#.', '#####', '.###.', '..#..'];
 const CELL = 2;
 const [heartX, heartY] = [256 - (5 * CELL) / 2, FAR.y + (NEAR.y - FAR.y) * 0.77 - 2 * CELL];
