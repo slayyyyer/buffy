@@ -1,7 +1,8 @@
 // What a drawing paints, read from its SVG text: every shape as outlines on
-// the canvas, through the transforms of the groups and <use>s round it. It
-// understands what the art script writes, and throws on an element or a path
-// command it does not know rather than let a shape go unseen.
+// the canvas, through the transforms of the groups and <use>s round it, and
+// none drawn at opacity 0. It understands what the art script writes, and
+// throws on a tag, an element or a path command it does not know rather than
+// let a shape go unseen.
 import { inside, segmentDistance } from './buffy-head.js';
 
 const NUMBER = /-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi;
@@ -13,7 +14,9 @@ const numbers = (text) => (text.match(NUMBER) ?? []).map(Number);
 function elements(svg) {
   const root = { name: '', attrs: {}, children: [], parent: null, text: svg };
   let open = root;
+  const read = new Set();
   for (const { 0: tag, 1: close, 2: name, 3: attrs, 4: selfClosing, index } of svg.matchAll(/<(\/?)([\w:]+)((?:\s+[\w:-]+="[^"]*")*)\s*(\/?)>/g)) {
+    read.add(index);
     if (close) {
       open.text = svg.slice(open.start, index + tag.length);
       open = open.parent;
@@ -23,6 +26,11 @@ function elements(svg) {
     const element = { name, attrs: Object.fromEntries(pairs), children: [], parent: open, start: index, text: tag };
     open.children.push(element);
     if (!selfClosing) open = element;
+  }
+  // Any other tag, such as one with its attributes in single quotes, would
+  // hide what it draws. Comments and the XML declaration draw nothing.
+  for (const { 0: tag, index } of svg.matchAll(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|</g)) {
+    if (tag === '<' && !read.has(index)) throw new Error(`svg-shapes cannot read the tag ${svg.slice(index, index + 60)}`);
   }
   return root;
 }
@@ -152,8 +160,10 @@ export function shapesIn(svg) {
   const out = [];
   const paint = (element, around, groups, style, clipped) => {
     const { name, attrs, children } = element;
-    if (name === 'defs') return;
-    const matrix = times(around, transformOf(attrs.transform));
+    if (name === 'defs' || Number(attrs.opacity ?? 1) === 0) return;
+    // A <use> draws what it refers to moved by its x and y, after its own transform.
+    const moved = name === 'use' ? STEPS.translate(Number(attrs.x ?? 0), Number(attrs.y ?? 0)) : STEPS.translate(0);
+    const matrix = times(times(around, transformOf(attrs.transform)), moved);
     const ids = attrs.id ? [...groups, attrs.id] : groups;
     const { fill = style.fill, stroke = style.stroke } = attrs;
     const width = Number(attrs['stroke-width'] ?? style.width);
