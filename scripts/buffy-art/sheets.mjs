@@ -75,6 +75,15 @@ function headCrop(buffy) {
   return { x: box.x - side / 2, y: box.y - side / 2, width: side, height: side };
 }
 
+// The icon's square: the head box trims her headphone cups (they span x 19.4 to
+// 492.6), so the icon is wider, centred on the same point, with a margin round
+// the cups and room for her tiara.
+const ICON_SIDE = 540;
+function iconCrop(buffy) {
+  const { x, y } = buffy.headBox || { x: 256, y: 278 };
+  return { x: x - ICON_SIDE / 2, y: y - ICON_SIDE / 2, width: ICON_SIDE, height: ICON_SIDE };
+}
+
 function faceCell(buffy, label, expression, size) {
   const { state = 'idle', pose = null, blink = false, gaze = { x: 0, y: 0 }, hobby = null, reducedMotion = true, now = 1000, stateSince = 0 } = expression;
   const extra = { state, poseOverride: pose, hobby, now, stateSince, reducedMotion, crop: headCrop(buffy), baseY: size.height };
@@ -150,7 +159,7 @@ function buildCells(name, { manifest, expressions = {}, pose = null }) {
     case 'fallback':
       return ['idle', 'working', 'done', 'needs-you'].map((state) => cell(buffy, state, CELL, { state }, true));
     case 'icon':
-      return [cell(buffy, 'icon 512x512', { width: 512, height: 512 }, { crop: headCrop(buffy), baseY: 512 })];
+      return [cell(buffy, 'icon 512x512', { width: 512, height: 512 }, { crop: iconCrop(buffy), baseY: 512 })];
     default:
       throw new Error(`Unknown sheet "${name}". Choose one of: ${SHEET_NAMES.join(', ')}`);
   }

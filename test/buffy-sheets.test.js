@@ -10,6 +10,7 @@ import { promisify } from 'node:util';
 import electronPath from 'electron';
 
 import { loadClassic } from './helpers/classic.js';
+import { CROWN } from '../scripts/buffy-art/lib/geometry.mjs';
 import { SHEET_NAMES, sheetCells } from '../scripts/buffy-art/sheets.mjs';
 
 const require = createRequire(import.meta.url);
@@ -100,13 +101,24 @@ test('the faces sheet draws one cell per expression, and none when there are non
 test('the faces and icon sheets frame a square on her head', () => {
   // The head box, like the face box, is a centre and a size.
   const head = buffy.headBox;
-  for (const name of ['faces', 'icon']) {
+  for (const name of ['faces']) {
     const [{ options }] = sheetCells(name, { manifest, expressions: { calm: { state: 'idle' } } });
     const { crop } = options;
     assert.equal(crop.width, crop.height, name);
     assert.deepEqual([crop.x + crop.width / 2, crop.y + crop.height / 2], [head.x, head.y], name);
     assert.ok(crop.width >= head.width && crop.height >= head.height, name);
   }
+});
+
+test('the icon sheet frames her head with both headphone cups whole, a margin, and her tiara', () => {
+  const [{ options }] = sheetCells('icon', { manifest });
+  const { crop } = options;
+  assert.equal(crop.width, crop.height);
+  assert.equal(crop.x + crop.width / 2, buffy.headBox.x);
+  // The cups span x 19.4 to 492.6; the head box trims them, so the icon has its own crop.
+  assert.ok(crop.x <= 19.4 - 16 && crop.x + crop.width >= 492.6 + 16, 'both cups, with a margin');
+  assert.ok(crop.y <= CROWN.y - 40, 'her tiara');
+  assert.ok(crop.y >= 0 && crop.y + crop.height <= 640, 'inside the canvas');
 });
 
 test('the fallback sheet uses the fallback renderer, and the sizes and icon sheets have their frames', () => {

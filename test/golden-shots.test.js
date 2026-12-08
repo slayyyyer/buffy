@@ -35,11 +35,11 @@ async function seedHome(home) {
   await fs.mkdir(home, { recursive: true });
   const prefs = defaultPrefs();
   prefs.characters.buffy.look = {
-    outfit: 'dress',
+    outfit: 'blue-princess',
     theme: 'plum',
-    bow: 'pink',
-    hat: 'sunhat',
-    glasses: 'round',
+    bow: 'none',
+    hat: 'tiara',
+    glasses: 'none',
     wand: 'none',
   };
   prefs.personality = {

@@ -40,8 +40,9 @@ export function headOutline(steps = RIM_STEPS, bottom = RIM_BOTTOM) {
   return [...right, ...left];
 }
 
-// Her head with its headphones: a centre and a size, like the face box. The
-// state effects sit around it.
+// Her head: a centre and a size, like the face box. It covers the cloud and the
+// inner part of her headphones, trimming the outer edge of each cup (they span
+// x 19.4 to 492.6). The state effects sit around it.
 export const HEAD_BOX = { x: 256, y: 278, width: 448, height: 310 };
 
 // The top of her head, where a hat sits: the middle of the rim's top step.
