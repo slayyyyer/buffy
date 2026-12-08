@@ -711,6 +711,53 @@ test("another companion's accessories are all drawn", async () => {
   }
 });
 
+// A warm-up builds, and a trim keeps, the layers layersFor() lists, so a frame
+// must ask the cache for those layers and no others. Typing alternates between
+// its two poses, and the list holds both, so its frames draw both.
+test('in every pose, compact and full, with a hobby and without, frames ask the cache for the layers a warm-up lists', async () => {
+  const companions = [
+    { id: 'buffy', look: { outfit: 'blue-princess', hat: 'tiara', theme: 'mint' } },
+    { id: 'pip', look: { outfit: 'comet', bow: 'gold', hat: 'beret', glasses: 'star', wand: 'heart', theme: 'butter' } },
+  ];
+  let checked = 0;
+  for (const { id, look } of companions) {
+    const character = realManifest.characters.find((one) => one.id === id);
+    manifest.characters.push(character);
+    try {
+      const { characters, layers } = load({ cache: true });
+      await characters.preload(id);
+      const asked = new Set();
+      const bitmap = layers.bitmap;
+      layers.bitmap = (image, spec) => {
+        asked.add(`${spec.key} ${spec.filter}`);
+        return bitmap(image, spec);
+      };
+      const askedBy = async (run) => {
+        asked.clear();
+        await run();
+        return [...asked].sort();
+      };
+      const { ctx } = recordingContext();
+      const poses = character.renderer === 'atlas' ? character.order : Object.keys(character.poses);
+      for (const pose of poses) {
+        const frames = pose === 'typingLeft' || pose === 'typingRight' ? ['typingLeft', 'typingRight'] : [pose];
+        for (const compact of [false, true]) {
+          for (const hobby of [null, 'reading']) {
+            const options = { characterId: id, look, width: 512, height: 640 / 0.96, compact, hobby, poseOverride: pose };
+            const listed = await askedBy(() => characters.warm(ctx, options));
+            const drawnKeys = await askedBy(() => frames.forEach((one) => characters.draw(ctx, { ...options, poseOverride: one })));
+            assert.deepEqual(drawnKeys, listed, `${id} ${pose}, ${compact ? 'compact' : 'full'}, ${hobby ?? 'no hobby'}`);
+            checked += 1;
+          }
+        }
+      }
+    } finally {
+      manifest.characters.pop();
+    }
+  }
+  assert.equal(checked, 4 * (14 + 9), 'every pose of both companions was checked');
+});
+
 test('Buffy draws only the tiara out of every piece a stored look could hold', async () => {
   const buffy = realManifest.characters.find((character) => character.id === 'buffy');
   manifest.characters.push(buffy);
