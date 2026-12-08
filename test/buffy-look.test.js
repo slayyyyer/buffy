@@ -76,7 +76,7 @@ test('a legacy preset does not gain a tiara', () => {
   assert.equal(prefs.characters.buffy.looks[0].look.hat, 'none');
 });
 
-test('a install with no wardrobe at all starts in the reference look', () => {
+test('an install with no wardrobe at all starts in the reference look', () => {
   assert.deepEqual(migrateLegacy({}).characters.buffy.look, REFERENCE_LOOK);
 });
 
