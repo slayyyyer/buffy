@@ -629,6 +629,93 @@ test("another companion's settings still offer every accessory", async () => {
   assert.deepEqual(switches, ['outfit', 'bow', 'hat', 'glasses', 'wand']);
 });
 
+const ACCESSORY_SLOTS = ['bow', 'hat', 'glasses', 'wand'];
+
+// Every piece a table of a character's slot runs through: those the catalog
+// knows, those the character lists or has art for, and a crown.
+function piecesFor(character, slot) {
+  const known = catalog.CATALOG.slots.find((one) => one.id === slot).items.map((item) => item.id);
+  return [...new Set([...known, ...(character.accessories?.[slot] ?? []), ...Object.keys(character.accessoryAssets?.[slot] ?? {}), 'crown'])];
+}
+
+test("for every piece, settings offer what the catalog allows and press the chip for what its isHiddenAccessory says she is drawn in", async () => {
+  const variants = [
+    ...['buffy', 'mochi', 'pip', 'mallow', 'fairy'].map((id) => ({ id, change: () => {} })),
+    // Each slot's only piece is not 'none'.
+    {
+      id: 'pip',
+      change: (pip) => {
+        for (const slot of ACCESSORY_SLOTS) pip.accessories[slot] = pip.accessories[slot].filter((piece) => piece !== 'none');
+      },
+    },
+    // A crown in each slot that she lists and has art for, but the catalog does not know.
+    {
+      id: 'pip',
+      change: (pip) => {
+        for (const slot of ACCESSORY_SLOTS) {
+          pip.accessories[slot].push('crown');
+          pip.accessoryAssets[slot].crown = `pip/accessories/${slot}-crown.svg`;
+        }
+      },
+    },
+  ];
+  let checked = 0;
+  for (const { id, change } of variants) {
+    const character = structuredClone(catalog.CATALOG.characters.find((one) => one.id === id));
+    change(character);
+    const pieces = Object.fromEntries(ACCESSORY_SLOTS.map((slot) => [slot, piecesFor(character, slot)]));
+    const rounds = Math.max(...ACCESSORY_SLOTS.map((slot) => pieces[slot].length));
+    for (let round = 0; round < rounds; round += 1) {
+      const worn = Object.fromEntries(ACCESSORY_SLOTS.map((slot) => [slot, pieces[slot][round] ?? 'none']));
+      const { chips, pressed } = await wardrobeChips(id, (payload) => {
+        const at = payload.catalog.characters.findIndex((one) => one.id === id);
+        payload.catalog.characters[at] = structuredClone(character);
+        payload.prefs.characters[id].look = { ...payload.prefs.characters[id].look, ...worn };
+      });
+      for (const slot of ACCESSORY_SLOTS) {
+        const value = worn[slot];
+        const where = `${id}'s ${slot} ${value}`;
+        const shown = catalog.isHiddenAccessory(character, slot, value) ? 'none' : value;
+        if (chips[slot]) {
+          assert.deepEqual(chips[slot], catalog.allowedItems(character, slot), `${where}: the picker offers what the catalog allows`);
+          assert.deepEqual(pressed[slot], chips[slot].includes(shown) ? [shown] : [], where);
+        } else {
+          assert.ok(shown === 'none' || !character.accessoryAssets?.[slot]?.[value], `${where}: no picker, yet she is drawn in it`);
+        }
+        checked += 1;
+      }
+    }
+  }
+  assert.ok(checked >= variants.length * ACCESSORY_SLOTS.length * 4, `only ${checked} pieces were checked`);
+});
+
+test('the overlay and the settings window tell her renderer the pieces the catalog knows', async () => {
+  const told = [];
+  const spy = (window) => {
+    const knowItems = window.BuffyCharacters.knowItems;
+    window.BuffyCharacters.knowItems = (slots) => {
+      told.push(slots.map((slot) => [slot.id, slot.items.map((item) => item.id)]));
+      return knowItems(slots);
+    };
+  };
+  const known = catalog.CATALOG.slots.map((slot) => [slot.id, slot.items.map((item) => item.id)]);
+  const { dom, handlers } = bootOverlay({ before: spy });
+  try {
+    handlers.get('catalog')(structuredClone(catalog.CATALOG));
+    assert.deepEqual(told, [known], 'the overlay, once the catalog arrives');
+  } finally {
+    dom.window.close();
+  }
+  const settings = bootSettings(settingsPayload(normalizePrefs(defaultPrefs(), { now: Date.now() })));
+  try {
+    spy(settings.window);
+    await waitFor(() => told.length === 2, 'the settings window to load its catalog');
+    assert.deepEqual(told[1], known, 'the settings window, as it loads');
+  } finally {
+    settings.window.close();
+  }
+});
+
 test('a character with no accessories list shows no accessory picker, as the catalog and the renderer have it', async () => {
   const { chips, switches } = await wardrobeChips('pip', (payload) => {
     delete payload.catalog.characters.find((character) => character.id === 'pip').accessories;

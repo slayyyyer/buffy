@@ -1085,6 +1085,8 @@
       if (!data?.prefs) throw new Error('Preferences could not be loaded.');
       prefs = data.prefs;
       catalog = data.catalog;
+      // Her previews are drawn without a piece the catalog does not know.
+      BuffyCharacters.knowItems(catalog.slots);
       characterId = prefs.companion.characterId || catalog.characters[0].id;
       $('version').textContent = `Buffy v${data.version}`;
       BuffyCharacters.preload(characterId);

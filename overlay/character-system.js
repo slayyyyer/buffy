@@ -22,13 +22,24 @@
     return MANIFEST.characters.find((character) => character.id === id) || MANIFEST.characters[0];
   }
 
+  // The pieces the catalog knows, by slot, once the page has it (knowItems()).
+  // Main sends it to the overlay before her preferences, and the settings
+  // window gets both at once. Until then every piece listed counts as known.
+  let knownItems = null;
+  function knowItems(slots) {
+    if (!Array.isArray(slots)) return;
+    knownItems = new Map(slots.map((slot) => [slot.id, (slot.items || []).map((item) => item.id)]));
+  }
+
   // One rule for "hidden", written the same way in catalog.cjs and settings.js:
-  // a character offers the pieces its accessories list names, and one it has
-  // art for but does not list is hidden. A look that still names it is kept
-  // and drawn without it. A character with no list offers none.
+  // a character offers the pieces its accessories list names and the catalog
+  // knows, and one it has art for but does not offer is hidden. A look that
+  // still names it is kept and drawn without it. A character with no list
+  // offers none.
   function isOffered(character, slot, value) {
     const offered = character.accessories?.[slot];
-    return Array.isArray(offered) && offered.includes(value);
+    const known = !knownItems || Boolean(knownItems.get(slot)?.includes(value));
+    return Array.isArray(offered) && offered.includes(value) && known;
   }
 
   // The art for a piece a look wears, or null for none or hidden.
@@ -1532,6 +1543,7 @@
     outfitFilter: (characterId, look) => outfitFilter(getCharacter(characterId), look),
     poseFor,
     atlasPose,
+    knowItems,
     draw,
     warm,
     trim,

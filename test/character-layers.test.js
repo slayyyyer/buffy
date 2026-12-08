@@ -827,3 +827,49 @@ test('a character with no accessories list offers nothing, in the catalog and in
     manifest.characters.pop();
   }
 });
+
+// Dolls whose lists the catalog and the renderer could read apart: one whose
+// only piece in each slot is not 'none', and one that lists, and has art for,
+// a crown the catalog does not know.
+const ACCESSORY_SLOTS = ['bow', 'hat', 'glasses', 'wand'];
+const choosy = doll('choosy', { head: 'choosy/head.svg', accessories: { bow: ['pink'], hat: ['tiara'], glasses: ['round'], wand: ['star'] } });
+const stranger = doll('stranger', {
+  accessories: Object.fromEntries(ACCESSORY_SLOTS.map((slot) => [slot, [...doll('stranger').accessories[slot], 'crown']])),
+  accessoryAssets: Object.fromEntries(Object.entries(doll('stranger').accessoryAssets).map(([slot, art]) => [slot, { ...art, crown: `stranger/${slot}-crown.svg` }])),
+});
+
+// Every piece a table of a character's slot runs through: those the catalog
+// knows, those the character lists or has art for, and a crown.
+function piecesFor(character, slot) {
+  const known = catalogCjs.CATALOG.slots.find((one) => one.id === slot).items.map((item) => item.id);
+  return [...new Set([...known, ...(character.accessories?.[slot] ?? []), ...Object.keys(character.accessoryAssets?.[slot] ?? {}), 'crown'])];
+}
+
+test("for every companion and piece, the renderer draws the piece exactly when it has art and the catalog's isHiddenAccessory does not hide it", async () => {
+  const everyone = [...realManifest.characters, choosy, stranger, doll('bare', { accessories: undefined })];
+  let checked = 0;
+  for (const character of everyone) {
+    manifest.characters.push(character);
+    try {
+      const { characters } = load();
+      // As the overlay and the settings window do once the catalog arrives.
+      characters.knowItems(catalogCjs.CATALOG.slots);
+      await characters.preload(character.id);
+      for (const slot of ACCESSORY_SLOTS) {
+        for (const value of piecesFor(character, slot)) {
+          const art = character.accessoryAssets?.[slot]?.[value];
+          const shows = Boolean(art) && !catalogCjs.isHiddenAccessory(character, slot, value);
+          const look = { outfit: 'none', bow: 'none', hat: 'none', glasses: 'none', wand: 'none', theme: 'plum', [slot]: value };
+          const { ctx, calls } = recordingContext();
+          characters.draw(ctx, { characterId: character.id, look, width: 512, height: 640 / 0.96, poseOverride: 'idle' });
+          assert.equal(drawn(calls).includes(`characters/${art}`), shows, `${character.id}'s ${slot} ${value}`);
+          checked += 1;
+        }
+      }
+    } finally {
+      manifest.characters.pop();
+    }
+  }
+  // Each slot's table holds at least none, two pieces the catalog knows and the crown.
+  assert.ok(checked >= everyone.length * ACCESSORY_SLOTS.length * 4, `only ${checked} pieces were checked`);
+});

@@ -859,6 +859,8 @@
 
   function applyCatalog(catalog) {
     state.catalog = catalog;
+    // She is drawn without a piece the catalog does not know, as it hides it.
+    BuffyCharacters.knowItems(catalog?.slots);
     BuffyCharacters.preload(characterId()).then(schedulePillLayout, schedulePillLayout);
   }
 
