@@ -36,10 +36,11 @@ export function inside({ x, y }, polygon) {
   return isIn;
 }
 
-// How far a point lies from the segment a-b.
+// How far a point lies from the segment a-b (from a, if a and b are one point).
 export function segmentDistance(p, a, b) {
   const [dx, dy] = [b.x - a.x, b.y - a.y];
-  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)));
+  const length = dx * dx + dy * dy;
+  const t = length ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / length)) : 0;
   return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
 }
 
