@@ -717,7 +717,11 @@
       target,
     );
     const shown = () => {
-      if (ticket === state.warmTicket) state.shown = target;
+      if (ticket !== state.warmTicket) return;
+      state.shown = target;
+      // The new look has its own top row: seat the pill (and the bubble that
+      // hangs off it) over it on the next idle frame.
+      schedulePillLayout();
     };
     BuffyCharacters.warm(ctx, options).then(shown, shown);
   }

@@ -101,7 +101,15 @@ function overlayApi(listen) {
   };
 }
 
-test('the overlay boots with the toolbar it actually wires', async () => {
+// The scripts index.html loads before renderer.js, in its order.
+const OVERLAY_SCRIPTS = ['character.js', 'characters/manifest.js', 'hobbies.js', 'pose-smoother.js', 'layer-cache.js', 'pixel-face.js', 'character-system.js'];
+
+/**
+ * Boot the overlay. `prepare(window)` runs before any script, `before(window)`
+ * after the character scripts and before renderer.js, so a test can wrap what
+ * the renderer will call. `handlers` holds what the renderer subscribed to.
+ */
+function bootOverlay({ prepare, before } = {}) {
   const handlers = new Map();
   const listen = (name) => (fn) => {
     handlers.set(name, fn);
@@ -109,10 +117,18 @@ test('the overlay boots with the toolbar it actually wires', async () => {
   };
   const dom = boot('index.html', (window) => {
     window.buffy = overlayApi(listen);
+    prepare?.(window);
   });
+  run(dom.window, ...OVERLAY_SCRIPTS);
+  before?.(dom.window);
+  run(dom.window, 'renderer.js');
+  return { dom, document: dom.window.document, handlers };
+}
+
+test('the overlay boots with the toolbar it actually wires', async () => {
+  const { dom, handlers } = bootOverlay();
 
   try {
-    run(dom.window, 'character.js', 'characters/manifest.js', 'hobbies.js', 'pose-smoother.js', 'layer-cache.js', 'pixel-face.js', 'character-system.js', 'renderer.js');
     const { document } = dom.window;
     await waitFor(() => document.querySelector('#toolbar [data-action]'), 'the overlay toolbar');
 
@@ -143,20 +159,21 @@ test('the overlay boots with the toolbar it actually wires', async () => {
 });
 
 test('the overlay draws the default look before preferences arrive', async () => {
-  const dom = boot('index.html', (window) => {
+  const drawn = [];
+  const { dom } = bootOverlay({
     // Preferences never arrive: no prefs event, and hello never answers.
-    window.buffy = overlayApi(() => () => {});
-    for (const name of ['hello']) window.buffy[name] = () => new Promise(() => {});
+    prepare: (window) => {
+      window.buffy.hello = () => new Promise(() => {});
+    },
+    before: (window) => {
+      const draw = window.BuffyCharacters.draw;
+      window.BuffyCharacters.draw = (ctx, options) => {
+        drawn.push(options);
+        return draw(ctx, options);
+      };
+    },
   });
   try {
-    run(dom.window, 'character.js', 'characters/manifest.js', 'hobbies.js', 'pose-smoother.js', 'layer-cache.js', 'pixel-face.js', 'character-system.js');
-    const drawn = [];
-    const draw = dom.window.BuffyCharacters.draw;
-    dom.window.BuffyCharacters.draw = (ctx, options) => {
-      drawn.push(options);
-      return draw(ctx, options);
-    };
-    run(dom.window, 'renderer.js');
     await waitFor(() => drawn.length > 0, 'the first frame');
     const buffy = dom.window.BuffyCharacters.getCharacter('buffy');
     assert.equal(drawn[0].characterId, 'buffy');
@@ -166,16 +183,140 @@ test('the overlay draws the default look before preferences arrive', async () =>
   }
 });
 
-test('the settings window boots every pane, including the trimmed Connection one', async () => {
+// Preferences as main.cjs broadcasts them, with `characterId` as her companion.
+// Return greetings are off, so she is idle (and her pill is laid out) at once.
+function prefsEvent(characterId, edit = () => {}) {
   const prefs = normalizePrefs(defaultPrefs(), { now: Date.now() });
+  prefs.companion.characterId = characterId;
+  prefs.personality.returnGreetings = false;
   for (const character of catalog.CATALOG.characters) {
     if (!prefs.characters[character.id]) prefs.characters[character.id] = defaultCharacterPrefs(character.defaultLook);
   }
-  const payload = {
+  edit(prefs);
+  return { prefs, mode: 'full', scale: 1 };
+}
+
+// A stand-in for the first row each character's frame paints, which the
+// overlay measures to seat her name pill. Each character gets its own row.
+const TOP_ROW = { buffy: 222, knight: 149, 'fox-wizard': 148, mallow: 233 };
+
+/**
+ * An overlay whose warm-ups wait for the test: each call to
+ * BuffyCharacters.warm is held in `warms` until the test settles it. The
+ * canvas reports a top row that depends on the character drawn last, and
+ * `frames` counts the frames drawn.
+ */
+function bootWarmingOverlay() {
+  const seen = { lastDrawn: null, frames: 0 };
+  const warms = [];
+  const overlay = bootOverlay({
+    prepare: (window) => {
+      const stub = window.HTMLCanvasElement.prototype.getContext;
+      window.HTMLCanvasElement.prototype.getContext = function getContext(...args) {
+        const ctx = stub.apply(this, args);
+        const canvas = this;
+        return new Proxy(ctx, {
+          get(target, property) {
+            if (property !== 'getImageData') return target[property];
+            return () => {
+              const data = new Uint8ClampedArray(canvas.width * canvas.height * 4);
+              const row = TOP_ROW[seen.lastDrawn];
+              if (row !== undefined) data[row * canvas.width * 4 + 3] = 255;
+              return { data, width: canvas.width, height: canvas.height };
+            };
+          },
+        });
+      };
+    },
+    before: (window) => {
+      const { BuffyCharacters } = window;
+      const draw = BuffyCharacters.draw;
+      BuffyCharacters.draw = (ctx, options) => {
+        seen.lastDrawn = options.characterId;
+        seen.frames += 1;
+        return draw(ctx, options);
+      };
+      // jsdom never loads her images, so loading is stubbed as done.
+      BuffyCharacters.preload = async () => ({ ready: true });
+      BuffyCharacters.warm = () => new Promise((resolve, reject) => warms.push({ resolve, reject }));
+    },
+  });
+  const afterFrames = async (count) => {
+    const target = seen.frames + count;
+    await waitFor(() => seen.frames >= target, `${count} more frames`);
+  };
+  return { ...overlay, seen, warms, afterFrames };
+}
+
+test('after a companion switch, the name pill and the bubble move to the new look once it is drawn', async () => {
+  const { dom, document, handlers, seen, warms, afterFrames } = bootWarmingOverlay();
+  try {
+    const pill = document.getElementById('pill');
+    const bubble = document.getElementById('bubble');
+    const { innerHeight } = dom.window;
+    // jsdom lays out nothing, so the pill is 0 px tall: it sits 8 px over her top row.
+    const seated = (id) => [`${TOP_ROW[id] - 8}px`, `${innerHeight - (TOP_ROW[id] - 8) + 8}px`];
+
+    handlers.get('prefs')(prefsEvent('buffy'));
+    warms.shift().resolve();
+    await waitFor(() => pill.style.top === seated('buffy')[0], 'the pill over Buffy');
+
+    handlers.get('prefs')(prefsEvent('knight'));
+    await afterFrames(3);
+    assert.equal(seen.lastDrawn, 'buffy', 'frames keep drawing her while the knight warms');
+    assert.deepEqual([pill.style.top, bubble.style.bottom], seated('buffy'));
+
+    warms.shift().resolve();
+    await waitFor(() => seen.lastDrawn === 'knight', 'the knight on screen');
+    await afterFrames(3);
+    assert.deepEqual([pill.style.top, bubble.style.bottom], seated('knight'), 'the pill and the bubble follow the knight');
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('a warm-up a newer one replaced never changes what she draws', async () => {
+  const { dom, handlers, seen, warms, afterFrames } = bootWarmingOverlay();
+  try {
+    handlers.get('prefs')(prefsEvent('buffy'));
+    warms.shift().resolve();
+    await afterFrames(2);
+
+    handlers.get('prefs')(prefsEvent('knight'));
+    handlers.get('prefs')(prefsEvent('fox-wizard'));
+    const [knight, fox] = warms.splice(0);
+    knight.resolve();
+    await afterFrames(3);
+    assert.equal(seen.lastDrawn, 'buffy', 'the replaced warm-up finished first, and changed nothing');
+    fox.resolve();
+    await waitFor(() => seen.lastDrawn === 'fox-wizard', 'the newest look on screen');
+
+    handlers.get('prefs')(prefsEvent('mallow'));
+    handlers.get('prefs')(prefsEvent('knight'));
+    const [mallow, knightAgain] = warms.splice(0);
+    knightAgain.resolve();
+    await waitFor(() => seen.lastDrawn === 'knight', 'the newest look on screen');
+    mallow.resolve();
+    await afterFrames(3);
+    assert.equal(seen.lastDrawn, 'knight', 'the replaced warm-up finished last, and changed nothing');
+  } finally {
+    dom.window.close();
+  }
+});
+
+/**
+ * A settings payload as main.cjs sends it: every companion with a stored
+ * look, `prefs` as given.
+ */
+function settingsPayload(prefs) {
+  for (const character of catalog.CATALOG.characters) {
+    if (!prefs.characters[character.id]) prefs.characters[character.id] = defaultCharacterPrefs(character.defaultLook);
+  }
+  return {
     version,
     scale: 1,
     prefs,
-    catalog: catalog.CATALOG,
+    catalog: structuredClone(catalog.CATALOG),
     connections: {},
     connection: {},
     health: { ok: true, port: 4517, version, adapters: {}, pendingRequests: 0 },
@@ -185,7 +326,10 @@ test('the settings window boots every pane, including the trimmed Connection one
     sources: {},
     notificationsSupported: true,
   };
+}
 
+// Boot the settings window with its scripts, serving `payload`.
+function bootSettings(payload) {
   const dom = boot('settings.html', (window) => {
     window.buffySettings = {
       get: async () => payload,
@@ -196,9 +340,14 @@ test('the settings window boots every pane, including the trimmed Connection one
       onState: () => () => {},
     };
   });
+  run(dom.window, 'character.js', 'characters/manifest.js', 'layer-cache.js', 'pixel-face.js', 'character-system.js', 'settings.js');
+  return dom;
+}
+
+test('the settings window boots every pane, including the trimmed Connection one', async () => {
+  const dom = bootSettings(settingsPayload(normalizePrefs(defaultPrefs(), { now: Date.now() })));
 
   try {
-    run(dom.window, 'character.js', 'characters/manifest.js', 'layer-cache.js', 'pixel-face.js', 'character-system.js', 'settings.js');
     const { document } = dom.window;
     await waitFor(() => document.querySelector('[data-section]'), 'the settings sections');
 
@@ -231,38 +380,12 @@ test('the settings window boots every pane, including the trimmed Connection one
 async function wardrobeChips(characterId, edit = () => {}) {
   const prefs = normalizePrefs(defaultPrefs(), { now: Date.now() });
   prefs.companion.characterId = characterId;
-  for (const character of catalog.CATALOG.characters) {
-    if (!prefs.characters[character.id]) prefs.characters[character.id] = defaultCharacterPrefs(character.defaultLook);
-  }
+  const payload = settingsPayload(prefs);
   // A look saved while she still wore her bow and glasses.
   prefs.characters.buffy.look = { ...prefs.characters.buffy.look, bow: 'pink', glasses: 'round' };
-  const payload = {
-    version,
-    scale: 1,
-    prefs,
-    catalog: structuredClone(catalog.CATALOG),
-    connections: {},
-    connection: {},
-    health: { ok: true, port: 4517, version, adapters: {}, pendingRequests: 0 },
-    watch: { enabled: true, directory: 'C:/code/demo', quietMs: 2000 },
-    update: { packaged: true, ready: false, version: null, deferred: false },
-    shortcut: { accelerator: 'CommandOrControl+Shift+B', ok: true },
-    sources: {},
-    notificationsSupported: true,
-  };
   edit(payload);
-  const dom = boot('settings.html', (window) => {
-    window.buffySettings = {
-      get: async () => payload,
-      action: async () => ({ ok: true }),
-      close: async () => {},
-      openExternal: async () => {},
-      onSection: () => () => {},
-      onState: () => () => {},
-    };
-  });
+  const dom = bootSettings(payload);
   try {
-    run(dom.window, 'character.js', 'characters/manifest.js', 'layer-cache.js', 'pixel-face.js', 'character-system.js', 'settings.js');
     const { document } = dom.window;
     await waitFor(() => document.querySelector('.slot .chip'), 'the wardrobe pickers');
     const chips = {};
