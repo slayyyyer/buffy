@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { RIM, clearOfHead, inside } from './helpers/buffy-head.js';
+import { RIM, clearOfHead, inside, segmentDistance } from './helpers/buffy-head.js';
 import { loadClassic } from './helpers/classic.js';
 import { recordingContext } from './helpers/recording-context.js';
 import poses from '../scripts/buffy-art/poses/index.mjs';
@@ -141,6 +141,86 @@ test("with Buffy's head box, confetti falls round her head and never crosses her
     // Still all round her head: either side of her screen, and above her head.
     assert.ok(pieces.some((p) => p.x < screen.left) && pieces.some((p) => p.x > screen.right), 'confetti falls either side of her screen');
     assert.ok(pieces.some((p) => p.y < headTop), 'confetti falls from above her head');
+  }
+});
+
+// Buffy's frame in her 380x650 window at a window scale, as draw() lays it out
+// (the frame keeps her canvas's 512:640 and fills the window's width), with
+// her manifest head box; `toArt` takes a frame point to her 512x640 canvas.
+function buffyFrame(scale, { compact = false } = {}) {
+  // Compact's window is 234x300 and its frame fills 98% of its height.
+  const [winWidth, winHeight, fill] = compact ? [234, 300, 0.98] : [380, 650, 0.96];
+  const drawHeight = Math.min(winHeight * scale * fill, (winWidth * scale) / (512 / 640));
+  const drawWidth = drawHeight * (512 / 640);
+  return {
+    frame: { x: 0, y: 0, width: drawWidth, height: drawHeight },
+    head: { cx: (256 / 512) * drawWidth, cy: (278 / 640) * drawHeight, width: (448 / 512) * drawWidth, height: (310 / 640) * drawHeight },
+    toArt: ({ x, y }) => ({ x: (x / drawWidth) * 512, y: (y / drawHeight) * 640 }),
+  };
+}
+
+// The error cloud as drawn: its box, its three drops (top and bottom ends)
+// and its line width, in frame units.
+function errorCloud({ frame, head }) {
+  const { ctx, calls } = recordingContext();
+  drawStateEffects(ctx, { ...frame, state: 'error', pose: null, now: 1000, reducedMotion: true, pending: 0, head });
+  const paths = [];
+  for (const { name, args } of calls) {
+    if (name === 'beginPath') paths.push([]);
+    else if (name === 'moveTo' || name === 'lineTo') paths.at(-1).push({ x: args[0], y: args[1] });
+    else if (name === 'arcTo') paths.at(-1).push({ x: args[0], y: args[1] }, { x: args[2], y: args[3] });
+  }
+  const [cloud, ...drops] = paths;
+  const xs = cloud.map((p) => p.x);
+  const ys = cloud.map((p) => p.y);
+  return {
+    box: { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) },
+    drops: drops.map(([top, bottom]) => ({ top, bottom })),
+    lineWidth: calls.filter((c) => c.name === 'set:lineWidth').at(-1).args[0],
+  };
+}
+
+// How deep a point on her canvas lies inside her rim (0 outside it).
+const intoHead = (p) => (inside(p, RIM) ? Math.min(...RIM.map((a, i) => segmentDistance(p, a, RIM[(i + 1) % RIM.length]))) : 0);
+
+test('at window scale 1 the error cloud is drawn as it was signed off', () => {
+  const at1 = buffyFrame(1);
+  const { frame, head } = at1;
+  const top = head.cy - head.height / 2 - 56;
+  const drawn = errorCloud(at1);
+  close(drawn.box, { left: head.cx - 20, right: head.cx + 20, top, bottom: top + 18 });
+  close(drawn.drops.map((drop) => [drop.top.x, drop.top.y, drop.bottom.x, drop.bottom.y]), [0, 1, 2].map((i) => [
+    head.cx - 12 + i * 12, top + frame.height * 0.06, head.cx - 12 + i * 12 - 4, top + frame.height * 0.12,
+  ]));
+  assert.equal(drawn.lineWidth, 2);
+});
+
+test('at every size of her head the error cloud grows with it, and its drops stay between the cloud and her head', () => {
+  const at1 = buffyFrame(1);
+  const signedOff = errorCloud(at1);
+  const deepest = Math.max(...signedOff.drops.map((drop) => intoHead(at1.toArt(drop.bottom))));
+  // Her larger window scales, and her compact frame, whose head is 0.62 of
+  // the signed-off one's.
+  const sizes = [
+    ['window scale 1.75', buffyFrame(1.75), 1.75],
+    ['window scale 3.5', buffyFrame(3.5), 3.5],
+    ['compact', buffyFrame(1, { compact: true }), 292.5 / 475],
+  ];
+  for (const [name, sized, grown] of sizes) {
+    const drawn = errorCloud(sized);
+    const headTop = sized.head.cy - sized.head.height / 2;
+    for (const [i, drop] of drawn.drops.entries()) {
+      assert.ok(drop.top.y > drawn.box.bottom, `at ${name}, drop ${i} starts below the cloud`);
+      assert.ok(Math.abs(drop.bottom.y - headTop) < 0.01 * sized.head.height, `at ${name}, drop ${i} ends ${(drop.bottom.y - headTop).toFixed(1)} px from the top of her head`);
+      for (const end of [drop.top, drop.bottom]) {
+        const art = sized.toArt(end);
+        assert.ok(intoHead(art) <= deepest + 1e-6, `at ${name}, drop ${i} reaches ${(intoHead(art) - deepest).toFixed(1)} px further into her head than at scale 1`);
+      }
+    }
+    // The same picture as at scale 1, on her canvas.
+    const toArtBox = (cloud, toArt) => [toArt({ x: cloud.box.left, y: cloud.box.top }), toArt({ x: cloud.box.right, y: cloud.box.bottom })];
+    close(toArtBox(drawn, sized.toArt), toArtBox(signedOff, at1.toArt));
+    assert.ok(Math.abs(drawn.lineWidth - 2 * grown) < 1e-6, `at ${name} the drops are ${drawn.lineWidth} px wide`);
   }
 });
 

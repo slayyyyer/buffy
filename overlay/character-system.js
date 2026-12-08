@@ -693,6 +693,11 @@
     ctx.restore();
   }
 
+  // Her error cloud was signed off in her 380x650 window at window scale 1: a
+  // 475 px frame, in which her head box is 310 of her 640 px tall (230 px).
+  const SIGNED_OFF_FRAME_HEIGHT = 475;
+  const SIGNED_OFF_HEAD_HEIGHT = (310 / 640) * SIGNED_OFF_FRAME_HEIGHT;
+
   // Where every state effect goes, as plain numbers. With a head (a centre
   // and size, like the face box) each effect sits around the head and scales
   // with its width, so none lands on a screen set into the head. Without one
@@ -704,7 +709,11 @@
     const w = head ? head.width : width;
     const h = head ? head.height : height;
     const headTop = head ? head.cy - head.height / 2 : 0;
-    const cloudTop = head ? headTop - 56 : y + height * 0.05;
+    // With a head, the error cloud is drawn as signed off, grown or shrunk
+    // with her head (exactly 1 at window scale 1); without one it keeps its
+    // fixed size.
+    const cloudScale = head ? h / SIGNED_OFF_HEAD_HEIGHT : 1;
+    const cloudTop = head ? headTop - 56 * cloudScale : y + height * 0.05;
     const orbitRx = w * 0.45;
     return {
       scale: { w, h },
@@ -717,10 +726,17 @@
       // The wave heart. With a head it floats clear of it, just above the
       // headphone on the side she waves on (her waving mitten is to the right).
       heart: head ? { x: cx + w * 0.51, y: cy - h * 0.06 } : { x: cx + w * 0.42, y: cy - h * 0.05 },
-      // The error cloud's top, and where its three drops start and end.
+      // The error cloud's top, where its three drops start and end, and how
+      // much bigger than its 40x18 px it is drawn.
       cloudTop: head
-        ? { x: cx, y: cloudTop, dropTop: cloudTop + height * 0.06, dropBottom: cloudTop + height * 0.12 }
-        : { x: cx, y: cloudTop, dropTop: y + height * 0.11, dropBottom: y + height * 0.17 },
+        ? {
+          x: cx,
+          y: cloudTop,
+          dropTop: cloudTop + SIGNED_OFF_FRAME_HEIGHT * 0.06 * cloudScale,
+          dropBottom: cloudTop + SIGNED_OFF_FRAME_HEIGHT * 0.12 * cloudScale,
+          scale: cloudScale,
+        }
+        : { x: cx, y: cloudTop, dropTop: y + height * 0.11, dropBottom: y + height * 0.17, scale: 1 },
       // Sparkles that circle the head when a turn is done.
       orbit: head
         ? { cx, cy, rx: w * 0.5, ry: h * 0.58, size: w * 0.018 }
@@ -795,18 +811,19 @@
     }
     if (state === 'error') {
       const cloud = place.cloudTop;
+      const k = cloud.scale;
       ctx.save();
       ctx.globalAlpha = 0.85;
       ctx.fillStyle = '#6b4a66';
-      roundRect(ctx, cloud.x - 20, cloud.y, 40, 18, 9);
+      roundRect(ctx, cloud.x - 20 * k, cloud.y, 40 * k, 18 * k, 9 * k);
       ctx.fill();
       ctx.strokeStyle = '#9fd0e0';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2 * k;
       for (let i = 0; i < 3; i += 1) {
-        const rx = cloud.x - 12 + i * 12;
+        const rx = cloud.x - 12 * k + i * 12 * k;
         ctx.beginPath();
         ctx.moveTo(rx, cloud.dropTop);
-        ctx.lineTo(rx - 4, cloud.dropBottom);
+        ctx.lineTo(rx - 4 * k, cloud.dropBottom);
         ctx.stroke();
       }
       ctx.restore();
