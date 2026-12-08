@@ -145,3 +145,16 @@ Final (Task 14), cached, scale 3.5 (a single run; CPU-bound at about 31 ms a fra
 - The everyday outfits keep their new details: honey-yellow rain boots to match the coat, the overalls' rounded legs, and no Mary Janes or socks with the cherry sundress and tulip skirt.
 - Contrast: every outfit stays as drawn, including the pink princess and pearl party in the small settings preview and starlight on dark backgrounds.
 - Every outfit is signed off as drawn.
+
+### Final sign-off (Task 14): signed off 2026-12-07
+
+- Shown:
+  - the app icon at 512 and at 16, 24, 32 and 48 px;
+  - the site portrait;
+  - the overlay, compose and settings screenshots;
+  - the "Final (Task 14)" performance rows above, against the baseline and its 10% bar.
+- The icon keeps the old rounded pink tile and shows her head with both headphones whole, the tiara and the pixel face. Her eyes read at 24 and 32 px; at 16 px they are two dots on the dark screen.
+- The portraits have no ground shadow, since the site adds its own shadow and bob to the hero.
+- The settings screenshot is now 1062×733, captured at 1× pixel density. The overlay screenshot shows her idle with her name pill instead of the old "That tickles!" moment.
+- README.md isn't edited on this branch. The user has its alt-text changes, for lines 9, 136, 164 and 222, to make in their own copy.
+- The icon, the site images and the performance are signed off.
