@@ -109,3 +109,11 @@ Felt base, cached, scale 3.5 (Task 8, checkpoint 1). The probe warns below 50 fp
 - Raised arms (happy, celebrate, wave, tapping, flustered): keep them as drawn. Their faces and effects tell them apart.
 - Gardening: she waters the sprout. The pot stands on the ground under the watering can's spout, so the drops land on the sprout, and her other mitten rests at her side.
 - The other poses are signed off as drawn.
+
+### Checkpoint 3: signed off 2026-12-07
+
+- Shown: all 19 outfits at 2×, every outfit under each of the 7 themes, the blue princess and the four newest gowns on a dark background at 1×, and the gowns in the settings preview enlarged 6×.
+- Themes: every outfit except the blue princess keeps its colours as drawn under every theme, so cranberry stays cranberry and Night garden's stars stay gold. Themes still recolour the blue princess and set their accent and glow colours. This replaces checkpoint 1's "other outfits keep today's tints".
+- The everyday outfits keep their new details: honey-yellow rain boots to match the coat, the overalls' rounded legs, and no Mary Janes or socks with the cherry sundress and tulip skirt.
+- Contrast: every outfit stays as drawn, including the pink princess and pearl party in the small settings preview and starlight on dark backgrounds.
+- Every outfit is signed off as drawn.
