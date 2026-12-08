@@ -9,6 +9,10 @@
  *
  * The left eye is painted and mirrored. Only a gaze, thinking's glance and its
  * "…", the tapping mitten and working's prompt break the symmetry.
+ *
+ * Only her screen's 56×28 grid is supported. The eyes are laid out from
+ * `cols` and `rows`, but the mouths, the cheeks, the prompt, the marks and the
+ * mitten sit on fixed rows of that grid, and some on fixed columns too.
  */
 (function pixelFace(root) {
   'use strict';
