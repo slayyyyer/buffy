@@ -106,13 +106,15 @@
 
   // The colour filter a look's theme puts on its outfit. An atlas outfit is
   // drawn as it is. A layered character may give an outfit its own filter per
-  // theme (outfitThemeFilters; null keeps the outfit as drawn), and any other
-  // outfit takes the theme's.
+  // theme (outfitThemeFilters; null keeps the outfit as drawn). Any other
+  // outfit takes outfitFilterDefault when the character sets one (null keeps
+  // every outfit as drawn), and the theme's own filter when it doesn't.
   function outfitFilter(character, look = {}) {
     if (character.renderer === 'atlas') return null;
     const theme = has(THEMES, look.theme) ? look.theme : 'plum';
     const own = has(character.outfitThemeFilters, look.outfit) ? character.outfitThemeFilters[look.outfit] : null;
-    return has(own, theme) ? own[theme] : THEMES[theme].filter;
+    if (has(own, theme)) return own[theme];
+    return has(character, 'outfitFilterDefault') ? character.outfitFilterDefault : THEMES[theme].filter;
   }
 
   // The five reaction poses have hand-drawn art on Buffy only. Atlas companions

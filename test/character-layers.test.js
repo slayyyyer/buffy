@@ -279,11 +279,49 @@ test("each theme gives Buffy's blue princess dress its own colour, and plum keep
   assert.equal(new Set(tinted).size, tinted.length, 'two themes give the dress the same colour');
 });
 
-test("every other outfit, and every other companion's, keeps today's theme filters", () => {
+test('every Buffy outfit but the blue princess keeps its colours under all seven of her themes', () => {
+  const buffy = realManifest.characters.find((character) => character.id === 'buffy');
+  assert.deepEqual([...buffy.themes], Object.keys(THEME_FILTERS));
+  let checked = 0;
+  for (const outfit of buffy.outfits) {
+    if (outfit === 'blue-princess') continue;
+    for (const theme of buffy.themes) {
+      assert.equal(real.outfitFilter('buffy', { outfit, theme }), null, `${outfit} under ${theme}`);
+      checked += 1;
+    }
+  }
+  assert.equal(checked, (buffy.outfits.length - 1) * 7);
+});
+
+test('a layered character without the keep-colours setting takes the theme filter', () => {
+  manifest.characters.push(doll('plainfilter', { outfits: ['gown'] }));
+  try {
+    const { characters } = load();
+    for (const [theme, today] of Object.entries(THEME_FILTERS)) {
+      assert.equal(characters.outfitFilter('plainfilter', { outfit: 'gown', theme }), today);
+    }
+  } finally {
+    manifest.characters.pop();
+  }
+});
+
+test("a layered character that keeps its outfits' colours still honours an outfit's own filters", () => {
+  manifest.characters.push(doll('keeper', { outfitFilterDefault: null, outfitThemeFilters: { gown: { mint: 'sepia(1)' } } }));
+  try {
+    const { characters } = load();
+    assert.equal(characters.outfitFilter('keeper', { outfit: 'gown', theme: 'mint' }), 'sepia(1)');
+    assert.equal(characters.outfitFilter('keeper', { outfit: 'gown', theme: 'rose' }), null);
+    assert.equal(characters.outfitFilter('keeper', { outfit: 'cape', theme: 'rose' }), null);
+  } finally {
+    manifest.characters.pop();
+  }
+});
+
+test("every other companion's outfits keep today's theme filters", () => {
   let checked = 0;
   for (const character of realManifest.characters) {
+    if (character.id === 'buffy') continue;
     for (const outfit of character.outfits) {
-      if (character.id === 'buffy' && outfit === 'blue-princess') continue;
       for (const [theme, today] of Object.entries(THEME_FILTERS)) {
         // An atlas companion's outfit is drawn as it is.
         const expected = character.renderer === 'atlas' ? null : today;
@@ -292,7 +330,7 @@ test("every other outfit, and every other companion's, keeps today's theme filte
       }
     }
   }
-  assert.ok(checked > 7 * 18, 'all her other outfits are checked');
+  assert.ok(checked > 0);
 });
 
 // A layered doll with its own filters for one outfit: mint and sky are its own,
