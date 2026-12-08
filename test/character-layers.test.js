@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import { createRequire } from 'node:module';
 
 import { loadClassic } from './helpers/classic.js';
+import { ACCESSORY_SLOTS, piecesFor } from './helpers/pieces.js';
 import { recordingContext } from './helpers/recording-context.js';
 
 const SIZE = { width: 512, height: 640 };
@@ -854,19 +855,11 @@ test('a character with no accessories list offers nothing, in the catalog and in
 // Dolls whose lists the catalog and the renderer could read apart: one whose
 // only piece in each slot is not 'none', and one that lists, and has art for,
 // a crown the catalog does not know.
-const ACCESSORY_SLOTS = ['bow', 'hat', 'glasses', 'wand'];
 const choosy = doll('choosy', { head: 'choosy/head.svg', accessories: { bow: ['pink'], hat: ['tiara'], glasses: ['round'], wand: ['star'] } });
 const stranger = doll('stranger', {
   accessories: Object.fromEntries(ACCESSORY_SLOTS.map((slot) => [slot, [...doll('stranger').accessories[slot], 'crown']])),
   accessoryAssets: Object.fromEntries(Object.entries(doll('stranger').accessoryAssets).map(([slot, art]) => [slot, { ...art, crown: `stranger/${slot}-crown.svg` }])),
 });
-
-// Every piece a table of a character's slot runs through: those the catalog
-// knows, those the character lists or has art for, and a crown.
-function piecesFor(character, slot) {
-  const known = catalogCjs.CATALOG.slots.find((one) => one.id === slot).items.map((item) => item.id);
-  return [...new Set([...known, ...(character.accessories?.[slot] ?? []), ...Object.keys(character.accessoryAssets?.[slot] ?? {}), 'crown'])];
-}
 
 test("for every companion and piece, the renderer draws the piece exactly when it has art and the catalog's isHiddenAccessory does not hide it", async () => {
   const everyone = [...realManifest.characters, choosy, stranger, doll('bare', { accessories: undefined })];

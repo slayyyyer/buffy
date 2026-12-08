@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 
 import { defaultCharacterPrefs, defaultPrefs, normalizePrefs } from '../src/prefs.js';
+import { ACCESSORY_SLOTS, piecesFor } from './helpers/pieces.js';
 
 const require = createRequire(import.meta.url);
 const catalog = require('../overlay/catalog.cjs');
@@ -572,9 +573,8 @@ test('the settings window boots every pane, including the trimmed Connection one
   }
 });
 
-// The wardrobe pickers a companion's Companion pane shows, as slot -> chip values.
-// The settings window's wardrobe: each picker's chips, the chips pressed in
-// each, and the Clothing switches it shows.
+// The wardrobe a companion's Companion pane shows: each picker's chips (slot
+// -> chip values), the chips pressed in each, and the Clothing switches.
 async function wardrobeChips(characterId, edit = () => {}) {
   const prefs = normalizePrefs(defaultPrefs(), { now: Date.now() });
   prefs.companion.characterId = characterId;
@@ -628,15 +628,6 @@ test("another companion's settings still offer every accessory", async () => {
   assert.deepEqual(pressed.hat, ['beret']);
   assert.deepEqual(switches, ['outfit', 'bow', 'hat', 'glasses', 'wand']);
 });
-
-const ACCESSORY_SLOTS = ['bow', 'hat', 'glasses', 'wand'];
-
-// Every piece a table of a character's slot runs through: those the catalog
-// knows, those the character lists or has art for, and a crown.
-function piecesFor(character, slot) {
-  const known = catalog.CATALOG.slots.find((one) => one.id === slot).items.map((item) => item.id);
-  return [...new Set([...known, ...(character.accessories?.[slot] ?? []), ...Object.keys(character.accessoryAssets?.[slot] ?? {}), 'crown'])];
-}
 
 test("for every piece, settings offer what the catalog allows and press the chip for what its isHiddenAccessory says she is drawn in", async () => {
   const variants = [
