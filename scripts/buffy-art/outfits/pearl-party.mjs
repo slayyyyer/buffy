@@ -5,7 +5,7 @@
 // with scalloped cuffs.
 import { clothFilters, down, gown, onArc, onCurve, pearl, pearlShade, puffShade, puffSleeve, scallopHem, sheen, sides, waistband } from '../lib/cloth.mjs';
 import { C, MIRROR, REF } from '../lib/geometry.mjs';
-import { svg } from '../lib/svg.mjs';
+import { pt, svg } from '../lib/svg.mjs';
 
 const WAIST = 318;
 const HEM = 378;
@@ -22,7 +22,7 @@ const tulle = gown({ top: 345, waist: 70, hem: TULLE.hem, half: TULLE.half, hemE
 const hemPearls = Array.from({ length: SCALLOPS - 1 }, (_, k) => [C - HALF + ((k + 1) * 2 * HALF) / SCALLOPS, HEM + 1.6]);
 // The bodice, scooped under her chin, its neckline edged with pearls.
 const NECK = [[247, 287], [C, 311], [317, 287]];
-const bodice = `M247 287 Q${C} 311 317 287 L321 ${WAIST} L243 ${WAIST} Z`;
+const bodice = `M${pt(NECK[0])} Q${pt(NECK[1])} ${pt(NECK[2])} L321 ${WAIST} L243 ${WAIST} Z`;
 const neckPearls = Array.from({ length: 11 }, (_, k) => onCurve(...NECK)(0.1 + (0.8 * k) / 10));
 const band = waistband(WAIST, { half: 41, above: 3, below: 3.5, flare: 0.6 });
 // The rosette of pearls clasping the waistband at her front: a big pearl
