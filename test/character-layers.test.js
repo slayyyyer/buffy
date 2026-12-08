@@ -117,6 +117,23 @@ test('compact mode keeps the idle arms and skips front parts and the wand', asyn
   ]);
 });
 
+test('a character with a head but no compact pose keeps its idle arms in compact, and warming builds them', async () => {
+  manifest.characters.push(doll('headed', { head: 'headed/head.svg' }));
+  try {
+    const { calls } = await render('headed', { compact: true, poseOverride: 'wave' });
+    assert.deepEqual(drawn(calls).slice(0, 2), ['characters/headed/base.svg', 'characters/headed/poses/idle.svg']);
+    const { characters, created } = load({ cache: true });
+    const { ctx } = recordingContext();
+    const options = { characterId: 'headed', look: LOOK, width: 512, height: 640 / 0.96, compact: true, poseOverride: 'wave' };
+    await characters.warm(ctx, options);
+    const built = created.length;
+    characters.draw(ctx, options);
+    assert.equal(created.length, built, 'the frame builds a layer the warm-up did not');
+  } finally {
+    manifest.characters.pop();
+  }
+});
+
 test('the wand still comes after the bow when she idles with a head layer', async () => {
   const { calls } = await render('doll', { poseOverride: 'idle' });
   assert.equal(drawn(calls).at(-1), 'characters/doll/wand.svg');

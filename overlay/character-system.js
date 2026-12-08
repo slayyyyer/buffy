@@ -1081,6 +1081,12 @@
     return { pose, reactionPose };
   }
 
+  // The pose whose arms a character with a head keeps behind it in compact:
+  // its manifest's compactPose, or idle.
+  function compactPoseOf(character) {
+    return character.compactPose || 'idle';
+  }
+
   // The layers draw() would ask the cache for, in draw order. Typing alternates
   // between two poses, so both are listed.
   function layersFor(character, style, { look = {}, clothing = {}, compact = false, hobby = null }, pose) {
@@ -1109,7 +1115,7 @@
     }
     add(character.base);
     if (character.head) {
-      addPoses(character.poses, compact ? character.compactPose : pose);
+      addPoses(character.poses, compact ? compactPoseOf(character) : pose);
       addOutfit();
       add(character.head);
       if (!compact) addPoses(character.posesFront, pose);
@@ -1398,7 +1404,7 @@
         // The head sits above the outfit, and the front arms above the head, so
         // a raised hand can pass in front of her face. Compact keeps the idle
         // arms behind the body and skips the front ones.
-        drawPoseLayer(compact ? character.compactPose : pose, character.poses);
+        drawPoseLayer(compact ? compactPoseOf(character) : pose, character.poses);
         drawOutfit();
         drawImage(imageFor(character.id, character.head), character.head);
         if (!compact) drawPoseLayer(pose, character.posesFront);
