@@ -55,7 +55,7 @@ Transitions (the final review's I3). The probe covers what the steady probe does
 
 - After the fixes, frames draw only cached layers in every case but the last two, a new size and startup, which may still rebuild.
 - At scale 1, every worst gap after the fixes but startup's is 19 ms or less, about one frame's interval: no frame is missed.
-- At 1.75, a layer built in an idle slot still holds the main thread for 20–33 ms, because its SVG is rastered when the task that draws it ends. The next frame waits that long. Two more runs at 1.75 gave case 1's worst gap as 29.2 and 29.4 ms, and typing's start as 40.3 and 41.6. Each of those gaps holds exactly one layer built in an idle slot. Case 1's gap starts 11–16 ms after the event, about 250 ms before the smoother shows the pose, and typing's starts 350–368 ms after it, while she types. Neither gap is a frame building a layer: in those runs no frame in either case took more than 11.1 ms.
+- At 1.75, a layer built in an idle slot still holds the main thread for 21.6–33.5 ms, because its SVG is rastered when the task that draws it ends. The next frame waits that long. Two more runs at 1.75 gave case 1's worst gap as 29.2 and 29.4 ms, and typing's start as 40.3 and 41.6. Each of those gaps holds exactly one layer built in an idle slot. Case 1's gap starts 11–16 ms after the event, over 200 ms before the smoother shows the pose at 250 ms, and typing's starts 350–368 ms after it, while she types. Neither gap is a frame building a layer: in those runs no frame in either case took more than 11.1 ms.
 
 Raw runs (baseline rows use `--no-cache`; the "Old art, cached" rows use the default cache). Baseline was taken on today's art after adding `rendererMemoryMB` to the probe, which is a probe change only.
 
