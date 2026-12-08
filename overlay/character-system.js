@@ -22,15 +22,28 @@
     return MANIFEST.characters.find((character) => character.id === id) || MANIFEST.characters[0];
   }
 
-  // The art for a piece a look wears, or null for none. A character lists the
-  // pieces it offers in accessories; one it has art for but does not list is
-  // hidden, and a look that still names it draws without it. A character with
-  // no list shows everything it has art for.
-  function accessoryAsset(character, slot, value) {
-    if (!value || value === 'none') return null;
+  // One rule for "hidden", written the same way in catalog.cjs and settings.js:
+  // a character offers the pieces its accessories list names, and one it has
+  // art for but does not list is hidden. A look that still names it is kept
+  // and drawn without it. A character with no list offers none.
+  function isOffered(character, slot, value) {
     const offered = character.accessories?.[slot];
-    if (Array.isArray(offered) && !offered.includes(value)) return null;
+    return Array.isArray(offered) && offered.includes(value);
+  }
+
+  // The art for a piece a look wears, or null for none or hidden.
+  function accessoryAsset(character, slot, value) {
+    if (!value || value === 'none' || !isOffered(character, slot, value)) return null;
     return character.accessoryAssets?.[slot]?.[value] || null;
+  }
+
+  // A look as the renderer draws it: every hidden piece is none.
+  function shownLook(character, look) {
+    const shown = { ...look };
+    for (const slot of ['bow', 'hat', 'glasses', 'wand']) {
+      if (!accessoryAsset(character, slot, shown[slot])) shown[slot] = 'none';
+    }
+    return shown;
   }
 
   function assetList(character) {
@@ -217,7 +230,7 @@
     ctx.restore();
   }
 
-  function drawLegacy(ctx, options) {
+  function drawLegacy(ctx, options, character) {
     if (!globalThis.BuffyCharacter) return;
     const legacyOutfit = {
       dress: 'princess',
@@ -227,7 +240,7 @@
       overalls: 'sleepover',
     };
     const look = {
-      ...options.look,
+      ...shownLook(character, options.look || {}),
       outfit: legacyOutfit[options.look?.outfit] || 'princess',
     };
     globalThis.BuffyCharacter.draw(ctx, {
@@ -1169,7 +1182,7 @@
       : Boolean(imageFor(character.id, character.base)) && (!character.head || Boolean(imageFor(character.id, character.head)));
     if (!hasArt) {
       if (!ready.loading) preload(character.id);
-      if (ready.failed.size) drawLegacy(ctx, options);
+      if (ready.failed.size) drawLegacy(ctx, options, character);
       else drawPlaceholder(ctx, options);
       return;
     }

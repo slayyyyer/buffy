@@ -219,7 +219,9 @@ function allowedItems(character, slotId) {
 }
 
 // A piece a character has art for but does not offer: hidden, not removed. A
-// look that still names one stays available and is worn without it.
+// look that still names one stays available and is worn without it. A
+// character with no accessories list offers none, so all its art is hidden.
+// character-system.js and settings.js apply this same rule.
 function isHiddenAccessory(character, slotId, value) {
   if (!value || value === 'none') return false;
   if (slotId === 'outfit' || slotId === 'theme') return false;

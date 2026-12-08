@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { createRequire } from 'node:module';
 
 import { loadClassic } from './helpers/classic.js';
 import { recordingContext } from './helpers/recording-context.js';
@@ -22,6 +23,8 @@ function doll(id, extra = {}) {
       bow: { pink: `${id}/bow.svg` },
       wand: { star: `${id}/wand.svg` },
     },
+    // A character names the pieces it offers; this one offers all it has.
+    accessories: { glasses: ['none', 'round'], hat: ['none', 'tiara'], bow: ['none', 'pink'], wand: ['none', 'star'] },
     ...extra,
   };
 }
@@ -474,6 +477,59 @@ test('Buffy draws only the tiara out of every piece a stored look could hold', a
     assert.deepEqual(requested.filter((file) => /accessories\//.test(file)), ['characters/buffy/accessories/hat-tiara.svg']);
     const beret = await render('buffy', { look: { ...look, hat: 'beret' }, poseOverride: 'idle' });
     assert.ok(!drawn(beret.calls).some((file) => /accessories\//.test(file)), 'a stored beret draws as no hat');
+  } finally {
+    manifest.characters.pop();
+  }
+});
+
+const catalogCjs = createRequire(import.meta.url)('../overlay/catalog.cjs');
+
+// What the drawn fallback is handed: the look the renderer's own gate would draw.
+async function legacyLook(characterId, look, failing) {
+  const calls = [];
+  const spy = { draw: (_ctx, options) => calls.push(options) };
+  await render(characterId, { look, poseOverride: 'idle' }, { failing: new Set(failing), legacy: spy });
+  assert.equal(calls.length, 1, 'the fallback is drawn');
+  return calls[0].look;
+}
+
+test('the drawn fallback is handed none for every hidden piece, and keeps the piece she offers', async () => {
+  manifest.characters.push(shy);
+  try {
+    const look = await legacyLook('shy', LOOK, ['characters/shy/head.svg']);
+    assert.equal(look.bow, 'none');
+    assert.equal(look.glasses, 'none');
+    assert.equal(look.wand, 'none');
+    assert.equal(look.hat, 'tiara');
+    assert.equal(look.outfit, 'princess', 'the outfit is still mapped for the old drawing');
+  } finally {
+    manifest.characters.pop();
+  }
+});
+
+test('the drawn fallback keeps every piece another companion has', async () => {
+  const pip = realManifest.characters.find((character) => character.id === 'pip');
+  manifest.characters.push(pip);
+  try {
+    const look = { outfit: 'comet', bow: 'gold', hat: 'beret', glasses: 'star', wand: 'heart', theme: 'butter' };
+    const fed = await legacyLook('pip', look, [`characters/${pip.atlas}`]);
+    for (const slot of ['bow', 'hat', 'glasses', 'wand']) assert.equal(fed[slot], look[slot], slot);
+  } finally {
+    manifest.characters.pop();
+  }
+});
+
+test('a character with no accessories list offers nothing, in the catalog and in the renderer', async () => {
+  const bare = doll('bare', { accessories: undefined });
+  for (const slot of ['bow', 'hat', 'glasses', 'wand']) {
+    assert.deepEqual(catalogCjs.allowedItems(bare, slot), ['none'], `${slot} offered`);
+  }
+  assert.equal(catalogCjs.isHiddenAccessory(bare, 'bow', 'pink'), true);
+  manifest.characters.push(bare);
+  try {
+    const { calls, requested } = await render('bare', { poseOverride: 'idle' });
+    assert.ok(!drawn(calls).some((file) => /\/(bow|glasses|tiara|wand)\.svg$/.test(file)), 'no piece is drawn');
+    assert.ok(!requested.some((file) => /\/(bow|glasses|tiara|wand)\.svg$/.test(file)), 'no piece is fetched');
   } finally {
     manifest.characters.pop();
   }

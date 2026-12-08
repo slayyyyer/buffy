@@ -228,7 +228,7 @@ test('the settings window boots every pane, including the trimmed Connection one
 });
 
 // The wardrobe pickers a companion's Companion pane shows, as slot -> chip values.
-async function wardrobeChips(characterId) {
+async function wardrobeChips(characterId, edit = () => {}) {
   const prefs = normalizePrefs(defaultPrefs(), { now: Date.now() });
   prefs.companion.characterId = characterId;
   for (const character of catalog.CATALOG.characters) {
@@ -240,7 +240,7 @@ async function wardrobeChips(characterId) {
     version,
     scale: 1,
     prefs,
-    catalog: catalog.CATALOG,
+    catalog: structuredClone(catalog.CATALOG),
     connections: {},
     connection: {},
     health: { ok: true, port: 4517, version, adapters: {}, pendingRequests: 0 },
@@ -250,6 +250,7 @@ async function wardrobeChips(characterId) {
     sources: {},
     notificationsSupported: true,
   };
+  edit(payload);
   const dom = boot('settings.html', (window) => {
     window.buffySettings = {
       get: async () => payload,
@@ -288,4 +289,12 @@ test("another companion's settings still offer every accessory", async () => {
   assert.deepEqual(chips.hat, ['none', 'beret']);
   assert.deepEqual(chips.glasses, ['none', 'star']);
   assert.deepEqual(chips.wand, ['none', 'heart']);
+});
+
+test('a character with no accessories list shows no accessory picker, as the catalog and the renderer have it', async () => {
+  const chips = await wardrobeChips('pip', (payload) => {
+    delete payload.catalog.characters.find((character) => character.id === 'pip').accessories;
+  });
+  for (const slot of ['bow', 'hat', 'glasses', 'wand']) assert.equal(chips[slot], undefined, `no ${slot} picker`);
+  assert.ok(chips.outfit.length > 0);
 });
