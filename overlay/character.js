@@ -36,13 +36,12 @@
     screenGlow: '#b5386a',
     screenInset: '#2a0611',
     screenGlint: '#ffa3c6',
-    // The names the other themes use, so the rest of the drawing reads the same.
+    // Her screen by the name the other themes use, which the old face reads
+    // to cut its marks when there is no pixel face.
     screen: '#4f1d33',
-    cloudTop: '#f6c4d7',
-    cloudMid: '#efa9c2',
-    cloudLow: '#e28caf',
-    cloudShadow: '#c03f6d',
   };
+  // colors() hands these lists out as they are, so none of them may change.
+  for (const value of Object.values(FELT)) if (Array.isArray(value)) Object.freeze(value);
 
   const THEMES = {
     rose: {

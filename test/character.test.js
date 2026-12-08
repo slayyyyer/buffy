@@ -71,8 +71,16 @@ test('the fallback uses the felt palette', () => {
   assert.equal(colors.screenBezel, palette.screen.bezel);
   assert.deepEqual([...colors.headphoneSide], palette.headphones.side);
   assert.deepEqual([...colors.headphoneCap], palette.headphones.cap);
-  assert.equal(colors.cloudTop, palette.fluff.fill[0]);
   assert.equal(colors.screen, palette.screen.fill[0]);
+});
+
+test('the felt palette brings no cloud colours, which her felt head never reads, and hands out its colour lists frozen', () => {
+  const plum = BuffyCharacter.colors({ ...LOOK, theme: 'plum' });
+  const rose = BuffyCharacter.colors({ ...LOOK, theme: 'rose' });
+  for (const key of ['cloudTop', 'cloudMid', 'cloudLow', 'cloudShadow']) assert.equal(plum[key], rose[key], `plum brings its own ${key}`);
+  const lists = Object.entries(plum).filter(([, value]) => Array.isArray(value));
+  assert.ok(lists.length >= 6);
+  for (const [key, list] of lists) assert.ok(Object.isFrozen(list), `whoever holds ${key} can change the felt palette`);
 });
 
 test('the other themes keep their hues in the fallback, with no felt colours', () => {
