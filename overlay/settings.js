@@ -224,6 +224,8 @@
     const slotHtml = catalog.slots
       .map((slot) => {
         const items = allowed(slot.id);
+        // A slot whose every piece is hidden would be a picker with only "none".
+        if (items.length <= 1 && Object.keys(char?.accessoryAssets?.[slot.id] || {}).length) return '';
         return `<div class="slot">
           <div class="slot-head"><strong>${esc(slot.label)}</strong><small>${esc(slot.description || '')}</small></div>
           <div class="chips">

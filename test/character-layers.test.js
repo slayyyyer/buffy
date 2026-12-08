@@ -404,3 +404,77 @@ test("warming a look builds its outfit with the outfit's own filter, so the next
     manifest.characters.pop();
   }
 });
+
+// A layered doll that offers only the tiara: its bow, glasses and wand are in
+// its asset table but hidden, as Buffy's are.
+const shy = doll('shy', {
+  head: 'shy/head.svg',
+  accessories: { bow: ['none'], hat: ['none', 'tiara'], glasses: ['none'], wand: ['none'] },
+});
+
+test('a look that wears a hidden piece draws without it, and without fetching it', async () => {
+  manifest.characters.push(shy);
+  try {
+    for (const options of [{ poseOverride: 'idle' }, { poseOverride: 'idle', compact: true }, { poseOverride: 'wave' }]) {
+      const { calls, requested } = await render('shy', options);
+      const files = drawn(calls);
+      assert.ok(files.includes('characters/shy/tiara.svg'), 'the piece she offers is drawn');
+      for (const hidden of ['bow', 'glasses', 'wand']) {
+        assert.ok(!files.some((file) => file.endsWith(`/${hidden}.svg`)), `${hidden} is not drawn`);
+        assert.ok(!requested.some((file) => file.endsWith(`/${hidden}.svg`)), `${hidden} is not fetched`);
+      }
+    }
+  } finally {
+    manifest.characters.pop();
+  }
+});
+
+test('a hidden piece is hidden in the layers a warm-up builds too', async () => {
+  manifest.characters.push(shy);
+  try {
+    const { characters, created } = load({ cache: true });
+    const { ctx } = recordingContext();
+    const options = { characterId: 'shy', look: LOOK, width: 512, height: 640 / 0.96, poseOverride: 'idle' };
+    await characters.warm(ctx, options);
+    const built = created.length;
+    characters.draw(ctx, options);
+    assert.equal(created.length, built, 'the draw builds nothing the warm-up did not');
+    const bare = load({ cache: true });
+    await bare.characters.warm(ctx, { ...options, look: { ...LOOK, bow: 'none', glasses: 'none', wand: 'none' } });
+    assert.equal(bare.created.length, built, 'the same bitmaps as a look that wears none of them');
+  } finally {
+    manifest.characters.pop();
+  }
+});
+
+test("another companion's accessories are all drawn", async () => {
+  const pip = realManifest.characters.find((character) => character.id === 'pip');
+  manifest.characters.push(pip);
+  try {
+    const look = { outfit: 'comet', bow: 'gold', hat: 'beret', glasses: 'star', wand: 'heart', theme: 'butter' };
+    const { calls } = await render('pip', { look, poseOverride: 'idle' });
+    const files = drawn(calls);
+    for (const rel of ['accessories/bow-gold.svg', 'accessories/hat-beret.svg', 'accessories/glasses-star.svg', 'accessories/wand-heart.svg']) {
+      assert.ok(files.includes(`characters/pip/${rel}`), `${rel} is drawn`);
+    }
+  } finally {
+    manifest.characters.pop();
+  }
+});
+
+test('Buffy draws only the tiara out of every piece a stored look could hold', async () => {
+  const buffy = realManifest.characters.find((character) => character.id === 'buffy');
+  manifest.characters.push(buffy);
+  try {
+    const look = { outfit: 'dress', bow: 'gold', hat: 'tiara', glasses: 'heart', wand: 'star', theme: 'plum' };
+    const { calls, requested } = await render('buffy', { look, poseOverride: 'idle' });
+    const files = drawn(calls);
+    assert.ok(files.includes('characters/buffy/accessories/hat-tiara.svg'));
+    assert.ok(!files.some((file) => /accessories\/(bow|glasses|wand)-/.test(file)));
+    assert.deepEqual(requested.filter((file) => /accessories\//.test(file)), ['characters/buffy/accessories/hat-tiara.svg']);
+    const beret = await render('buffy', { look: { ...look, hat: 'beret' }, poseOverride: 'idle' });
+    assert.ok(!drawn(beret.calls).some((file) => /accessories\//.test(file)), 'a stored beret draws as no hat');
+  } finally {
+    manifest.characters.pop();
+  }
+});

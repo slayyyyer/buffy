@@ -22,6 +22,17 @@
     return MANIFEST.characters.find((character) => character.id === id) || MANIFEST.characters[0];
   }
 
+  // The art for a piece a look wears, or null for none. A character lists the
+  // pieces it offers in accessories; one it has art for but does not list is
+  // hidden, and a look that still names it draws without it. A character with
+  // no list shows everything it has art for.
+  function accessoryAsset(character, slot, value) {
+    if (!value || value === 'none') return null;
+    const offered = character.accessories?.[slot];
+    if (Array.isArray(offered) && !offered.includes(value)) return null;
+    return character.accessoryAssets?.[slot]?.[value] || null;
+  }
+
   function assetList(character) {
     const list = [];
     if (character.renderer === 'atlas') {
@@ -33,8 +44,8 @@
       for (const file of Object.values(character.posesFront || {})) list.push(file);
     }
     for (const file of Object.values(character.outfitAssets || {})) list.push(file);
-    for (const slot of Object.values(character.accessoryAssets || {})) {
-      for (const file of Object.values(slot || {})) list.push(file);
+    for (const [slot, files] of Object.entries(character.accessoryAssets || {})) {
+      for (const value of Object.keys(files || {})) list.push(accessoryAsset(character, slot, value));
     }
     return [...new Set(list.filter(Boolean))];
   }
@@ -1048,7 +1059,7 @@
       }
     };
     const addAccessory = (slot) => {
-      if (clothing[slot] !== false && look[slot] && look[slot] !== 'none') add(character.accessoryAssets?.[slot]?.[look[slot]]);
+      if (clothing[slot] !== false && look[slot] && look[slot] !== 'none') add(accessoryAsset(character, slot, look[slot]));
     };
     const wandShows = !compact && pose === 'idle' && !hobby;
 
@@ -1269,7 +1280,7 @@
           if (clothing[slot] === false) return;
           const value = look[slot];
           if (!value || value === 'none') return;
-          const rel = character.accessoryAssets?.[slot]?.[value];
+          const rel = accessoryAsset(character, slot, value);
           drawImage(imageFor(character.id, rel), rel);
         };
         drawAccessory('glasses');
@@ -1362,15 +1373,15 @@
       // Head-area layers stay on at every size so compact keeps the wardrobe;
       // the wand is a hand prop and remains full-size only.
       if (clothing.glasses !== false && look.glasses && look.glasses !== 'none') {
-        const glassesRel = character.accessoryAssets?.glasses?.[look.glasses];
+        const glassesRel = accessoryAsset(character, 'glasses', look.glasses);
         drawImage(imageFor(character.id, glassesRel), glassesRel);
       }
       if (clothing.hat !== false && look.hat && look.hat !== 'none') {
-        const hatRel = character.accessoryAssets?.hat?.[look.hat];
+        const hatRel = accessoryAsset(character, 'hat', look.hat);
         drawImage(imageFor(character.id, hatRel), hatRel);
       }
       if (clothing.bow !== false && look.bow && look.bow !== 'none') {
-        const bowRel = character.accessoryAssets?.bow?.[look.bow];
+        const bowRel = accessoryAsset(character, 'bow', look.bow);
         const bowSwing = reducedMotion ? 0 : Math.sin(now / 1000 - 0.7) * 0.022 + helloWiggle * 1.2;
         drawImage(imageFor(character.id, bowRel), bowRel, {
           rotate: bowSwing,
@@ -1386,7 +1397,7 @@
         pose === 'idle' &&
         !hobby
       ) {
-        const wandRel = character.accessoryAssets?.wand?.[look.wand];
+        const wandRel = accessoryAsset(character, 'wand', look.wand);
         drawImage(imageFor(character.id, wandRel), wandRel);
       }
 

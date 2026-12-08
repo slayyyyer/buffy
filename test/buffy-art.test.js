@@ -171,6 +171,39 @@ test('the art script reproduces every drawing it owns', async () => {
   }
 });
 
+// R27: these were drawn by hand before the felt redraw and are kept, unchanged
+// and hidden from her wardrobe, so that showing them again is a manifest edit.
+const KEPT_HIDDEN = [
+  'accessories/bow-gold.svg',
+  'accessories/bow-lavender.svg',
+  'accessories/bow-mint.svg',
+  'accessories/bow-pink.svg',
+  'accessories/glasses-heart.svg',
+  'accessories/glasses-round.svg',
+  'accessories/glasses-star.svg',
+  'accessories/hat-beret.svg',
+  'accessories/hat-party.svg',
+  'accessories/hat-sunhat.svg',
+  'accessories/wand-heart.svg',
+  'accessories/wand-star.svg',
+];
+
+test('every Buffy drawing comes from the art script', async () => {
+  const root = new URL('../overlay/characters/buffy/', import.meta.url);
+  const onDisk = fs
+    .readdirSync(root, { recursive: true })
+    .map((file) => String(file).replace(/\\/g, '/'))
+    .filter((file) => file.endsWith('.svg'));
+  const drawn = [...(await drawAll()).keys()];
+  assert.deepEqual(
+    onDisk.filter((file) => !KEPT_HIDDEN.includes(file)).sort(),
+    [...drawn].sort(),
+    'a drawing on disk the script does not draw, or a drawing the script has not written',
+  );
+  for (const file of KEPT_HIDDEN) assert.ok(onDisk.includes(file), `${file} is kept`);
+  assert.ok(!drawn.some((file) => KEPT_HIDDEN.includes(file)), 'the script does not draw a kept file');
+});
+
 test('the art script is repeatable', async () => {
   assert.deepEqual([...(await drawAll())], [...(await drawAll())]);
 });

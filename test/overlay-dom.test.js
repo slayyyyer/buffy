@@ -226,3 +226,66 @@ test('the settings window boots every pane, including the trimmed Connection one
     dom.window.close();
   }
 });
+
+// The wardrobe pickers a companion's Companion pane shows, as slot -> chip values.
+async function wardrobeChips(characterId) {
+  const prefs = normalizePrefs(defaultPrefs(), { now: Date.now() });
+  prefs.companion.characterId = characterId;
+  for (const character of catalog.CATALOG.characters) {
+    if (!prefs.characters[character.id]) prefs.characters[character.id] = defaultCharacterPrefs(character.defaultLook);
+  }
+  // A look saved while she still wore her bow and glasses.
+  prefs.characters.buffy.look = { ...prefs.characters.buffy.look, bow: 'pink', glasses: 'round' };
+  const payload = {
+    version,
+    scale: 1,
+    prefs,
+    catalog: catalog.CATALOG,
+    connections: {},
+    connection: {},
+    health: { ok: true, port: 4517, version, adapters: {}, pendingRequests: 0 },
+    watch: { enabled: true, directory: 'C:/code/demo', quietMs: 2000 },
+    update: { packaged: true, ready: false, version: null, deferred: false },
+    shortcut: { accelerator: 'CommandOrControl+Shift+B', ok: true },
+    sources: {},
+    notificationsSupported: true,
+  };
+  const dom = boot('settings.html', (window) => {
+    window.buffySettings = {
+      get: async () => payload,
+      action: async () => ({ ok: true }),
+      close: async () => {},
+      openExternal: async () => {},
+      onSection: () => () => {},
+      onState: () => () => {},
+    };
+  });
+  try {
+    run(dom.window, 'character.js', 'characters/manifest.js', 'layer-cache.js', 'pixel-face.js', 'character-system.js', 'settings.js');
+    const { document } = dom.window;
+    await waitFor(() => document.querySelector('.slot .chip'), 'the wardrobe pickers');
+    const chips = {};
+    for (const chip of document.querySelectorAll('.slot .chip')) {
+      (chips[chip.dataset.slot] ||= []).push(chip.dataset.value);
+    }
+    return chips;
+  } finally {
+    dom.window.close();
+  }
+}
+
+test("her settings offer the tiara, and no empty picker for a slot she has no pieces in", async () => {
+  const chips = await wardrobeChips('buffy');
+  assert.deepEqual(chips.hat, ['none', 'tiara']);
+  for (const slot of ['bow', 'glasses', 'wand']) assert.equal(chips[slot], undefined, `no ${slot} picker`);
+  assert.ok(chips.outfit.includes('blue-princess'));
+  assert.ok(chips.theme.includes('midnight'));
+});
+
+test("another companion's settings still offer every accessory", async () => {
+  const chips = await wardrobeChips('pip');
+  assert.deepEqual(chips.bow, ['none', 'gold']);
+  assert.deepEqual(chips.hat, ['none', 'beret']);
+  assert.deepEqual(chips.glasses, ['none', 'star']);
+  assert.deepEqual(chips.wand, ['none', 'heart']);
+});

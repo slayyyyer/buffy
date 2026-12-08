@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { createRequire } from 'node:module';
 
@@ -76,4 +77,81 @@ test('a legacy preset does not gain a tiara', () => {
 
 test('a install with no wardrobe at all starts in the reference look', () => {
   assert.deepEqual(migrateLegacy({}).characters.buffy.look, REFERENCE_LOOK);
+});
+
+// R27: her bows, glasses, wands and hats other than the tiara are hidden, not
+// deleted. Their files and manifest asset entries stay, so showing them again
+// is one edit to her `accessories` lists in the manifest.
+const HIDDEN = {
+  bow: ['pink', 'lavender', 'mint', 'gold'],
+  hat: ['beret', 'party', 'sunhat'],
+  glasses: ['round', 'heart', 'star'],
+  wand: ['star', 'heart'],
+};
+
+test('her wardrobe offers no bow, glasses or wand, and no hat but the tiara', () => {
+  const buffy = catalog.getCharacter('buffy');
+  assert.deepEqual(catalog.allowedItems(buffy, 'bow'), ['none']);
+  assert.deepEqual(catalog.allowedItems(buffy, 'glasses'), ['none']);
+  assert.deepEqual(catalog.allowedItems(buffy, 'wand'), ['none']);
+  assert.deepEqual(catalog.allowedItems(buffy, 'hat'), ['none', 'tiara']);
+});
+
+test('the hidden pieces keep their asset entries and files, so a manifest edit brings them back', () => {
+  const buffy = catalog.getCharacter('buffy');
+  for (const [slot, values] of Object.entries(HIDDEN)) {
+    for (const value of values) {
+      const rel = catalog.assetFor(buffy, slot, value);
+      assert.equal(rel, manifestBuffy.accessoryAssets[slot][value]);
+      assert.ok(fs.existsSync(new URL(`../overlay/characters/${rel}`, import.meta.url)), `${rel} is on disk`);
+    }
+  }
+});
+
+test('a stored look with every hidden piece stays available, and is worn without them', () => {
+  const stored = { outfit: 'dress', bow: 'gold', hat: 'beret', glasses: 'heart', wand: 'star', theme: 'butter' };
+  assert.equal(catalog.isLookAvailable(stored, 'buffy'), true);
+  assert.equal(catalog.isLookAvailable(stored, 'buffy', () => false), false, 'a missing outfit file still counts');
+  assert.deepEqual(catalog.normalizeLook(stored, 'buffy'), {
+    outfit: 'dress', bow: 'none', hat: 'none', glasses: 'none', wand: 'none', theme: 'butter',
+  });
+  assert.equal(catalog.normalizeLook({ ...stored, hat: 'tiara' }, 'buffy').hat, 'tiara');
+  // A value that was never one of her pieces is still refused.
+  assert.equal(catalog.isLookAvailable({ ...stored, bow: 'neon' }, 'buffy'), false);
+});
+
+test("another companion's pieces are not hidden", () => {
+  const stored = { outfit: 'comet', bow: 'pink', hat: 'none', glasses: 'none', wand: 'none', theme: 'sky' };
+  assert.equal(catalog.isLookAvailable(stored, 'pip'), false, 'pip has no pink bow');
+  assert.equal(catalog.isLookAvailable({ ...stored, bow: 'gold' }, 'pip'), true);
+  assert.deepEqual(catalog.allowedItems(catalog.getCharacter('pip'), 'bow'), ['none', 'gold']);
+  assert.deepEqual(catalog.allowedItems(catalog.getCharacter('mallow'), 'hat'), ['none', 'sunhat']);
+  assert.deepEqual(catalog.allowedItems(catalog.getCharacter('mochi'), 'bow'), ['none', 'pink']);
+});
+
+test('her built-in looks wear nothing that is hidden, and their words agree', () => {
+  const buffy = catalog.getCharacter('buffy');
+  const presets = catalog.looksFor('buffy', { looks: [] });
+  for (const preset of presets) {
+    for (const slot of ['bow', 'hat', 'glasses', 'wand']) {
+      assert.ok(catalog.allowedItems(buffy, slot).includes(preset.look[slot]), `${preset.name} wears ${slot}/${preset.look[slot]}`);
+    }
+  }
+  const byName = Object.fromEntries(presets.map((preset) => [preset.name, preset]));
+  assert.equal(byName.Primrose.look.outfit, 'dress');
+  assert.match(byName.Primrose.description, /one small bow/);
+  assert.equal(byName['Quiet morning'].look.outfit, 'cozy');
+  assert.doesNotMatch(byName['Quiet morning'].description, /glasses/);
+  assert.equal(byName['Night garden'].look.outfit, 'starlight');
+  assert.doesNotMatch(byName['Night garden'].description, /wand/);
+  assert.match(byName['Night garden'].description, /gold stars/);
+  assert.equal(byName.Tiara.look.hat, 'tiara');
+});
+
+test('the other companions keep their built-in looks', () => {
+  const byId = Object.fromEntries(catalog.BUILTIN_PRESETS.map((preset) => [preset.id, { ...preset.look }]));
+  assert.deepEqual(byId['builtin-comet-trail'], { outfit: 'comet', bow: 'gold', hat: 'none', glasses: 'star', wand: 'heart', theme: 'sky' });
+  assert.deepEqual(byId['builtin-stargazer'], { outfit: 'stargazer', bow: 'none', hat: 'beret', glasses: 'star', wand: 'none', theme: 'butter' });
+  assert.deepEqual(byId['builtin-moonlit-nap'], { outfit: 'marshmallow', bow: 'lavender', hat: 'none', glasses: 'round', wand: 'star', theme: 'lavender' });
+  assert.deepEqual(byId['builtin-sunbeam'], { outfit: 'moonlight', bow: 'none', hat: 'sunhat', glasses: 'none', wand: 'none', theme: 'mint' });
 });

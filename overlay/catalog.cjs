@@ -123,7 +123,7 @@ const BUILTIN_PRESETS = [
     characterId: 'buffy',
     name: 'Primrose',
     description: 'The everyday look: cream dress, plum sash, one small bow.',
-    look: { outfit: 'dress', bow: 'pink', hat: 'none', glasses: 'none', wand: 'none', theme: 'plum' },
+    look: { outfit: 'dress', bow: 'none', hat: 'none', glasses: 'none', wand: 'none', theme: 'plum' },
   },
   {
     id: 'builtin-tiara',
@@ -136,15 +136,15 @@ const BUILTIN_PRESETS = [
     id: 'builtin-quiet-morning',
     characterId: 'buffy',
     name: 'Quiet morning',
-    description: 'Sweater, round glasses, and a cup of tea.',
-    look: { outfit: 'cozy', bow: 'none', hat: 'none', glasses: 'round', wand: 'none', theme: 'butter' },
+    description: 'A sweater and a cup of tea.',
+    look: { outfit: 'cozy', bow: 'none', hat: 'none', glasses: 'none', wand: 'none', theme: 'butter' },
   },
   {
     id: 'builtin-night-garden',
     characterId: 'buffy',
     name: 'Night garden',
-    description: 'Starlight dress with gold stars and a heart wand.',
-    look: { outfit: 'starlight', bow: 'lavender', hat: 'none', glasses: 'star', wand: 'heart', theme: 'midnight' },
+    description: 'Starlight dress with gold stars.',
+    look: { outfit: 'starlight', bow: 'none', hat: 'none', glasses: 'none', wand: 'none', theme: 'midnight' },
   },
   {
     id: 'builtin-mochi',
@@ -218,6 +218,14 @@ function allowedItems(character, slotId) {
   return Array.isArray(list) ? all.filter((id) => list.includes(id)) : ['none'];
 }
 
+// A piece a character has art for but does not offer: hidden, not removed. A
+// look that still names one stays available and is worn without it.
+function isHiddenAccessory(character, slotId, value) {
+  if (!value || value === 'none') return false;
+  if (slotId === 'outfit' || slotId === 'theme') return false;
+  return Boolean(character.accessoryAssets?.[slotId]?.[value]) && !allowedItems(character, slotId).includes(value);
+}
+
 function defaultLook(characterId) {
   const character = getCharacter(characterId);
   return { ...character.defaultLook };
@@ -233,7 +241,8 @@ function normalizeLook(raw, characterId) {
     if (slotId === 'wand' && value === true) value = 'star';
     if (slotId === 'wand' && value === false) value = 'none';
     const allowed = allowedItems(character, slotId);
-    look[slotId] = allowed.includes(value) ? value : character.defaultLook[slotId];
+    if (isHiddenAccessory(character, slotId, value)) look[slotId] = 'none';
+    else look[slotId] = allowed.includes(value) ? value : character.defaultLook[slotId];
   }
   return look;
 }
@@ -251,6 +260,7 @@ function isLookAvailable(look, characterId, availableAssets) {
   if (!look) return false;
   for (const slotId of SLOT_IDS) {
     const value = look[slotId];
+    if (isHiddenAccessory(character, slotId, value)) continue;
     if (!allowedItems(character, slotId).includes(value)) return false;
     if (typeof availableAssets === 'function') {
       const asset = assetFor(character, slotId, value);
@@ -392,6 +402,7 @@ module.exports = {
   BUILTIN_PRESETS,
   getCharacter,
   allowedItems,
+  isHiddenAccessory,
   defaultLook,
   normalizeLook,
   lookWithClothing,

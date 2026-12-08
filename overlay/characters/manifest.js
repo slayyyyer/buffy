@@ -141,11 +141,15 @@
           'tulip-skirt',
         ],
         outfitAssets: buffyOutfits,
+        // What her wardrobe offers. Her bows, beret, party hat, sun hat,
+        // glasses and wands are not redrawn in felt, so they are hidden: a look
+        // that still names one is kept, and draws without it. Their files and
+        // accessoryAssets entries stay, so listing a piece here shows it again.
         accessories: {
-          bow: ['none', 'pink', 'lavender', 'mint', 'gold'],
-          hat: ['none', 'beret', 'party', 'sunhat', 'tiara'],
-          glasses: ['none', 'round', 'heart', 'star'],
-          wand: ['none', 'star', 'heart'],
+          bow: ['none'],
+          hat: ['none', 'tiara'],
+          glasses: ['none'],
+          wand: ['none'],
         },
         accessoryAssets: buffyAccessories,
         themes: ['plum', 'rose', 'lavender', 'mint', 'sky', 'butter', 'midnight'],
