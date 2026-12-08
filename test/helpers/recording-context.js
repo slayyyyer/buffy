@@ -3,12 +3,17 @@
  * assert on draw order and transforms without a real canvas. It keeps its
  * transform as a canvas does, starting at `scale` (the device pixel ratio):
  * translate, rotate, scale, transform and setTransform change it, save and
- * restore keep it, and getTransform reads it.
+ * restore keep it, and getTransform reads it. Each call it records carries,
+ * as `at`, the transform it was made under.
  */
 export function recordingContext({ scale = 1 } = {}) {
   const calls = [];
   const gradient = { addColorStop: (...args) => calls.push({ name: 'addColorStop', args }) };
   let matrix = [scale, 0, 0, scale, 0, 0];
+  const current = () => {
+    const [a, b, c, d, e, f] = matrix;
+    return { a, b, c, d, e, f };
+  };
   const saved = [];
   const times = ([a, b, c, d, e, f], [g, h, i, j, k, l]) => [a * g + c * h, b * g + d * h, a * i + c * j, b * i + d * j, a * k + c * l + e, b * k + d * l + f];
   const TRANSFORMS = {
@@ -33,16 +38,11 @@ export function recordingContext({ scale = 1 } = {}) {
             return gradient;
           };
         }
-        if (name === 'getTransform') {
-          return () => {
-            const [a, b, c, d, e, f] = matrix;
-            return { a, b, c, d, e, f };
-          };
-        }
+        if (name === 'getTransform') return current;
         if (name === 'measureText') return () => ({ width: 0 });
         if (name === 'canvas') return null;
         return (...args) => {
-          calls.push({ name, args });
+          calls.push({ name, args, at: current() });
           TRANSFORMS[name]?.(...args);
         };
       },

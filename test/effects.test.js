@@ -49,10 +49,11 @@ test("with Buffy's head box, the needs-you ring circles the head", () => {
   assert.ok(p.ring.rx > 224 && p.ring.ry > 155);
 });
 
-function ringPoints(ring) {
+function ringPoints({ cx, cy, rx, ry, rotation = 0 }) {
   return Array.from({ length: 360 }, (_, i) => {
     const a = (i / 360) * Math.PI * 2;
-    return { x: ring.cx + Math.cos(a) * ring.rx, y: ring.cy + Math.sin(a) * ring.ry };
+    const [x, y] = [Math.cos(a) * rx, Math.sin(a) * ry];
+    return { x: cx + x * Math.cos(rotation) - y * Math.sin(rotation), y: cy + x * Math.sin(rotation) + y * Math.cos(rotation) };
   });
 }
 
@@ -224,25 +225,53 @@ test('at every size of her head the error cloud grows with it, and its drops sta
   }
 });
 
-test('the needs-you ring stays inside a compact frame', () => {
-  // Built the way draw() builds a compact character in a 234x300 window.
+// Buffy as the overlay draws her: her manifest, and art that loads.
+const { BUFFY_MANIFEST: realManifest } = loadClassic(new URL('../overlay/characters/manifest.js', import.meta.url));
+class LoadingImage {
+  set src(value) {
+    this._src = value;
+    setTimeout(() => this.onload?.(), 0);
+  }
+  get src() {
+    return this._src;
+  }
+}
+const overlay = loadClassic(new URL('../overlay/character-system.js', import.meta.url), {
+  Image: LoadingImage,
+  BUFFY_MANIFEST: realManifest,
+  setTimeout,
+}).BuffyCharacters;
+
+// Where a point drawn under a canvas transform lands in the window.
+const through = ({ a, b, c, d, e, f }, { x, y }) => ({ x: a * x + c * y + e, y: b * x + d * y + f });
+
+test('the needs-you ring and its badge stay inside a compact frame', async () => {
+  // Compact Buffy with a request waiting, drawn by draw() in her 234x300
+  // window frame by frame while she bobs and tilts. The ring and the badge
+  // are all a compact frame draws of her effects.
   const win = { width: 234, height: 300 };
-  const aspect = 512 / 640;
-  const drawHeight = Math.min(win.height * 0.98, win.width / aspect);
-  const drawWidth = drawHeight * aspect;
-  const originX = (win.width - drawWidth) / 2;
-  const originY = win.height - drawHeight;
-  const headBox = {
-    cx: (256 / 512) * drawWidth,
-    cy: (278 / 640) * drawHeight,
-    width: (448 / 512) * drawWidth,
-    height: (310 / 640) * drawHeight,
-  };
-  const p = effectPlacements({ x: 0, y: 0, width: drawWidth, height: drawHeight }, headBox);
-  ringPoints(p.ring).forEach(({ x, y }) => {
-    assert.ok(originX + x >= 0 && originX + x <= win.width, `x ${originX + x} leaves the window`);
-    assert.ok(originY + y >= 0 && originY + y <= win.height, `y ${originY + y} leaves the window`);
-  });
+  await overlay.preload('buffy');
+  for (let now = 0; now <= 6000; now += 250) {
+    const { ctx, calls } = recordingContext();
+    overlay.draw(ctx, { characterId: 'buffy', compact: true, state: 'needs-you', pending: 1, now, width: win.width, height: win.height });
+    // The ring is stroked in her attention pink, and the badge follows it.
+    const pink = calls.findIndex((c) => c.name === 'set:strokeStyle' && String(c.args[0]).startsWith('rgba(255, 126, 178'));
+    assert.ok(pink >= 0, `at ${now} ms the ring is drawn`);
+    const ring = calls.slice(pink).find((c) => c.name === 'ellipse');
+    const badge = calls.slice(pink).find((c) => c.name === 'arc');
+    const [cx, cy, rx, ry, rotation] = ring.args;
+    const [bx, by, radius] = badge.args;
+    const drawn = [
+      ['the ring', ring.at, ringPoints({ cx, cy, rx, ry, rotation })],
+      ['the badge', badge.at, ringPoints({ cx: bx, cy: by, rx: radius, ry: radius })],
+    ];
+    for (const [name, at, points] of drawn) {
+      for (const { x, y } of points.map((point) => through(at, point))) {
+        assert.ok(x >= 0 && x <= win.width, `at ${now} ms ${name} leaves the window at x ${x}`);
+        assert.ok(y >= 0 && y <= win.height, `at ${now} ms ${name} leaves the window at y ${y}`);
+      }
+    }
+  }
 });
 
 test('pixel-face characters leave the tapping hand to the face', () => {
