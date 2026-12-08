@@ -128,6 +128,25 @@
     return slot.items.filter((item) => ids.includes(item.id));
   }
 
+  // Hidden is the catalog's and the renderer's rule: a piece she has art for
+  // but does not offer. A look that still names one is drawn without it.
+  function isHidden(slotId, value) {
+    if (!value || value === 'none') return false;
+    return Boolean(character()?.accessoryAssets?.[slotId]?.[value]) && !allowed(slotId).some((item) => item.id === value);
+  }
+
+  // A slot whose every piece is hidden would be a picker with only "none", so
+  // neither its picker nor its Clothing switch is shown.
+  function pickerShown(slotId) {
+    return !(allowed(slotId).every((item) => item.id === 'none') && Object.keys(character()?.accessoryAssets?.[slotId] || {}).length);
+  }
+
+  // The piece a slot is drawn with: a hidden one is drawn as none.
+  function shownPiece(slotId) {
+    const value = currentLook()[slotId];
+    return isHidden(slotId, value) ? 'none' : value;
+  }
+
   function swatchStyle(swatch) {
     if (Array.isArray(swatch)) return `background:linear-gradient(135deg, ${swatch[0]}, ${swatch[1] || swatch[0]})`;
     if (!swatch || swatch === 'transparent') return 'background:transparent';
@@ -223,17 +242,15 @@
     );
     const slotHtml = catalog.slots
       .map((slot) => {
-        const items = allowed(slot.id);
-        // A slot whose every piece is hidden would be a picker with only "none".
-        // Hidden is the catalog's and the renderer's rule: art she has but does not offer.
-        if (items.every((item) => item.id === 'none') && Object.keys(char?.accessoryAssets?.[slot.id] || {}).length) return '';
+        if (!pickerShown(slot.id)) return '';
+        const shown = shownPiece(slot.id);
         return `<div class="slot">
           <div class="slot-head"><strong>${esc(slot.label)}</strong><small>${esc(slot.description || '')}</small></div>
           <div class="chips">
-            ${items
+            ${allowed(slot.id)
               .map(
                 (item) =>
-                  `<button type="button" class="chip" data-slot="${esc(slot.id)}" data-value="${esc(item.id)}" aria-pressed="${currentLook()[slot.id] === item.id}"><i style="${swatchStyle(item.swatch)}"></i>${esc(item.label)}</button>`,
+                  `<button type="button" class="chip" data-slot="${esc(slot.id)}" data-value="${esc(item.id)}" aria-pressed="${shown === item.id}"><i style="${swatchStyle(item.swatch)}"></i>${esc(item.label)}</button>`,
               )
               .join('')}
           </div>
@@ -310,6 +327,7 @@
         'Clothing switches',
         'Turning a piece off keeps it in your saved looks; it just does not render right now.',
         Object.keys(CLOTHING_LABELS)
+          .filter(pickerShown)
           .map((key) => {
             const checked = cp.clothing?.[key] !== false;
             return `<div class="toggle-row"><div><strong>${esc(CLOTHING_LABELS[key])}</strong><small>${checked ? 'Visible' : 'Hidden without deleting the look'}</small></div><label class="switch"><input type="checkbox" data-clothing="${key}" ${checked ? 'checked' : ''} /><span aria-hidden="true"></span></label></div>`;

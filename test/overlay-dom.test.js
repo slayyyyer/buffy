@@ -552,47 +552,67 @@ test('the settings window boots every pane, including the trimmed Connection one
 });
 
 // The wardrobe pickers a companion's Companion pane shows, as slot -> chip values.
+// The settings window's wardrobe: each picker's chips, the chips pressed in
+// each, and the Clothing switches it shows.
 async function wardrobeChips(characterId, edit = () => {}) {
   const prefs = normalizePrefs(defaultPrefs(), { now: Date.now() });
   prefs.companion.characterId = characterId;
   const payload = settingsPayload(prefs);
-  // A look saved while she still wore her bow and glasses.
-  prefs.characters.buffy.look = { ...prefs.characters.buffy.look, bow: 'pink', glasses: 'round' };
+  // A look saved while she still wore her bow, her glasses and a beret: all
+  // three are kept, and drawn as none.
+  prefs.characters.buffy.look = { ...prefs.characters.buffy.look, bow: 'pink', glasses: 'round', hat: 'beret' };
+  prefs.characters.pip.look = { ...prefs.characters.pip.look, hat: 'beret' };
   edit(payload);
   const dom = bootSettings(payload);
   try {
     const { document } = dom.window;
     await waitFor(() => document.querySelector('.slot .chip'), 'the wardrobe pickers');
     const chips = {};
+    const pressed = {};
     for (const chip of document.querySelectorAll('.slot .chip')) {
       (chips[chip.dataset.slot] ||= []).push(chip.dataset.value);
+      pressed[chip.dataset.slot] ||= [];
+      if (chip.getAttribute('aria-pressed') === 'true') pressed[chip.dataset.slot].push(chip.dataset.value);
     }
-    return chips;
+    const switches = [...document.querySelectorAll('[data-clothing]')].map((input) => input.dataset.clothing);
+    return { chips, pressed, switches };
   } finally {
     dom.window.close();
   }
 }
 
 test("her settings offer the tiara, and no empty picker for a slot she has no pieces in", async () => {
-  const chips = await wardrobeChips('buffy');
+  const { chips } = await wardrobeChips('buffy');
   assert.deepEqual(chips.hat, ['none', 'tiara']);
   for (const slot of ['bow', 'glasses', 'wand']) assert.equal(chips[slot], undefined, `no ${slot} picker`);
   assert.ok(chips.outfit.includes('blue-princess'));
   assert.ok(chips.theme.includes('midnight'));
 });
 
+test('her settings press the chip for what she is drawn in, and switch only the pieces her pickers show', async () => {
+  const { pressed, switches } = await wardrobeChips('buffy');
+  // Her stored beret is hidden: she is drawn with no hat.
+  assert.deepEqual(pressed.hat, ['none']);
+  for (const slot of ['outfit', 'theme']) assert.equal(pressed[slot].length, 1, `one ${slot} chip is pressed`);
+  assert.deepEqual(switches, ['outfit', 'hat']);
+});
+
 test("another companion's settings still offer every accessory", async () => {
-  const chips = await wardrobeChips('pip');
+  const { chips, pressed, switches } = await wardrobeChips('pip');
   assert.deepEqual(chips.bow, ['none', 'gold']);
   assert.deepEqual(chips.hat, ['none', 'beret']);
   assert.deepEqual(chips.glasses, ['none', 'star']);
   assert.deepEqual(chips.wand, ['none', 'heart']);
+  // Pip offers the beret, so it is drawn and its chip is pressed.
+  assert.deepEqual(pressed.hat, ['beret']);
+  assert.deepEqual(switches, ['outfit', 'bow', 'hat', 'glasses', 'wand']);
 });
 
 test('a character with no accessories list shows no accessory picker, as the catalog and the renderer have it', async () => {
-  const chips = await wardrobeChips('pip', (payload) => {
+  const { chips, switches } = await wardrobeChips('pip', (payload) => {
     delete payload.catalog.characters.find((character) => character.id === 'pip').accessories;
   });
   for (const slot of ['bow', 'hat', 'glasses', 'wand']) assert.equal(chips[slot], undefined, `no ${slot} picker`);
   assert.ok(chips.outfit.length > 0);
+  assert.deepEqual(switches, ['outfit']);
 });
