@@ -504,6 +504,16 @@ test('no drawing carries an empty defs', async () => {
   for (const [rel, svg] of await drawAll()) assert.ok(!svg.includes('<defs></defs>'), rel);
 });
 
+test('no outfit defines a cloth filter it never uses', async () => {
+  const all = await drawAll();
+  for (const id of OUTFITS) {
+    const svg = outfit(all, id);
+    for (const filter of ['cloth', 'sheen', 'sheenSoft']) {
+      if (svg.includes(`<filter id="${filter}"`)) assert.ok(svg.includes(`url(#${filter})`), `${id} defines ${filter} and never uses it`);
+    }
+  }
+});
+
 test('no drawing reuses a part from inside a cut', async () => {
   // A <use> of a cut arm's own id would draw the whole arm, uncut.
   const { markup } = arm({ ...IDLE_ARM, seed: 8, id: 'probe' });

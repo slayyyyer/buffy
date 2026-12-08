@@ -46,7 +46,8 @@ const tulip = 'M255.5 303 L257.5 306.5 L260 302.5 L262.5 306.5 L264.5 303 Q265 3
 export default function draw() {
   return svg(
     [
-      clothFilters('#3f6b58', 0.26),
+      // Only its skirt's folds catch the light, in the sharper sheen.
+      clothFilters('#3f6b58', 0.26, { soft: false }),
       knit('mintKnit', '#5f9a80', { seed: 7 }),
       down('blouse', 285, 324, '0 1', ['#fffcf3', '#f3e6cc']),
       down('pink', 318, 361, '0 .5 1', ['#f4b1c2', '#e08ca3', '#c56e88']),

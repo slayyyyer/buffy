@@ -12,11 +12,12 @@ import { BOOT, C, MIRROR } from './geometry.mjs';
 // ---------------------------------------------------------------- shading
 // The filters every outfit shares, as blue-princess's: `cloth`, the soft
 // shadow its cloth casts on her, in the outfit's own shade; and, for satin,
-// `sheen` and `sheenSoft`, the blurs its highlights are drawn with. Knit and
-// fleece have no sheen: their felt lights them.
-export function clothFilters(shade, alpha = 0.28, { satin = true } = {}) {
+// `sheen` and `sheenSoft`, the blurs its highlights are drawn with, the soft
+// one only for an outfit that draws with it (`soft`). Knit and fleece have no
+// sheen: their felt lights them.
+export function clothFilters(shade, alpha = 0.28, { satin = true, soft = satin } = {}) {
   const shadow = `<filter id="cloth" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.4" flood-color="${shade}" flood-opacity="${alpha}"/></filter>`;
-  return satin ? [shadow, blurFilter('sheen', 1.3), blurFilter('sheenSoft', 2.4)].join('\n') : shadow;
+  return [shadow, ...(satin ? [blurFilter('sheen', 1.3)] : []), ...(soft ? [blurFilter('sheenSoft', 2.4)] : [])].join('\n');
 }
 
 // A highlight where satin catches the light: a blurred light stroke.
