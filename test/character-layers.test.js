@@ -495,11 +495,15 @@ test('a pixel face looks as many cells aside at every window scale, and its tapp
   }
 });
 
-test('warming skips an image that failed to load', async () => {
+test('warming skips an image that failed to load, and still builds every layer after it', async () => {
   const { characters, created } = load({ cache: true, failing: new Set(['characters/doll/tiara.svg']) });
   const { ctx } = recordingContext();
   await characters.warm(ctx, { characterId: 'doll', look: LOOK, width: 512, height: 640 / 0.96, poseOverride: 'wave' });
-  assert.ok(created.length > 0);
+  const built = created.map((canvas) => canvas.calls.find((c) => c.name === 'drawImage').args[0].src);
+  assert.deepEqual(built, [
+    'characters/doll/base.svg', 'characters/doll/poses/wave.svg', 'characters/doll/outfits/gown.svg',
+    'characters/doll/head.svg', 'characters/doll/poses/wave-front.svg', 'characters/doll/glasses.svg', 'characters/doll/bow.svg',
+  ]);
 });
 
 // Today's theme filters (THEMES in character-system.js), tuned for her pink outfits.
