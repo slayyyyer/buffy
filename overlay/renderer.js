@@ -840,11 +840,10 @@
     BuffyCharacters.trim(ctx, frames);
   }
 
+  // Main sends { prefs, mode, scale }. Anything else changes nothing: taking
+  // its preferences alone would skip the mode, the warm-up and the pill.
   function applyPrefs(next) {
-    if (!next?.prefs) {
-      if (next?.companion) state.prefs = next;
-      return;
-    }
+    if (!next?.prefs) return;
     state.prefs = next.prefs;
     applyMode({ mode: next.mode || state.mode, scale: next.scale || 1 });
     scheduler.configure({

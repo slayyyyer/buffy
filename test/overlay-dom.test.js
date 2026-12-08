@@ -451,6 +451,27 @@ test("frames carry the window scale, which sizes a pixel face's gaze", async () 
   }
 });
 
+test('preferences that arrive without the message round them are ignored, not half applied', async () => {
+  const { dom, handlers, events, afterFrames } = bootWarmingOverlay({ hold: false });
+  try {
+    handlers.get('prefs')(prefsEvent('buffy'));
+    await afterFrames(2);
+    // Main always sends { prefs, mode, scale }. Bare preferences would skip
+    // all a real change does (its mode, its warm-up, its pill), so they must
+    // change nothing at all.
+    const bare = prefsEvent('buffy', (prefs) => {
+      prefs.personality.reducedMotion = true;
+    }).prefs;
+    handlers.get('prefs')(bare);
+    const from = events.length;
+    await afterFrames(3);
+    const frames = events.slice(from).filter((event) => event.kind === 'draw');
+    assert.ok(frames.length >= 3 && frames.every((event) => event.options.reducedMotion === false), 'frames keep the preferences they had');
+  } finally {
+    dom.window.close();
+  }
+});
+
 test("after a switch to compact, the full size's layers are kept warm, and a resize re-warms the look", async () => {
   const { dom, handlers, events } = bootWarmingOverlay({ hold: false });
   const { window } = dom;
