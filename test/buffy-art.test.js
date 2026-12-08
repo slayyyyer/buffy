@@ -356,11 +356,12 @@ test('the shoulder check fails an outfit whose sleeves are taken off', async () 
 // skirt starts to flare (HIP in lib/cloth.mjs).
 const NARROW = { from: 480, to: 504 };
 // An outfit whose style truly runs wider there, by id: how many more canvas
-// units either side of her centre line it may reach, and why.
+// units either side of her centre line it may reach, on which rows, and why.
+// The rows are where its cuffs meet her mittens.
 const WIDER = {
-  cozy: { extra: 10, why: 'R39: a knit sweater with full sleeves, whose ribbed cuffs end where her mittens start, so they read as hands coming out of sleeves' },
-  hoodie: { extra: 14.5, why: 'R39: an oversized hoodie with full sleeves, whose ribbed cuffs end where her mittens start, so they read as hands coming out of sleeves' },
-  'tulip-skirt': { extra: 5.5, why: "R39: its cardigan's sleeves are the cloud sweater's knit sleeves, whose ribbed cuffs end where her mittens start" },
+  cozy: { extra: 10, rows: { from: 480, to: 488 }, why: 'R39: a knit sweater with full sleeves, whose ribbed cuffs end where her mittens start, so they read as hands coming out of sleeves' },
+  hoodie: { extra: 14.5, rows: { from: 480, to: 492 }, why: 'R39: an oversized hoodie with full sleeves, whose ribbed cuffs end where her mittens start, so they read as hands coming out of sleeves' },
+  'tulip-skirt': { extra: 5.5, rows: { from: 480, to: 481 }, why: "R39: its cardigan's sleeves are the cloud sweater's knit sleeves, whose ribbed cuffs end where her mittens start" },
 };
 
 // How far a drawing reaches either side of her centre line on each canvas row
@@ -398,15 +399,17 @@ function reaches(svg, { from, to }) {
 // princess dress does. Its edge may land as far out again as her felt's fuzz
 // reaches, as a sleeve's may in the shoulder check: the strip of arm beside it
 // narrows by less than the fuzz round the arm's own edge. An outfit in WIDER
-// may reach as much more as it is allowed.
+// may reach as much more as it is allowed on its rows.
 function widthCheck(all) {
   const [dress, princess] = ['dress', 'blue-princess'].map((id) => reaches(all.get(`outfits/${id}.svg`), NARROW));
   const slack = PAST_FUZZ * SCALE;
   return (id, svg) => {
-    const most = slack + (WIDER[id]?.extra ?? 0);
+    const wider = WIDER[id];
     return reaches(svg, NARROW).flatMap((reach, k) => {
+      const y = NARROW.from + k;
       const limit = Math.max(dress[k], princess[k]);
-      return reach <= limit + most ? [] : [`${id} at y ${NARROW.from + k}: reaches ${reach.toFixed(2)} from her centre line, where the dress and the blue princess dress reach ${limit.toFixed(2)}`];
+      const most = slack + (wider && y >= wider.rows.from && y <= wider.rows.to ? wider.extra : 0);
+      return reach <= limit + most ? [] : [`${id} at y ${y}: reaches ${reach.toFixed(2)} from her centre line, where the dress and the blue princess dress reach ${limit.toFixed(2)}`];
     });
   };
 }
@@ -431,6 +434,24 @@ test('the width check fails an outfit whose skirt runs wider above where it may 
   assert.equal(stretched.split(' transform="matrix(1.2 0 0 1 ').length, 3, 'the skirt and its shading are stretched');
   assert.deepEqual(narrow('pinafore', dressed), [], 'the pinafore fails as drawn');
   assert.ok(narrow('pinafore', stretched).length, 'the check passes the pinafore with its skirt stretched wider');
+});
+
+test('the width check gives an outfit its extra only on its own rows', async () => {
+  const all = await drawAll();
+  const narrow = widthCheck(all);
+  const { extra, rows } = WIDER.cozy;
+  // The cloud sweater with a patch on its left side on one row, reaching half
+  // its extra past where the dresses and the fuzz reach on that row.
+  const patched = (y) => {
+    const [dress, princess] = ['dress', 'blue-princess'].map((id) => reaches(outfit(all, id), { from: y, to: y })[0]);
+    const reach = Math.max(dress, princess) + PAST_FUZZ * SCALE + extra / 2;
+    return outfit(all, 'cozy').replace('</svg>', `<rect x="${MIDLINE - reach}" y="${y - 0.5}" width="4" height="1" fill="#c33"/></svg>`);
+  };
+  // The last row its cuffs meet her mittens on, where it reaches less than
+  // the patch does, and one well below it.
+  assert.deepEqual(narrow('cozy', patched(rows.to)), [], 'the check fails the cloud sweater with its extra used where its cuffs meet her mittens');
+  const below = NARROW.to - 8;
+  assert.deepEqual(narrow('cozy', patched(below)).map((line) => line.split(':')[0]), [`cozy at y ${below}`], 'the extra is allowed below its cuffs');
 });
 
 test('every front part is in the manifest, and every manifest front part is drawn', async () => {
