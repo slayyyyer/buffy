@@ -58,10 +58,12 @@ export function cable(x, y0, y1, width, pitch) {
 }
 
 // Points along an arc round `centre` (angles in degrees, clockwise from +x, so
-// 90 points straight down), and along a quadratic curve, from t = 0 to 1.
+// 90 points straight down), along a quadratic curve and along a cubic one,
+// from t = 0 to 1.
 const polar = ([cx, cy], r, deg) => [cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180)];
 export const onArc = (centre, r, from, to) => (t) => polar(centre, r, from + (to - from) * t);
 export const onCurve = (a, c, b) => (t) => [0, 1].map((i) => (1 - t) ** 2 * a[i] + 2 * (1 - t) * t * c[i] + t * t * b[i]);
+export const onCubic = (a, b, c, d) => (t) => [0, 1].map((i) => (1 - t) ** 3 * a[i] + 3 * (1 - t) ** 2 * t * b[i] + 3 * (1 - t) * t * t * c[i] + t ** 3 * d[i]);
 
 // Ribbing: `count` lines across a band, each from a point on one edge to the
 // point as far along the other (an edge is a function from 0..1 to a point).
@@ -219,6 +221,22 @@ export function bell(top, waist, right, edge) {
   const left = right.map(([x, y]) => [2 * C - x, y]);
   const curve = (...points) => `C${points.map(pt).join(' ')}`;
   return `M${pt([C - waist, top])} L${pt([C + waist, top])} ${curve(...right.slice(0, 3))} ${curve(...right.slice(3))}${edge} ${curve(left[4], left[3], left[2])} ${curve(left[1], left[0], [C - waist, top])} Z`;
+}
+
+// Whether a point lies `depth` or more under the top edge of a bell drawn with
+// `top`, `waist` and `right`: the edge read in short straight steps along the
+// two curves bell() draws down her right, from the waist out to the hem's
+// end. Her left mirrors her right.
+export function underBell(top, waist, right, depth) {
+  const edge = [[[C + waist, top], ...right.slice(0, 3)], right.slice(2)].flatMap((curve) => Array.from({ length: 33 }, (_, k) => onCubic(...curve)(k / 32)));
+  return ([x, y]) => {
+    const u = C + Math.abs(x - C);
+    const j = edge.findIndex(([ex]) => ex >= u);
+    if (j < 0) return false;
+    if (j === 0) return y >= top + depth;
+    const [[x0, y0], [x1, y1]] = [edge[j - 1], edge[j]];
+    return y >= y0 + ((u - x0) / (x1 - x0)) * (y1 - y0) + depth;
+  };
 }
 
 // A gown's skirt: from her waist at y `top`, `waist` either side of her centre

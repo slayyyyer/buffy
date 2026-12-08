@@ -4,7 +4,7 @@
 // out from them, and under the plate layers of frills, each a little shorter
 // and a deeper pink than the one over it; puffed tulle cap sleeves; and satin
 // ballet slippers with their ribbons crossed over them.
-import { HIP, bell, clothFilters, down, footwear, gown, puffShade, puffSleeve, scallopHem, sheen, sides, waistband } from '../lib/cloth.mjs';
+import { HIP, bell, clothFilters, down, footwear, gown, puffShade, puffSleeve, scallopHem, sheen, sides, underBell, waistband } from '../lib/cloth.mjs';
 import { C, MIRROR, REF } from '../lib/geometry.mjs';
 import { n, pt, sparkle, svg } from '../lib/svg.mjs';
 
@@ -29,23 +29,6 @@ function frills(x1, x0, y, sag, depth, count) {
     d += ` Q${n(mid[0])} ${n(mid[1] + 2 * depth)} ${pt(at((k + 1) / count))}`;
   }
   return d;
-}
-// A point t of the way along a cubic curve through four points.
-const cubicAt = (a, b, c, d, t) => [0, 1].map((i) => (1 - t) ** 3 * a[i] + 3 * (1 - t) ** 2 * t * b[i] + 3 * (1 - t) * t * t * c[i] + t ** 3 * d[i]);
-// Whether a point lies `depth` or more under the top edge of a layer whose
-// right side is `right` (as bell() takes it): the edge read in short straight
-// steps along the curves bell() draws, from where the layer is gathered on
-// out to its rim's end. Her left mirrors her right.
-function under(right, depth) {
-  const edge = [[[C + GATHER, TOP], ...right.slice(0, 3)], right.slice(2)].flatMap((curve) => Array.from({ length: 33 }, (_, k) => cubicAt(...curve, k / 32)));
-  return ([x, y]) => {
-    const u = C + Math.abs(x - C);
-    const j = edge.findIndex(([ex]) => ex >= u);
-    if (j < 0) return false;
-    if (j === 0) return y >= TOP + depth;
-    const [[x0, y0], [x1, y1]] = [edge[j - 1], edge[j]];
-    return y >= y0 + ((u - x0) / (x1 - x0)) * (y1 - y0) + depth;
-  };
 }
 // The plate and the layers of frills under it, from the lowest up: each
 // stands out to `half` either side at y `rim`, its edge sagging SAG at her
@@ -75,7 +58,7 @@ const LAYERS = [
   // top edge, so it never runs out off the cloth.
   const count = 9 + 2 * i;
   const reach = plate ? 0.45 : 0.3;
-  const onCloth = under(right, 0.8);
+  const onCloth = underBell(TOP, GATHER, right, 0.8);
   const gathers = Array.from({ length: count }, (_, k) => {
     const s = (2 * (k + 0.5)) / count - 1;
     const foot = [C + s * (half - 5), rim + SAG * (1 - s * s) - 0.5];
