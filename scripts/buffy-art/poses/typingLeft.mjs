@@ -1,7 +1,6 @@
 // Typing, her left hand down on the keys and her right one lifted off them.
 // typingRight swaps the hands over the same keyboard.
-import { reach } from '../lib/arms.mjs';
-import { flip } from '../lib/geometry.mjs';
+import { mirrored, reach } from '../lib/arms.mjs';
 import { screen } from '../lib/palette.mjs';
 import { blurFilter, svg } from '../lib/svg.mjs';
 import keyboard, { TOP } from '../props/keyboard.mjs';
@@ -12,10 +11,9 @@ import keyboard, { TOP } from '../props/keyboard.mjs';
 // keys. The right arms mirror them.
 const DOWN = { shoulder: { x: 180, y: 463 }, hand: { x: 174, y: 517 } };
 const UP = { shoulder: { x: 180, y: 463 }, hand: { x: 154, y: 484 } };
-const mirror = ({ shoulder, hand }) => ({ shoulder: flip(shoulder), hand: flip(hand) });
 
 export function typing(leftIsDown) {
-  const [down, up] = leftIsDown ? [DOWN, mirror(UP)] : [mirror(DOWN), UP];
+  const [down, up] = leftIsDown ? [DOWN, mirrored(UP)] : [mirrored(DOWN), UP];
   const pressing = reach(down);
   const lifted = reach(up);
   // The shadows her mittens cast on the keys, trimmed to them: the pressing

@@ -130,7 +130,7 @@ const SHAPES = {
 };
 
 // The points of a line, one at least every unit.
-function dense(points) {
+export function dense(points) {
   return points.flatMap((a, i) => {
     const b = points[i + 1] ?? a;
     const count = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y)));

@@ -3,7 +3,7 @@
 // its shoulder and hand, in canvas units.
 import { felt } from './felt.mjs';
 import { blurFilter, n, pt, stops, uid } from './svg.mjs';
-import { PAST_FUZZ, REF, SCALE, toRef } from './geometry.mjs';
+import { PAST_FUZZ, REF, SCALE, flip, toRef } from './geometry.mjs';
 import { arms } from './palette.mjs';
 
 // The arm's thickness: a capsule 22 reference pixels in radius.
@@ -96,3 +96,6 @@ export function reach(placing) {
   const { markup, mitten } = arm({ ...placing, seed: 8 });
   return { ...cut(markup, around(placing, mitten.r)), mitten };
 }
+
+// An arm's placing on her other side: its shoulder and hand mirrored across her middle.
+export const mirrored = ({ shoulder, hand }) => ({ shoulder: flip(shoulder), hand: flip(hand) });

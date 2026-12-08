@@ -4,7 +4,7 @@ import fs from 'node:fs';
 
 import { loadClassic } from './helpers/classic.js';
 import { clearOfHead, distanceToBox, inside, segmentDistance } from './helpers/buffy-head.js';
-import { covers, cutRound, partOf, shapesIn, share } from './helpers/svg-shapes.js';
+import { covers, cutRound, dense, partOf, shapesIn, share } from './helpers/svg-shapes.js';
 import { drawAll } from '../scripts/buffy-art/draw.mjs';
 import * as palette from '../scripts/buffy-art/lib/palette.mjs';
 import { arm, cut } from '../scripts/buffy-art/lib/arms.mjs';
@@ -110,10 +110,7 @@ const at = ({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`;
 
 // The sides of a closed outline, and its points, one at least every unit.
 const edges = (points) => points.map((a, i) => [a, points[(i + 1) % points.length]]);
-const dense = (points) => edges(points).flatMap(([a, b]) => {
-  const steps = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y));
-  return Array.from({ length: steps }, (_, k) => ({ x: a.x + ((b.x - a.x) * k) / steps, y: a.y + ((b.y - a.y) * k) / steps }));
-});
+const around = (points) => dense([...points, points[0]]);
 
 // The screen's outline, and how far its bezel reaches past it: the bezel is a
 // stroke round the outline, as the head draws it.
@@ -607,7 +604,7 @@ test('the cut along her chin runs below her head, clear of its felt fuzz', () =>
   // must keep as far off.
   const rim = headOutline().map(toCanvas);
   const fuzz = 3 * SCALE - 0.01; // the cut's corners are written to 0.01
-  for (const p of dense(rim)) {
+  for (const p of around(rim)) {
     assert.ok(raised(p), `her rim at ${at(p)} is below the cut`);
     const clear = Math.min(...edges(aboveChin).map(([a, b]) => segmentDistance(p, a, b)));
     assert.ok(clear >= fuzz, `her rim at ${at(p)} is ${clear.toFixed(2)} from the cut`);
@@ -641,7 +638,7 @@ test('the cuff runs as far in from the shoulder on a long arm as on the idle arm
 test('no arm reaches the screen or its bezel', async () => {
   const all = await drawAll();
   const bezel = bezelOf(all);
-  const outline = dense(screen);
+  const outline = around(screen);
   for (const name of Object.keys(poses)) {
     const arms = armsOf(all, name);
     assert.equal(arms.length, 2, `${name} draws her two arms`);

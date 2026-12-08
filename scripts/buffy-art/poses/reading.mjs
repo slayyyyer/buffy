@@ -1,12 +1,11 @@
 // Reading: an open storybook in front of her, held by its sides in both mittens.
-import { reach } from '../lib/arms.mjs';
-import { flip } from '../lib/geometry.mjs';
+import { mirrored, reach } from '../lib/arms.mjs';
 import book from '../props/book.mjs';
 import { svg } from '../lib/svg.mjs';
 
 const HOLD = { shoulder: { x: 180, y: 463 }, hand: { x: 151, y: 515 } };
 const left = reach(HOLD);
-const right = reach({ shoulder: flip(HOLD.shoulder), hand: flip(HOLD.hand) });
+const right = reach(mirrored(HOLD));
 
 export default {
   back: () => svg('', `\n${left.back}\n${right.back}\n`),
