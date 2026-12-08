@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 
 import { loadClassic } from './helpers/classic.js';
 import { recordingContext } from './helpers/recording-context.js';
@@ -236,4 +237,85 @@ test('drawing a face again reuses its scaled bitmap and glow', () => {
   const settings = calls.slice(0, glowAt).filter((c) => c.name.startsWith('set:'));
   assert.equal(settings.findLast((c) => c.name === 'set:globalCompositeOperation').args[0], 'lighter');
   assert.equal(settings.findLast((c) => c.name === 'set:globalAlpha').args[0], 0.32);
+});
+
+// The real pixel face on recorded canvases, and the vm it runs in.
+function recordedFace() {
+  const made = [];
+  const document = {
+    createElement: () => {
+      const { ctx, calls } = recordingContext();
+      const canvas = { width: 0, height: 0, calls, getContext: () => ctx };
+      made.push(canvas);
+      return canvas;
+    },
+  };
+  const context = loadClassic(SOURCE, { document });
+  return { draw: context.BuffyPixelFace.draw, made, context };
+}
+
+// The picture on the crisp bitmap the frame drew last, cell by cell.
+function drawnPicture(calls, cols, rows) {
+  const crisp = calls.filter((c) => c.name === 'drawImage').at(-1).args[0];
+  const pixels = new Array(cols * rows).fill(null);
+  let ink = null;
+  for (const { name, args } of crisp.calls) {
+    if (name === 'set:fillStyle') ink = args[0];
+    else if (name === 'fillRect') pixels[(args[1] / 8) * cols + args[0] / 8] = ink;
+  }
+  return pixels;
+}
+
+const BOX = { x: 256, y: 341, width: 252, height: 126, cols: 56, rows: 28 };
+// One cell is 4.5 px here, so a gaze of 2.7 px (4.5 × 0.6) is one cell.
+const ONE_CELL = 2.7;
+
+test('a frame whose face is cached neither paints its cells again nor joins them into a key', () => {
+  const { draw, context } = recordedFace();
+  const grid = BOX.cols * BOX.rows;
+  const work = { painted: 0, joined: 0 };
+  const arrays = vm.runInContext('Array.prototype', context);
+  const { fill, join } = arrays;
+  arrays.fill = function countedFill(...args) {
+    if (this.length === grid) work.painted += 1;
+    return fill.apply(this, args);
+  };
+  arrays.join = function countedJoin(...args) {
+    if (this.length === grid) work.joined += 1;
+    return join.apply(this, args);
+  };
+  const { ctx } = recordingContext();
+  const face = { ...BOX, state: 'idle', pose: 'idle', blink: false, gazeX: 0, gazeY: 0, hobby: null, reducedMotion: false, now: 0, stateSince: 0 };
+  draw(ctx, face);
+  assert.ok(work.painted > 0, 'the first frame paints its face');
+  const first = { ...work };
+  draw(ctx, { ...face, now: 2000 });
+  draw(ctx, { ...face, gazeX: 1 }); // under one cell
+  assert.deepEqual(work, first, 'frames of a face already drawn paint and join nothing');
+});
+
+test('every frame draws the face cells() paints for it, whatever was drawn before', () => {
+  const { draw } = recordedFace();
+  const { ctx, calls } = recordingContext();
+  // Runs of frames that share a state but differ in what moves: the gaze,
+  // a blink, the tap's step, the hello's age, a hobby and reduced motion.
+  const frames = [];
+  for (const [state, pose] of [['idle', 'idle'], ['working', null], ['thinking', null], ['needs-you', 'idle'], ['needs-you', 'tapping'], ['working', 'waiting'], ['done', null]]) {
+    for (const gaze of [[0, 0], [1, 0], [-1, 1], [0, -1]]) {
+      for (const blink of [false, true]) frames.push({ state, pose, gaze, blink, now: 1000 });
+    }
+  }
+  for (const now of [0, 200, 400, 600, 800, 1000]) {
+    frames.push({ state: 'needs-you', pose: 'tapping', gaze: [1, 0], now });
+    frames.push({ state: 'needs-you', pose: 'tapping', gaze: [1, 0], now, reducedMotion: true });
+  }
+  for (const now of [50, 300, 900]) frames.push({ state: 'hello', pose: null, gaze: [0, 0], now, stateSince: 0 });
+  frames.push({ state: 'idle', pose: 'idle', gaze: [0, 0], hobby: { id: 'tea' }, now: 1000 });
+  frames.push({ state: 'idle', pose: 'idle', gaze: [0, 0], now: 1000 });
+  for (const { gaze: [gx, gy], ...look } of frames) {
+    const options = { blink: false, hobby: null, reducedMotion: false, stateSince: 0, ...look };
+    draw(ctx, { ...BOX, ...options, gazeX: gx * ONE_CELL, gazeY: gy * ONE_CELL });
+    const painted = cells({ cols: BOX.cols, rows: BOX.rows, ...options, gaze: { x: gx, y: gy } });
+    assert.deepEqual(drawnPicture(calls, BOX.cols, BOX.rows), [...painted.pixels], JSON.stringify(look));
+  }
 });

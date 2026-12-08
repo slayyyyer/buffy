@@ -249,11 +249,13 @@
     '.ccc.',
   ];
 
+  // Which of the tap's four steps a frame shows; -1 is reduced motion's still tap.
+  const tapStep = (reducedMotion, now) => (reducedMotion ? -1 : Math.floor(((now % TAP_MS) / TAP_MS) * 4));
+
   // A mitten reaching in at the lower right to tap the glass. Each tap sends
-  // a ring out from the fingertip, behind the eye; with reduced motion the
-  // mitten rests on the glass with two still rings.
-  function tap(face, { reducedMotion, now }) {
-    const step = reducedMotion ? -1 : Math.floor(((now % TAP_MS) / TAP_MS) * 4);
+  // a ring out from the fingertip, behind the eye; with reduced motion (step
+  // -1) the mitten rests on the glass with two still rings.
+  function tap(face, step) {
     const pressed = step < 2;
     const rings = step < 0 ? [0, 2] : step < 3 ? [step] : [];
     for (const k of rings) arc(face, face.cols - 5, 18.5, 2 + k, RIPPLE[k]);
@@ -315,7 +317,13 @@
 
   const toCell = (value) => Math.max(-1, Math.min(1, Math.round(Number(value) || 0)));
 
-  function cells({
+  // The eyes that follow the gaze; every other painter ignores it.
+  const FOLLOWS_GAZE = new Set(['open', 'wide', 'lidded']);
+
+  // All that one frame's picture depends on: its features, the gaze where the
+  // eyes follow it, and the tap's step where she taps. `key` is the same for
+  // two frames exactly when their pictures are.
+  function picture({
     cols = 56,
     rows = 28,
     state = 'idle',
@@ -327,16 +335,29 @@
     now = 0,
     stateSince = 0,
   } = {}) {
+    const parts = features({ state, pose, blink, hobby, now, stateSince });
+    const follows = FOLLOWS_GAZE.has(parts.eyes);
+    const gx = follows ? toCell(gaze?.x) : 0;
+    const gy = follows ? toCell(gaze?.y) : 0;
+    const step = parts.tap ? tapStep(reducedMotion, now) : null;
+    const key = `${cols}x${rows}|${parts.eyes}|${gx},${gy}|${parts.mouth}|${parts.cheeks}|${parts.prompt}|${parts.mark}|${step}`;
+    return { cols, rows, parts, gx, gy, step, key };
+  }
+
+  function paint({ cols, rows, parts, gx, gy, step }) {
     const face = blank(cols, rows);
     const at = layout(cols, rows);
-    const parts = features({ state, pose, blink, hobby, now, stateSince });
-    EYES[parts.eyes](face, at, { gx: toCell(gaze?.x), gy: toCell(gaze?.y) });
+    EYES[parts.eyes](face, at, { gx, gy });
     if (parts.cheeks) blush(face, parts.cheeks, !parts.tap);
     MOUTHS[parts.mouth](face, at);
     if (parts.prompt) prompt(face);
     if (parts.mark) MARKS[parts.mark](face, at);
-    if (parts.tap) tap(face, { reducedMotion, now });
+    if (parts.tap) tap(face, step);
     return { cols, rows, pixels: face.pixels };
+  }
+
+  function cells(options) {
+    return paint(picture(options));
   }
 
   const SCALE = 8;
@@ -354,15 +375,17 @@
   }
 
   // The crisp face (nearest neighbour ×8) and its blurred glow, built once per
-  // face and blur and kept in a small LRU.
-  function bitmapsFor(face, blur) {
-    const key = `${face.cols}x${face.rows}|${blur}|${face.pixels.join()}`;
+  // picture and blur and kept in a small LRU. A frame whose picture is kept
+  // paints no cells.
+  function bitmapsFor(frame, blur) {
+    const key = `${frame.key}|${blur}`;
     const hit = bitmaps.get(key);
     if (hit) {
       bitmaps.delete(key);
       bitmaps.set(key, hit);
       return hit;
     }
+    const face = paint(frame);
     const crisp = canvasOf(face.cols * SCALE, face.rows * SCALE);
     const g = crisp.getContext('2d');
     face.pixels.forEach((color, index) => {
@@ -383,7 +406,7 @@
 
   function draw(ctx, { x, y, width, height, cols, rows, gazeX = 0, gazeY = 0, ...look }) {
     const cell = width / cols;
-    const face = cells({
+    const frame = picture({
       ...look,
       cols,
       rows,
@@ -391,7 +414,7 @@
     });
     // blur(max(1, cell × 0.9)px) on the face box, in the glow bitmap's pixels.
     const blur = Math.round(((Math.max(1, cell * 0.9) * GLOW_SCALE) / cell) * 10) / 10;
-    const { crisp, glow, pad } = bitmapsFor(face, blur);
+    const { crisp, glow, pad } = bitmapsFor(frame, blur);
     const left = x - width / 2;
     const top = y - height / 2;
     const unitX = width / (cols * GLOW_SCALE);
