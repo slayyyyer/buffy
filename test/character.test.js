@@ -130,9 +130,36 @@ test('the felt fallback paints her screen face from the pixel face, and the othe
   assert.equal(calls[0].state, 'idle');
   assert.ok(plum.includes('#123456'), 'its cells are painted');
   assert.ok(!plum.includes('#ffe9f7'), "none of the old face's pixels are");
-  const mint = draw('mint');
-  assert.equal(calls.length, 1, 'other themes do not ask for it');
-  assert.ok(mint.includes('#ffe9f7'), 'they keep the old face');
+});
+
+test('every other theme paints the pixel face too, in the cells own colours, on its own screen', () => {
+  const calls = [];
+  const spy = {
+    cells(options) {
+      calls.push(options);
+      const pixels = new Array(options.cols * options.rows).fill(null);
+      pixels[0] = '#123456';
+      return { cols: options.cols, rows: options.rows, pixels };
+    },
+  };
+  const { BuffyCharacter: other } = loadClassic(new URL('../overlay/character.js', import.meta.url), { BuffyPixelFace: spy });
+  for (const theme of ['rose', 'lavender', 'mint', 'sky', 'butter', 'midnight']) {
+    const before = calls.length;
+    const { ctx, fills } = recordingCanvas();
+    other.draw(ctx, { now: 3000, state: 'idle', look: { ...LOOK, theme }, width: 300, height: 330 });
+    assert.equal(calls.length, before + 1, `${theme} asks the pixel face for a frame`);
+    assert.ok(fills.includes('#123456'), `${theme} paints its cells`);
+    assert.ok(!fills.includes('#ffe9f7'), `${theme} no longer draws the old face`);
+  }
+  assert.equal(other.colors({ ...LOOK, theme: 'mint' }).cloudTop, '#d9fff1', 'and keeps its hues');
+});
+
+test('without the pixel face, every theme draws the old face', () => {
+  for (const theme of ['rose', 'mint', 'midnight']) {
+    const { ctx, fills } = recordingCanvas();
+    BuffyCharacter.draw(ctx, { now: 3000, state: 'idle', look: { ...LOOK, theme }, width: 300, height: 330 });
+    assert.ok(fills.includes('#ffe9f7'), theme);
+  }
 });
 
 test('without the pixel face, the felt fallback still draws a face', () => {

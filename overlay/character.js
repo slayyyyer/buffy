@@ -650,22 +650,25 @@
     ctx.globalAlpha = 1;
   }
 
-  // Her real face, the pixel face, on the felt screen: its 56x28 cells fill the
-  // 50x25 face area of the screen.
-  function drawFeltFaceCells(options) {
+  // Her real face, the pixel face, in the cells' own colours. On the felt
+  // screen its 56x28 cells fill a 50x25 face area; on another theme's smaller
+  // screen they fit its 45x26 inner area, 45 wide (cells of 0.8), centred on the
+  // screen's middle.
+  function drawPixelFaceCells(options, width) {
     const face = globalThis.BuffyPixelFace.cells(options);
-    const cell = 50 / face.cols;
-    const top = -39;
+    const cell = width / face.cols;
+    const left = -width / 2;
+    const top = -26.5 - (face.rows * cell) / 2;
     face.pixels.forEach((color, index) => {
       if (!color) return;
       ctx.fillStyle = color;
-      ctx.fillRect(-25 + (index % face.cols) * cell, top + Math.floor(index / face.cols) * cell, cell + 0.3, cell + 0.3);
+      ctx.fillRect(left + (index % face.cols) * cell, top + Math.floor(index / face.cols) * cell, cell + 0.3, cell + 0.3);
     });
   }
 
   function drawPixelFace(now, state, centerX, centerY, hobby) {
     ctx.save();
-    const feltFace = Boolean(MASCOT.felt && globalThis.BuffyPixelFace);
+    const pixelFace = Boolean(globalThis.BuffyPixelFace);
     if (MASCOT.felt) {
       drawFeltScreen();
     } else {
@@ -712,8 +715,8 @@
     const lookX = Math.round(gazeX);
     const lookY = Math.round(gazeY);
 
-    if (feltFace) {
-      drawFeltFaceCells({
+    if (pixelFace) {
+      drawPixelFaceCells({
         cols: 56,
         rows: 28,
         // Her wake-up has no face of its own in the pixel face; it is idle's.
@@ -724,7 +727,7 @@
         reducedMotion: true,
         now,
         stateSince: 0,
-      });
+      }, MASCOT.felt ? 50 : 45);
       ctx.restore();
       return;
     }
