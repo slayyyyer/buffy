@@ -45,7 +45,7 @@ const code = fs.readFileSync(new URL('../overlay/character-system.js', import.me
 
 const cacheCode = fs.readFileSync(new URL('../overlay/layer-cache.js', import.meta.url), 'utf8');
 
-function load({ failing = new Set(), legacy = null, cache = false, idleQueue = null, pixelFace = null } = {}) {
+function load({ failing = new Set(), legacy = null, cache = false, idleQueue = null, pixelFace = null, requestIdleCallback = null } = {}) {
   const requested = [];
   class FakeImage {
     set src(value) {
@@ -61,6 +61,7 @@ function load({ failing = new Set(), legacy = null, cache = false, idleQueue = n
   const sandbox = { console, Image: FakeImage, BUFFY_MANIFEST: manifest, BuffyCharacter: legacy, setTimeout };
   // Warm waits on setTimeout when there is no requestIdleCallback; a test can drive it by hand.
   if (idleQueue) sandbox.setTimeout = (fn) => idleQueue.push(fn);
+  if (requestIdleCallback) sandbox.requestIdleCallback = requestIdleCallback;
   if (pixelFace) sandbox.BuffyPixelFace = pixelFace;
   if (cache) {
     sandbox.document = {
@@ -232,6 +233,90 @@ test('warming a new look while the old one keeps drawing leaves the next draw no
   } finally {
     manifest.characters.pop();
   }
+});
+
+const turn = () => new Promise((resolve) => setImmediate(resolve));
+
+// Whether a promise settles within `ms`, without waiting for ever on one that never does.
+const settles = (promise, ms = 1000) => Promise.race([
+  promise.then(() => 'settled', () => 'settled'),
+  new Promise((resolve) => setTimeout(resolve, ms, 'still pending')),
+]);
+
+// Run a warm-up whose idle slots the test hands out one at a time, and count the slots it used.
+async function slotsUsed(warming, slots) {
+  let done = false;
+  warming.then(() => {
+    done = true;
+  });
+  let used = 0;
+  for (let step = 0; step < 100 && !done; step += 1) {
+    const slot = slots.shift();
+    if (slot) {
+      used += 1;
+      slot();
+    }
+    await turn();
+  }
+  return { done, used };
+}
+
+const WAVE = { characterId: 'doll', look: LOOK, width: 512, height: 640 / 0.96, poseOverride: 'wave' };
+
+test('warming finishes when idle callbacks come only on their timeout', async () => {
+  // A frame loop that fills every frame leaves no idle time, so an idle
+  // callback then runs only when its timeout runs out.
+  const timeouts = [];
+  const requestIdleCallback = (fn, options) => {
+    if (options?.timeout === undefined) return;
+    timeouts.push(options.timeout);
+    setTimeout(fn, 0);
+  };
+  const { characters, created } = load({ cache: true, requestIdleCallback });
+  const { ctx } = recordingContext();
+  assert.equal(await settles(characters.warm(ctx, WAVE)), 'settled');
+  assert.ok(created.length >= 8);
+  assert.deepEqual([...new Set(timeouts)], [100]);
+});
+
+test('warming waits for an idle slot only for a layer the cache does not hold', async () => {
+  const slots = [];
+  const { characters, created } = load({ cache: true, requestIdleCallback: (fn) => slots.push(fn) });
+  await characters.preload('doll');
+  const { ctx } = recordingContext();
+  characters.draw(ctx, WAVE);
+  const built = created.length;
+  assert.deepEqual(await slotsUsed(characters.warm(ctx, WAVE), slots), { done: true, used: 0 }, 'a look already drawn');
+  assert.equal(created.length, built);
+  // A theme change re-tints the outfit alone, so only its layer waits.
+  const mint = { ...WAVE, look: { ...LOOK, theme: 'mint' } };
+  assert.deepEqual(await slotsUsed(characters.warm(ctx, mint), slots), { done: true, used: 1 }, 'a theme change');
+  assert.equal(created.length, built + 1);
+});
+
+test('a warm-up a newer one replaced builds nothing more', async () => {
+  const slots = [];
+  const { characters, created } = load({ cache: true, requestIdleCallback: (fn) => slots.push(fn) });
+  await characters.preload('doll');
+  const { ctx } = recordingContext();
+  const replaced = new AbortController();
+  let done = false;
+  characters.warm(ctx, WAVE, { signal: replaced.signal }).then(() => {
+    done = true;
+  });
+  await turn();
+  for (let step = 0; step < 2; step += 1) {
+    slots.shift()();
+    await turn();
+  }
+  assert.equal(created.length, 2);
+  replaced.abort();
+  for (let step = 0; step < 20 && !done; step += 1) {
+    slots.shift()?.();
+    await turn();
+  }
+  assert.equal(done, true, 'the replaced warm-up ends');
+  assert.equal(created.length, 2, 'and builds nothing after it was replaced');
 });
 
 test('a pixel-face character hands its face box to the pixel face', async () => {

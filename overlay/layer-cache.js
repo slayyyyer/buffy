@@ -15,14 +15,24 @@
 
   function createLayerCache({ createCanvas, limit = 16, maxIdleMs = Infinity, now = clock }) {
     const bitmaps = new Map();
+    const idOf = ({ key, source, width, height, filter = null }) =>
+      [key, source.x, source.y, source.width, source.height, width, height, filter].join('|');
 
-    function bitmap(image, { key, source, width, height, filter = null }) {
+    // Whether the layer is cached and fresh, so bitmap() would not build it.
+    // Asking does not count as a use.
+    function has(spec) {
+      const entry = bitmaps.get(idOf(spec));
+      return Boolean(entry) && now() - entry.used <= maxIdleMs;
+    }
+
+    function bitmap(image, spec) {
+      const { source, width, height, filter = null } = spec;
       const time = now();
       for (const [oldId, old] of bitmaps) {
         if (time - old.used <= maxIdleMs) break;
         bitmaps.delete(oldId);
       }
-      const id = [key, source.x, source.y, source.width, source.height, width, height, filter].join('|');
+      const id = idOf(spec);
       const hit = bitmaps.get(id);
       if (hit) {
         bitmaps.delete(id);
@@ -39,7 +49,7 @@
       return canvas;
     }
 
-    return { bitmap, size: () => bitmaps.size, clear: () => bitmaps.clear() };
+    return { bitmap, has, size: () => bitmaps.size, clear: () => bitmaps.clear() };
   }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = { createLayerCache };

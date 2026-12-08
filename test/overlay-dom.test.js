@@ -304,6 +304,26 @@ test('a warm-up a newer one replaced never changes what she draws', async () => 
   }
 });
 
+test('a warm-up that fails is logged, and the new look still shows', async () => {
+  const { dom, handlers, seen, warms, afterFrames } = bootWarmingOverlay();
+  try {
+    handlers.get('prefs')(prefsEvent('buffy'));
+    warms.shift().resolve();
+    await afterFrames(2);
+
+    const warnings = [];
+    dom.window.console.warn = (...args) => warnings.push(args);
+    handlers.get('prefs')(prefsEvent('knight'));
+    const failure = new Error('a layer could not be built');
+    warms.shift().reject(failure);
+    await waitFor(() => seen.lastDrawn === 'knight', 'the knight on screen');
+    assert.equal(warnings.length, 1);
+    assert.ok(warnings[0].includes(failure), 'the warning carries the error');
+  } finally {
+    dom.window.close();
+  }
+});
+
 /**
  * A settings payload as main.cjs sends it: every companion with a stored
  * look, `prefs` as given.

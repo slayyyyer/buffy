@@ -87,6 +87,33 @@ test('bitmaps unused for maxIdleMs are dropped', () => {
   assert.equal(made.length, 3);
 });
 
+test('has() tells whether a layer is cached, without building or refreshing it', () => {
+  let time = 0;
+  const { cache: plain } = setup();
+  assert.equal(plain.has(spec), false);
+  plain.bitmap(image, spec);
+  assert.equal(plain.has({ ...spec }), true);
+  assert.equal(plain.has({ ...spec, filter: 'saturate(0.5)' }), false, 'another filter is another layer');
+  assert.equal(plain.has({ ...spec, width: 512 }), false, 'another size is another layer');
+
+  const made = [];
+  const cache = createLayerCache({
+    createCanvas: (width, height) => {
+      const { ctx } = recordingContext();
+      made.push(1);
+      return { width, height, getContext: () => ctx };
+    },
+    maxIdleMs: 1000,
+    now: () => time,
+  });
+  cache.bitmap(image, spec);
+  time = 900;
+  assert.equal(cache.has(spec), true);
+  time = 1500;
+  assert.equal(cache.has(spec), false, 'a layer past maxIdleMs is as good as gone');
+  assert.equal(made.length, 1);
+});
+
 test('a look being drawn survives while another look is warmed', () => {
   const { cache, made } = setup(32);
   const keys = (letter) => Array.from({ length: 13 }, (_, i) => `${letter}${i + 1}`);

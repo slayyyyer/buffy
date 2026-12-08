@@ -1,4 +1,4 @@
-/* global window, document, performance, requestAnimationFrame, BuffyHobbies, BuffyCharacters, Image */
+/* global window, document, performance, requestAnimationFrame, AbortController, BuffyHobbies, BuffyCharacters, Image */
 (function buffyOverlay() {
   'use strict';
 
@@ -71,7 +71,7 @@
     snapshot: null,
     prefs: null,
     shown: null, // the character and look the canvas draws; follows prefs once warmed
-    warmTicket: 0,
+    lookWarm: null, // aborts the look's warm-up when a newer one replaces it
     catalog: null,
     offline: false,
     mode: 'full',
@@ -710,20 +710,27 @@
   // look on screen (state.shown) until they are ready, then switch to it.
   function warmLook() {
     const target = liveTarget();
-    const ticket = ++state.warmTicket;
+    state.lookWarm?.abort();
+    const warming = new AbortController();
+    state.lookWarm = warming;
     const now = performance.now();
     const options = drawOptions(
       { local: localState(now), hobby: null, now, greeting: false, waiting: false, celebrating: false, poseOverride: null },
       target,
     );
     const shown = () => {
-      if (ticket !== state.warmTicket) return;
+      if (warming.signal.aborted) return;
       state.shown = target;
       // The new look has its own top row: seat the pill (and the bubble that
       // hangs off it) over it on the next idle frame.
       schedulePillLayout();
     };
-    BuffyCharacters.warm(ctx, options).then(shown, shown);
+    // A failed warm-up still shows the look: frames build what is missing.
+    const failed = (error) => {
+      console.warn('buffy overlay: warming her look failed', error);
+      shown();
+    };
+    BuffyCharacters.warm(ctx, options, { signal: warming.signal }).then(shown, failed);
   }
 
   function applyPrefs(next) {

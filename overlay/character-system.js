@@ -1030,15 +1030,20 @@
     return style === 'atlas' ? { x: 0, y: 0, width: source.width, height: source.height } : source;
   }
 
-  function layerBitmap(characterId, image, rel, geo, filter) {
-    if (!layers) return null;
-    return layers.bitmap(image, {
+  // What the cache knows one layer's bitmap by.
+  function layerSpec(characterId, rel, geo, filter) {
+    return {
       key: `${characterId}/${rel}`,
       source: layerSource(geo),
       width: geo.bitmapWidth,
       height: geo.bitmapHeight,
       filter,
-    });
+    };
+  }
+
+  function layerBitmap(characterId, image, rel, geo, filter) {
+    if (!layers) return null;
+    return layers.bitmap(image, layerSpec(characterId, rel, geo, filter));
   }
 
   function resolvePoses(style, { state = 'idle', category = 'thinking', hobby = null, now = 0, greeting = false, waiting = false, celebration = false, poseOverride = null }) {
@@ -1098,26 +1103,32 @@
     return list;
   }
 
+  // An idle slot, or 100 ms at the latest: frames that fill every frame leave
+  // no idle time, and a warm-up must still finish.
   function idle() {
     return new Promise((resolve) => {
-      if (typeof requestIdleCallback === 'function') requestIdleCallback(() => resolve());
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(() => resolve(), { timeout: 100 });
       else setTimeout(resolve, 0);
     });
   }
 
   // Build the bitmaps draw(ctx, options) will want, one layer per idle slot,
-  // without drawing anything on ctx.
-  async function warm(ctx, options) {
+  // without drawing anything on ctx. A layer the cache holds needs no slot; it
+  // is only marked as used. Once `signal` aborts (a newer warm-up replaced
+  // this one), nothing more is built.
+  async function warm(ctx, options, { signal = null } = {}) {
     const character = getCharacter(options.characterId);
     await preload(character.id);
-    if (!layers) return;
+    if (!layers || signal?.aborted) return;
     const geo = geometry(character, ctx, options);
     const { pose } = resolvePoses(geo.style, options);
     for (const { rel, filter } of layersFor(character, geo.style, options, pose)) {
       const image = imageFor(character.id, rel);
       if (!image) continue;
-      await idle();
-      layerBitmap(character.id, image, rel, geo, filter);
+      const spec = layerSpec(character.id, rel, geo, filter);
+      if (!layers.has(spec)) await idle();
+      if (signal?.aborted) return;
+      layers.bitmap(image, spec);
     }
   }
 
