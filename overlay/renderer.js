@@ -989,6 +989,7 @@
       height,
       baseY: height - (state.mode === 'compact' ? 24 : 44),
       compact: state.mode === 'compact',
+      windowScale: state.scale,
       cursor: state.cursor,
       reducedMotion: personality().reducedMotion === true,
       thoughtBubbles: personality().thoughtBubbles || 'off',

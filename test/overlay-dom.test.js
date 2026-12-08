@@ -437,6 +437,20 @@ test('hiding pauses the aging of her bitmaps, and a long hide keeps only what th
   }
 });
 
+test("frames carry the window scale, which sizes a pixel face's gaze", async () => {
+  const { dom, handlers, events, afterFrames } = bootWarmingOverlay({ hold: false });
+  try {
+    handlers.get('prefs')(prefsEvent('buffy'));
+    await afterFrames(2);
+    assert.equal(events.filter((event) => event.kind === 'draw').at(-1).options.windowScale, 1);
+    handlers.get('mode')({ mode: 'full', scale: 1.75 });
+    await afterFrames(2);
+    assert.equal(events.filter((event) => event.kind === 'draw').at(-1).options.windowScale, 1.75);
+  } finally {
+    dom.window.close();
+  }
+});
+
 test("after a switch to compact, the full size's layers are kept warm, and a resize re-warms the look", async () => {
   const { dom, handlers, events } = bootWarmingOverlay({ hold: false });
   const { window } = dom;

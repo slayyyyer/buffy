@@ -1203,6 +1203,8 @@
       celebration = false,
       stateSince = 0,
       customImage = null,
+      // The window's size setting; 1 is the size her art was signed off at.
+      windowScale = 1,
     } = options;
     const character = getCharacter(characterId);
     const ready = entry(character.id);
@@ -1413,6 +1415,10 @@
         const faceCenterY = ((face.y - source.y) / source.height) * drawHeight;
         const faceW = (face.width / source.width) * drawWidth;
         const faceH = (face.height / source.height) * drawHeight;
+        // A pixel face moves its eyes in whole cells, and its cells grow with
+        // the window scale, so its gaze and the tapping wiggle grow with them
+        // (ruling R58): every scale moves the same cells as scale 1 does.
+        const grown = character.pixelFace ? windowScale : 1;
         let gazeX = 0;
         let gazeY = 0;
         if (cursor) {
@@ -1420,10 +1426,10 @@
           const dy = cursor.y - (originY + faceCenterY);
           const distance = Math.hypot(dx, dy) || 1;
           const reach = Math.min(1, distance / 120);
-          gazeX = (dx / distance) * Math.min(2.6, faceW * 0.02) * reach;
-          gazeY = (dy / distance) * Math.min(2, faceH * 0.03) * reach;
+          gazeX = (dx / distance) * Math.min(2.6 * grown, faceW * 0.02) * reach;
+          gazeY = (dy / distance) * Math.min(2 * grown, faceH * 0.03) * reach;
         }
-        if (reactionPose === 'tapping' && !reducedMotion) gazeX = Math.sin(now / 240) * 1.6;
+        if (reactionPose === 'tapping' && !reducedMotion) gazeX = Math.sin(now / 240) * 1.6 * grown;
         const blink = !reducedMotion && !['needs-you', 'error', 'sleepy', 'done', 'hello', 'wave', 'offline'].includes(state) && now % 4300 < 115;
         const faceLook = {
           x: faceCenterX,

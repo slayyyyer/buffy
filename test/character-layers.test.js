@@ -408,6 +408,76 @@ test('a pixel-face character hands its face box to the pixel face', async () => 
   }
 });
 
+// The real pixel face, drawing its bitmaps on recorded canvases.
+function recordedPixelFace() {
+  const document = {
+    createElement: () => {
+      const { ctx, calls } = recordingContext();
+      return { width: 0, height: 0, calls, getContext: () => ctx };
+    },
+  };
+  return loadClassic(new URL('../overlay/pixel-face.js', import.meta.url), { document }).BuffyPixelFace;
+}
+
+const PUPIL_INKS = new Set(['#4b1227', '#6b1832', '#a0243f', '#d8466d']);
+
+// Where the pupils of the last face drawn on a frame sit, in cells: the mean
+// column and row of their cells on the face's crisp bitmap (8 px a cell).
+function pupilsOf(calls) {
+  const crisp = calls.filter((c) => c.name === 'drawImage' && c.args[0]?.calls).at(-1).args[0];
+  const cells = [];
+  let ink = null;
+  for (const { name, args } of crisp.calls) {
+    if (name === 'set:fillStyle') ink = args[0];
+    else if (name === 'fillRect' && PUPIL_INKS.has(ink)) cells.push([args[0] / 8, args[1] / 8]);
+  }
+  const mean = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
+  return { col: mean(cells.map(([col]) => col)), row: mean(cells.map(([, row]) => row)) };
+}
+
+test('a pixel face looks as many cells aside at every window scale, and its tapping wiggle moves its eyes', async () => {
+  // Buffy's screen, in a doll's 512x640 canvas, drawn in her 380x650 window.
+  manifest.characters.push(doll('screen', { face: { x: 256, y: 341, width: 252, height: 126 }, pixelFace: { cols: 56, rows: 28 } }));
+  try {
+    const { characters } = load({ pixelFace: recordedPixelFace() });
+    await characters.preload('screen');
+    const pupils = (windowScale, options) => {
+      const { ctx, calls } = recordingContext();
+      const width = 380 * windowScale;
+      const height = 650 * windowScale;
+      characters.draw(ctx, { characterId: 'screen', look: LOOK, width, height, windowScale, poseOverride: 'idle', now: 1000, ...options });
+      return pupilsOf(calls);
+    };
+    // How far the pupils move, in cells, for a cursor far off each side, and
+    // between the two ends of the tapping wiggle (sin(now / 240) = 1, then -1).
+    const moves = (windowScale) => {
+      const width = 380 * windowScale;
+      const height = 650 * windowScale;
+      const rest = pupils(windowScale, {});
+      // The pupils move whole cells: a mean differs from a whole number only by rounding.
+      const toward = (cursor) => {
+        const at = pupils(windowScale, { cursor });
+        return [Math.round(at.col - rest.col), Math.round(at.row - rest.row)];
+      };
+      const tapping = (now) => pupils(windowScale, { state: 'needs-you', poseOverride: 'tapping', now });
+      return {
+        left: toward({ x: -1e4, y: height / 2 }),
+        right: toward({ x: 1e4, y: height / 2 }),
+        up: toward({ x: width / 2, y: -1e4 }),
+        down: toward({ x: width / 2, y: 1e4 }),
+        wiggle: Math.round(tapping(240 * (Math.PI / 2)).col - tapping(240 * ((3 * Math.PI) / 2)).col),
+      };
+    };
+    const atScale1 = moves(1);
+    assert.deepEqual(atScale1, { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1], wiggle: 2 }, 'scale 1 as signed off');
+    for (const windowScale of [1.75, 3.5]) {
+      assert.deepEqual(moves(windowScale), atScale1, `at window scale ${windowScale}`);
+    }
+  } finally {
+    manifest.characters.pop();
+  }
+});
+
 test('warming skips an image that failed to load', async () => {
   const { characters, created } = load({ cache: true, failing: new Set(['characters/doll/tiara.svg']) });
   const { ctx } = recordingContext();
