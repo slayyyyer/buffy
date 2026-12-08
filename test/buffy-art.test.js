@@ -107,6 +107,9 @@ const aboveChin = corners(ABOVE_CHIN);
 const raised = (hand) => inside(hand, aboveChin);
 const raisedArms = (svg) => armsIn(svg).filter(({ hand }) => raised(hand));
 const at = ({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`;
+// Her centre line on the canvas, which flip() mirrors across: a hand left of
+// it is her left one (on the viewer's left).
+const MIDLINE = 256;
 
 // The sides of a closed outline, and its points, one at least every unit.
 const edges = (points) => points.map((a, i) => [a, points[(i + 1) % points.length]]);
@@ -410,7 +413,9 @@ test('the width check fails an outfit whose skirt runs wider above where it may 
   // wider either side of her centre line: wider on every row, those above
   // y 505 too.
   const dressed = all.get('outfits/pinafore.svg');
-  const [, skirt] = dressed.match(/<path d="([^"]+)" fill="url\(#berry\)"\/>/);
+  const berry = dressed.match(/<path d="([^"]+)" fill="url\(#berry\)"\/>/);
+  assert.ok(berry, 'the pinafore draws its berry skirt');
+  const [, skirt] = berry;
   const stretched = dressed.replaceAll(`<path d="${skirt}"`, `<path d="${skirt}" transform="matrix(1.2 0 0 1 ${-0.2 * C} 0)"`);
   assert.equal(stretched.split(' transform="matrix(1.2 0 0 1 ').length, 3, 'the skirt and its shading are stretched');
   assert.deepEqual(narrow('pinafore', dressed), [], 'the pinafore fails as drawn');
@@ -455,7 +460,8 @@ test('an arm cut in two keeps the whole felted arm on both sides of the cut', ()
   ]);
 });
 
-test('an arm reaching to her right is the mirror image of one reaching to her left', () => {
+// Only its outline and sheen are mirrored: the felt over both arms is lit from the upper left.
+test('an arm reaching to her right mirrors the outline and the sheen of one reaching to her left', () => {
   const left = arm({ ...IDLE_ARM, seed: 8 });
   const right = arm({ shoulder: flip(IDLE_ARM.shoulder), hand: flip(IDLE_ARM.hand), seed: 8 });
   const near = (p, q) => Math.hypot(p.x - q.x, p.y - q.y) < 0.05;
@@ -558,7 +564,7 @@ test("her raised arms' shoulders are tucked into the sleeves of her default dres
     const up = raisedArms(all.get(`poses/${name}.svg`) ?? '');
     assert.equal(up.length, count, `${name} raises ${count}`);
     for (const { shoulder } of up) {
-      const puff = puffs[shoulder.x < 256 ? 0 : 1];
+      const puff = puffs[shoulder.x < MIDLINE ? 0 : 1];
       const depth = puff.r - Math.hypot(shoulder.x - puff.x, shoulder.y - puff.y);
       assert.ok(depth > 0, `${name}: the shoulder at ${at(shoulder)} is ${(-depth).toFixed(1)} outside the puff at ${at(puff)}`);
     }
@@ -694,7 +700,7 @@ test('as she types, one mitten presses the keys and the other is lifted off them
     const keyboard = propsIn(front).filter(({ ids }) => ids.includes('keyboard'));
     assert.ok(keyboard.length, `${name} draws no keyboard in front`);
     const mitten = (side) => {
-      const [one, ...more] = armsOf(all, name).filter(({ hand }) => (hand.x < 256) === (side === 'left'));
+      const [one, ...more] = armsOf(all, name).filter(({ hand }) => (hand.x < MIDLINE) === (side === 'left'));
       assert.ok(one && !more.length, `${name} has one ${side} mitten`);
       assert.ok(front.indexOf(`<g id="${one.id}"`) > front.indexOf('<g id="keyboard"'), `${name}: the ${side} mitten is behind the keyboard`);
       return { ...one.hand, over: share({ ...one.hand, r: one.r }, keyboard) };
@@ -737,7 +743,7 @@ test('each prop is held: its mittens rest over it, and no other touches it', asy
       const drawn = propsIn(front).filter(({ ids }) => ids.includes(prop));
       assert.ok(drawn.length, `${name} draws no ${prop} in front`);
       for (const side of ['left', 'right']) {
-        const [one, ...more] = armsOf(all, name).filter(({ hand }) => (hand.x < 256) === (side === 'left'));
+        const [one, ...more] = armsOf(all, name).filter(({ hand }) => (hand.x < MIDLINE) === (side === 'left'));
         assert.ok(one && !more.length, `${name} has one ${side} mitten`);
         const { id, hand, r } = one;
         const over = share({ ...hand, r }, drawn);
@@ -793,11 +799,11 @@ test('as she gardens, she waters the sprout in its pot on the ground', async () 
     assert.equal(over, 0, `${(100 * over).toFixed(0)}% of the mitten at ${at(hand)} is over the plant`);
   }
   // Her left mitten rests at her side: her left arm is idle's, all of it under her outfit.
-  const [left, ...more] = armsOf(all, 'gardening').filter(({ hand }) => hand.x < 256);
+  const [left, ...more] = armsOf(all, 'gardening').filter(({ hand }) => hand.x < MIDLINE);
   assert.ok(left && !more.length, 'gardening has one left arm');
   const near = (p, q) => Math.hypot(p.x - q.x, p.y - q.y) < 0.05;
   assert.ok(near(left.shoulder, IDLE_ARM.shoulder) && near(left.hand, IDLE_ARM.hand), `her left arm runs from ${at(left.shoulder)} to ${at(left.hand)}, not as idle's does`);
-  assert.ok(!armsIn(front).some(({ hand }) => hand.x < 256) && !partOf(front, left.id), 'her left arm is drawn in front');
+  assert.ok(!armsIn(front).some(({ hand }) => hand.x < MIDLINE) && !partOf(front, left.id), 'her left arm is drawn in front');
 });
 
 // The curves in the group with this id, as points along each: every path in
