@@ -28,7 +28,7 @@ Checkpoint 1 (Task 8): "Felt base, cached" is inside the bar at both gated scale
 - Scale 1.75: medianMs 7.6 ≤ 28.71, p95Ms 8.5 ≤ 30.14, CPU per frame 0.0669 ≤ 0.1978. Raw cpuPercent doesn't count, since the baseline holds only 37.7 fps.
 - Scale 3.5, not gated: 30.9 ms a frame against 25.8 for old art cached and 108.2 for the baseline. Renderer memory is 267 MB against 215 and 191.
 
-Final (Task 14): "Final, cached" is inside the bar at both gated scales.
+Final (Task 14): "Final (Task 14), cached" is inside the bar at both gated scales.
 - Scale 1: medianMs 3.1 ≤ 10.34, p95Ms 3.5 ≤ 11, CPU per frame 0.0353 ≤ 0.0817, and cpuPercent 2.12 ≤ 4.92 (all three runs hold 60 fps, so raw CPU counts).
 - Scale 1.75: medianMs 7.7 ≤ 28.71, p95Ms 8.5 ≤ 30.14, CPU per frame 0.068 ≤ 0.1978. Raw cpuPercent doesn't count, since the baseline holds only 37.7 fps.
 - Scale 3.5, not gated (one run): 31.2 ms a frame against 30.9 at checkpoint 1, 25.8 for old art cached and 108.2 for the baseline. Renderer memory is 270 MB against 267, 215 and 191.
