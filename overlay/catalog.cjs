@@ -241,8 +241,10 @@ function normalizeLook(raw, characterId) {
     if (slotId === 'wand' && value === true) value = 'star';
     if (slotId === 'wand' && value === false) value = 'none';
     const allowed = allowedItems(character, slotId);
-    if (isHiddenAccessory(character, slotId, value)) look[slotId] = 'none';
-    else look[slotId] = allowed.includes(value) ? value : character.defaultLook[slotId];
+    // A hidden piece is kept as it is: the renderer draws it as none, so what
+    // is stored is never rewritten and showing the piece again brings it back.
+    const kept = allowed.includes(value) || isHiddenAccessory(character, slotId, value);
+    look[slotId] = kept ? value : character.defaultLook[slotId];
   }
   return look;
 }

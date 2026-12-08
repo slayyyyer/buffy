@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 
 import { loadClassic } from './helpers/classic.js';
 import { defaultCharacterPrefs, migrateLegacy, normalizePrefs, defaultPrefs } from '../src/prefs.js';
+import { planRotation, rotationAfterApply } from '../src/rotation.js';
 
 const require = createRequire(import.meta.url);
 const catalog = require('../overlay/catalog.cjs');
@@ -108,16 +109,42 @@ test('the hidden pieces keep their asset entries and files, so a manifest edit b
   }
 });
 
-test('a stored look with every hidden piece stays available, and is worn without them', () => {
+test('a stored look with every hidden piece stays available, and is stored unchanged', () => {
   const stored = { outfit: 'dress', bow: 'gold', hat: 'beret', glasses: 'heart', wand: 'star', theme: 'butter' };
   assert.equal(catalog.isLookAvailable(stored, 'buffy'), true);
   assert.equal(catalog.isLookAvailable(stored, 'buffy', () => false), false, 'a missing outfit file still counts');
-  assert.deepEqual(catalog.normalizeLook(stored, 'buffy'), {
-    outfit: 'dress', bow: 'none', hat: 'none', glasses: 'none', wand: 'none', theme: 'butter',
-  });
+  // Wear and daily rotation save what normalizeLook returns: the hidden pieces stay.
+  assert.deepEqual(catalog.normalizeLook(stored, 'buffy'), stored);
   assert.equal(catalog.normalizeLook({ ...stored, hat: 'tiara' }, 'buffy').hat, 'tiara');
-  // A value that was never one of her pieces is still refused.
+  // A value that was never one of her pieces is refused, and takes her default.
   assert.equal(catalog.isLookAvailable({ ...stored, bow: 'neon' }, 'buffy'), false);
+  assert.equal(catalog.normalizeLook({ ...stored, bow: 'neon', hat: 'neon' }, 'buffy').bow, 'none');
+  assert.equal(catalog.normalizeLook({ ...stored, hat: 'neon' }, 'buffy').hat, 'none');
+});
+
+test('daily rotation advances past a saved look that wears a hidden piece', () => {
+  const saved = (id, name, look) => ({ id, name, look: { theme: 'plum', glasses: 'none', wand: 'none', hat: 'none', bow: 'none', ...look }, includeInRotation: true });
+  const prefs = defaultPrefs();
+  prefs.characters.buffy.looks = [
+    saved('s1', 'Hoodie', { outfit: 'hoodie', bow: 'mint' }),
+    saved('s2', 'Raincoat', { outfit: 'rainy' }),
+  ];
+  prefs.characters.buffy.rotation = { enabled: true, enabledOn: '2026-01-01' };
+  let character = prefs.characters.buffy;
+  const seen = [];
+  for (let day = 2; day <= 14; day += 1) {
+    const now = new Date(2026, 0, day, 9).getTime();
+    const plan = planRotation({ prefs: { characters: { buffy: character } }, catalog: catalog.CATALOG, characterId: 'buffy', now });
+    assert.equal(plan.rotate, true);
+    seen.push(plan.name);
+    // What main.cjs does: store the normalized look, then mark the day.
+    character = rotationAfterApply({ ...character, look: catalog.normalizeLook(plan.look, 'buffy') }, plan, now);
+  }
+  const names = catalog.looksFor('buffy', { looks: [] }).map((p) => p.name).concat(['Hoodie', 'Raincoat']);
+  for (const name of names) assert.ok(seen.includes(name), `${name} is reached`);
+  assert.deepEqual(seen.slice(0, 6), seen.slice(6, 12), 'a six-look cycle repeats');
+  // The look she wears after the hoodie day still names its mint bow.
+  assert.equal(catalog.normalizeLook(saved('x', 'x', { outfit: 'hoodie', bow: 'mint' }).look, 'buffy').bow, 'mint');
 });
 
 test("another companion's pieces are not hidden", () => {
