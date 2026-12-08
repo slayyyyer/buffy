@@ -722,7 +722,8 @@
         state: state === 'wake' ? 'idle' : state,
         blink,
         gaze: { x: lookX, y: lookY },
-        hobby: hobbyHappy ? hobby : null,
+        // As her real face is: the pixel face grins through every hobby.
+        hobby,
         reducedMotion: true,
         now,
         stateSince: 0,

@@ -162,6 +162,22 @@ test('every other theme paints the pixel face too, in the cells own colours, on 
   assert.equal(other.colors({ ...LOOK, theme: 'mint' }).cloudTop, '#d9fff1', 'and keeps its hues');
 });
 
+test('the fallback hands the pixel face her hobby, as her real face is handed it, so it grins through every hobby', () => {
+  const calls = [];
+  const spy = {
+    cells(options) {
+      calls.push(options);
+      return { cols: options.cols, rows: options.rows, pixels: new Array(options.cols * options.rows).fill(null) };
+    },
+  };
+  const { BuffyCharacter: felt } = loadClassic(new URL('../overlay/character.js', import.meta.url), { BuffyPixelFace: spy });
+  for (const id of ['reading', 'coffee', 'stretch']) {
+    const hobby = { id, startedAt: 1000, endsAt: 30000 };
+    felt.draw(stubContext(), { now: 3000, state: 'idle', look: { ...LOOK, theme: 'plum' }, width: 300, height: 330, hobby });
+    assert.equal(calls.at(-1).hobby?.id, id, id);
+  }
+});
+
 test('without the pixel face, every theme draws the old face', () => {
   for (const theme of ['rose', 'mint', 'midnight']) {
     const { ctx, fills } = recordingCanvas();
