@@ -16,11 +16,44 @@
   let viewportHeight = 330;
   let viewportBaseY = null;
 
+  // Plum is the felt Buffy's own theme. These hexes are copied from
+  // scripts/buffy-art/lib/palette.mjs (rim, fluff, headphones, screen), not
+  // imported, since scripts/ isn't packaged. The drawing here is flat: no felt
+  // texture. Every other theme keeps its own hues.
+  const FELT = {
+    felt: true,
+    rim: ['#ec5487', '#e5487a', '#cf3768'],
+    rimShade: '#9e1d4c',
+    fluff: ['#f6c4d7', '#efa9c2', '#e28caf'],
+    chin: '#c24a7a',
+    headphoneSide: ['#f77fab', '#ea4c80', '#c42e62'],
+    headphoneRing: ['#f3759f', '#e6467b', '#cf3568'],
+    headphoneCap: ['#fff6f9', '#f9cfdc', '#ee9dbb'],
+    headphoneRingLine: '#ff9cbf',
+    headphoneShade: '#9c1f4c',
+    screenFill: ['#4f1d33', '#45182c', '#36101f'],
+    screenBezel: '#e84a74',
+    screenGlow: '#b5386a',
+    screenInset: '#2a0611',
+    screenGlint: '#ffa3c6',
+    // The names the other themes use, so the rest of the drawing reads the same.
+    screen: '#4f1d33',
+    cloudTop: '#f6c4d7',
+    cloudMid: '#efa9c2',
+    cloudLow: '#e28caf',
+    cloudShadow: '#c03f6d',
+  };
+
   const THEMES = {
     rose: {
       hue: 338,
       hue2: 278,
       mascot: {},
+    },
+    plum: {
+      hue: 338,
+      hue2: 278,
+      mascot: FELT,
     },
     lavender: {
       hue: 272,
@@ -158,6 +191,8 @@
   function applyLook(next) {
     wardrobe = { ...DEFAULTS, ...(next && typeof next === 'object' ? next : {}) };
     const theme = THEMES[wardrobe.theme] || THEMES.rose;
+    // A theme's own keys (the felt ones) go when the theme does.
+    for (const key of Object.keys(MASCOT)) if (!(key in MASCOT_BASE)) delete MASCOT[key];
     Object.assign(MASCOT, MASCOT_BASE, theme.mascot);
   }
 
@@ -434,7 +469,42 @@
     ctx.closePath();
   }
 
+  // The felt head, flat: a hot-pink rim with the light-pink fluff inside it.
+  function drawFeltCloudHead() {
+    ctx.save();
+    const rim = ctx.createLinearGradient(0, -54, 0, 14);
+    rim.addColorStop(0, MASCOT.rim[0]);
+    rim.addColorStop(0.55, MASCOT.rim[1]);
+    rim.addColorStop(1, MASCOT.rim[2]);
+    cloudPath(0, -20, 45, 33, 12);
+    ctx.fillStyle = rim;
+    ctx.fill();
+    ctx.strokeStyle = MASCOT.rimShade;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    const fluff = ctx.createRadialGradient(0, -40, 3, 0, -20, 44);
+    fluff.addColorStop(0, MASCOT.fluff[0]);
+    fluff.addColorStop(0.55, MASCOT.fluff[1]);
+    fluff.addColorStop(1, MASCOT.fluff[2]);
+    cloudPath(0, -20, 39.5, 27.5, 12);
+    ctx.fillStyle = fluff;
+    ctx.fill();
+
+    // The shading that gathers under her chin.
+    ctx.globalAlpha = 0.28;
+    ctx.fillStyle = MASCOT.chin;
+    ctx.beginPath();
+    ctx.ellipse(0, 1, 30, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function drawCloudHead() {
+    if (MASCOT.felt) {
+      drawFeltCloudHead();
+      return;
+    }
     ctx.save();
     const gradient = ctx.createLinearGradient(0, -54, 0, 14);
     gradient.addColorStop(0, MASCOT.cloudTop);
@@ -487,7 +557,48 @@
     ctx.restore();
   }
 
+  function drawFeltHeadphones() {
+    [-1, 1].forEach((side) => {
+      const x = side * 44;
+      const across = (colors, reach) => {
+        const gradient = ctx.createLinearGradient(x - reach, -30, x + reach, -8);
+        gradient.addColorStop(0, colors[0]);
+        gradient.addColorStop(0.5, colors[1]);
+        gradient.addColorStop(1, colors[2]);
+        return gradient;
+      };
+      ctx.save();
+      ctx.fillStyle = across(MASCOT.headphoneSide, 12);
+      ctx.strokeStyle = MASCOT.headphoneShade;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(x, -19, 11.5, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = across(MASCOT.headphoneRing, 9);
+      ctx.strokeStyle = MASCOT.headphoneRingLine;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(x, -19, 8.4, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      const cap = ctx.createRadialGradient(x - 1.6, -22, 1, x, -19, 7);
+      cap.addColorStop(0, MASCOT.headphoneCap[0]);
+      cap.addColorStop(0.55, MASCOT.headphoneCap[1]);
+      cap.addColorStop(1, MASCOT.headphoneCap[2]);
+      ctx.fillStyle = cap;
+      ctx.beginPath();
+      ctx.ellipse(x, -19, 5.4, 7.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
   function drawHeadphones() {
+    if (MASCOT.felt) {
+      drawFeltHeadphones();
+      return;
+    }
     [-1, 1].forEach((side) => {
       const x = side * 44;
       ctx.save();
@@ -513,19 +624,63 @@
     });
   }
 
-  function drawPixelFace(now, state, centerX, centerY, hobby) {
+  // The dark plum screen with its hot-pink bezel, glow and inner shadow.
+  function drawFeltScreen() {
+    const fill = ctx.createRadialGradient(0, -26, 2, 0, -26, 30);
+    fill.addColorStop(0, MASCOT.screenFill[0]);
+    fill.addColorStop(0.6, MASCOT.screenFill[1]);
+    fill.addColorStop(1, MASCOT.screenFill[2]);
     ctx.save();
-    ctx.fillStyle = MASCOT.screen;
-    ctx.strokeStyle = MASCOT.outline;
+    ctx.shadowColor = MASCOT.screenGlow;
+    ctx.shadowBlur = 4;
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = MASCOT.screenBezel;
     ctx.lineWidth = 2.2;
     roundRect(-25, -42, 50, 31, 9);
     ctx.fill();
     ctx.stroke();
-
-    ctx.strokeStyle = 'rgba(255, 139, 207, 0.24)';
-    ctx.lineWidth = 1;
-    roundRect(-22.5, -39.5, 45, 26, 7);
+    ctx.restore();
+    ctx.strokeStyle = MASCOT.screenInset;
+    ctx.lineWidth = 1.2;
+    roundRect(-23.4, -40.4, 46.8, 27.8, 8);
     ctx.stroke();
+    ctx.fillStyle = MASCOT.screenGlint;
+    ctx.globalAlpha = 0.7;
+    ctx.fillRect(-20, -38, 3, 1.2);
+    ctx.globalAlpha = 1;
+  }
+
+  // Her real face, the pixel face, on the felt screen: its 56x28 cells fill the
+  // 50x25 face area of the screen.
+  function drawFeltFaceCells(options) {
+    const face = globalThis.BuffyPixelFace.cells(options);
+    const cell = 50 / face.cols;
+    const top = -39;
+    face.pixels.forEach((color, index) => {
+      if (!color) return;
+      ctx.fillStyle = color;
+      ctx.fillRect(-25 + (index % face.cols) * cell, top + Math.floor(index / face.cols) * cell, cell + 0.3, cell + 0.3);
+    });
+  }
+
+  function drawPixelFace(now, state, centerX, centerY, hobby) {
+    ctx.save();
+    const feltFace = Boolean(MASCOT.felt && globalThis.BuffyPixelFace);
+    if (MASCOT.felt) {
+      drawFeltScreen();
+    } else {
+      ctx.fillStyle = MASCOT.screen;
+      ctx.strokeStyle = MASCOT.outline;
+      ctx.lineWidth = 2.2;
+      roundRect(-25, -42, 50, 31, 9);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 139, 207, 0.24)';
+      ctx.lineWidth = 1;
+      roundRect(-22.5, -39.5, 45, 26, 7);
+      ctx.stroke();
+    }
 
     const px = (x, y, w, h, color) => {
       ctx.fillStyle = color;
@@ -556,6 +711,23 @@
     gazeY += (targetGazeY - gazeY) * 0.18;
     const lookX = Math.round(gazeX);
     const lookY = Math.round(gazeY);
+
+    if (feltFace) {
+      drawFeltFaceCells({
+        cols: 56,
+        rows: 28,
+        // Her wake-up has no face of its own in the pixel face; it is idle's.
+        state: state === 'wake' ? 'idle' : state,
+        blink,
+        gaze: { x: lookX, y: lookY },
+        hobby: hobbyHappy ? hobby : null,
+        reducedMotion: true,
+        now,
+        stateSince: 0,
+      });
+      ctx.restore();
+      return;
+    }
 
     const openEye = (side, wide, offsetX, offsetY) => {
       const x = side * 13;
