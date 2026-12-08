@@ -108,6 +108,12 @@
     poseSmoother: globalThis.BuffyPoses
       ? globalThis.BuffyPoses.createPoseSmoother()
       : { push: (pose) => pose, reset: () => null, current: () => null },
+    lastFrame: null, // the draw options of the last frame
+    sizes: new Map(), // the window sizes she was drawn at for a while (see otherSizes())
+    sizesFor: '',
+    sizeKey: '',
+    sizeSince: 0,
+    hiddenTimer: null,
   };
 
   const personality = () => state.prefs?.personality || {};
@@ -187,6 +193,9 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     layoutHit();
     schedulePillLayout();
+    // The first frame at a new size builds her bitmaps; if a new look is still
+    // warming, build it at this size so it does not need a second rebuild.
+    if (state.prefs) warmLook();
   }
 
   function layoutHit() {
@@ -733,6 +742,104 @@
     BuffyCharacters.warm(ctx, options, { signal: warming.signal }).then(shown, failed);
   }
 
+  // Frames should only draw bitmaps the cache already holds. Besides the look
+  // (warmLook), frames can need at short notice:
+  // - the pose the smoother is about to settle on, which shows 250 ms later;
+  // - while she types, any pose a state change brings, which frames draw at
+  //   once without the smoother (see frame());
+  // - her layers at the other window sizes she was drawn at, which a switch
+  //   between compact, full and the composer brings back at once.
+  // Each set is warmed one layer per idle slot when it changes, and touched
+  // again every KEEP_FRESH_MS so the cache does not age it out while it is
+  // wanted. The candidate is warmed at once. Typing's exits and the other
+  // sizes may never be drawn, so they are warmed patiently: only in idle time
+  // the frames leave over.
+  const TYPING_EXITS = ['idle', 'happy', 'celebrate', 'flustered', 'tapping', 'reading', 'waiting', 'squish'];
+  const KEEP_FRESH_MS = 10_000; // well inside the cache's 30 s
+  const SIZE_SETTLES_MS = 500; // drawn this long, a size is a mode's and not a step of a resize
+  const LONG_HIDE_MS = 30_000;
+  const keeps = new Map();
+
+  const isTyping = (pose) => pose === 'typingLeft' || pose === 'typingRight';
+
+  // What a frame's layers depend on: the look, the size, the pose and the hobby.
+  function layerInputs(options) {
+    return [
+      options.characterId,
+      JSON.stringify(options.look),
+      JSON.stringify(options.clothing),
+      options.width,
+      options.height,
+      options.compact,
+      options.poseOverride ?? `${options.state}/${options.category}`,
+      options.hobby?.id ?? '',
+      window.devicePixelRatio || 1,
+    ].join('|');
+  }
+
+  // Keep the layers of a frame like `options`, with each of `changes` made,
+  // ready. No changes lets the set age out.
+  function keepWarm(name, options, changes, now, { patient = false } = {}) {
+    const key = changes.length ? `${layerInputs(options)}|${JSON.stringify(changes)}` : '';
+    const kept = keeps.get(name);
+    if (kept && kept.key === key && (!key || now - kept.at < KEEP_FRESH_MS)) return;
+    kept?.job.abort();
+    const job = new AbortController();
+    const variants = changes.map((change) => ({ ...options, ...change }));
+    keeps.set(name, { key, at: now, job, variants });
+    warmEach(variants, { signal: job.signal, patient });
+  }
+
+  async function warmEach(variants, how) {
+    try {
+      for (const options of variants) {
+        if (how.signal.aborted) return;
+        await BuffyCharacters.warm(ctx, options, how);
+      }
+    } catch (error) {
+      console.warn('buffy overlay: warming her poses failed', error);
+    }
+  }
+
+  // The sizes she was drawn at for a while at this scale, but this frame's.
+  function otherSizes(options, now) {
+    const scaleKey = `${state.scale}|${window.devicePixelRatio || 1}`;
+    if (state.sizesFor !== scaleKey) {
+      state.sizesFor = scaleKey;
+      state.sizes.clear();
+    }
+    const key = `${options.width}x${options.height}|${options.compact}`;
+    if (key !== state.sizeKey) {
+      state.sizeKey = key;
+      state.sizeSince = now;
+    } else if (!state.sizes.has(key) && now - state.sizeSince >= SIZE_SETTLES_MS) {
+      const { width, height, baseY, compact } = options;
+      state.sizes.set(key, { width, height, baseY, compact });
+    }
+    return [...state.sizes].filter(([other]) => other !== key).map(([, size]) => size);
+  }
+
+  function keepReady(options, candidatePose, settledPose, now) {
+    const typing = isTyping(settledPose);
+    let poses = [];
+    if (typing) poses = TYPING_EXITS;
+    else if (candidatePose !== settledPose) poses = [candidatePose];
+    keepWarm('poses', options, poses.map((pose) => ({ poseOverride: pose })), now, { patient: typing });
+    keepWarm('sizes', options, otherSizes(options, now), now, { patient: true });
+  }
+
+  // After a long hide, let her bitmaps go but for those the first frames after
+  // show can draw: the last frame's (for the look on screen and for the one
+  // she is about to show) and the sets kept ready, since a summon shows her
+  // with the composer open.
+  function keepFirstFramesOnly() {
+    const last = state.lastFrame;
+    if (!last) return;
+    const frames = [last, { ...last, ...liveTarget() }];
+    for (const kept of keeps.values()) frames.push(...kept.variants);
+    BuffyCharacters.trim(ctx, frames);
+  }
+
   function applyPrefs(next) {
     if (!next?.prefs) {
       if (next?.companion) state.prefs = next;
@@ -941,7 +1048,11 @@
     const poseOverride =
       settledPose === 'typingLeft' || settledPose === 'typingRight' ? null : settledPose;
 
-    BuffyCharacters.draw(ctx, drawOptions({ local, hobby, now, greeting, waiting, celebrating, poseOverride }));
+    const options = drawOptions({ local, hobby, now, greeting, waiting, celebrating, poseOverride });
+    BuffyCharacters.draw(ctx, options);
+    state.lastFrame = options;
+    // A custom sprite draws no layer.
+    if (!options.customImage?.naturalWidth) keepReady(options, candidatePose, settledPose, now);
     drawTrail(now);
     updatePillTop(local);
     if (state.bubbleUntil && now > state.bubbleUntil) hideBubble();
@@ -1303,12 +1414,20 @@
       const wasHidden = !state.visible;
       state.visible = Boolean(visible);
       if (state.visible) {
+        clearTimeout(state.hiddenTimer);
+        BuffyCharacters.resumeAging();
         const now = performance.now();
         scheduler.activity(now);
         if (wasHidden && personality().returnGreetings !== false && baseState() === 'idle') state.greetingAt = now;
         startFrames();
       } else {
         stopFrames();
+        if (!wasHidden) {
+          // Time hidden does not age her bitmaps, so the first frames after
+          // show find them; a long hide lets go of all the rest.
+          BuffyCharacters.pauseAging();
+          state.hiddenTimer = setTimeout(keepFirstFramesOnly, LONG_HIDE_MS);
+        }
       }
     });
     window.buffy.onSummon(async () => {

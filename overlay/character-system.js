@@ -1,4 +1,4 @@
-/* global window, document, Image, globalThis, BuffyCharacter, requestIdleCallback */
+/* global window, document, Image, globalThis, BuffyCharacter, requestIdleCallback, cancelIdleCallback */
 (function characterSystem() {
   'use strict';
 
@@ -973,8 +973,10 @@
   // drawn live from their images.
   const layers = globalThis.BuffyLayerCache && typeof document !== 'undefined'
     ? globalThis.BuffyLayerCache.createLayerCache({
-      // Two whole looks fit while one is warmed; the old one then ages out.
-      limit: 32,
+      // Her look on screen, the poses and window sizes the overlay keeps ready
+      // for it (about 35 layers for Buffy while she types), and a new look
+      // while it is warmed fit; what is no longer drawn or kept ages out.
+      limit: 48,
       maxIdleMs: 30000,
       createCanvas: (width, height) => {
         const canvas = document.createElement('canvas');
@@ -1104,19 +1106,37 @@
   }
 
   // An idle slot, or 100 ms at the latest: frames that fill every frame leave
-  // no idle time, and a warm-up must still finish.
-  function idle() {
+  // no idle time, and a warm-up must still finish. A patient wait has no such
+  // limit: it is for layers that may never be drawn, so it only ever takes
+  // time the frames leave over. An abort ends the wait at once.
+  function idle({ patient = false, signal = null } = {}) {
     return new Promise((resolve) => {
-      if (typeof requestIdleCallback === 'function') requestIdleCallback(() => resolve(), { timeout: 100 });
-      else setTimeout(resolve, 0);
+      if (signal?.aborted) {
+        resolve();
+        return;
+      }
+      if (typeof requestIdleCallback !== 'function') {
+        setTimeout(resolve, 0);
+        return;
+      }
+      const stop = () => {
+        if (typeof cancelIdleCallback === 'function') cancelIdleCallback(id);
+        resolve();
+      };
+      const id = requestIdleCallback(() => {
+        signal?.removeEventListener('abort', stop);
+        resolve();
+      }, patient ? undefined : { timeout: 100 });
+      signal?.addEventListener('abort', stop, { once: true });
     });
   }
 
   // Build the bitmaps draw(ctx, options) will want, one layer per idle slot,
   // without drawing anything on ctx. A layer the cache holds needs no slot; it
   // is only marked as used. Once `signal` aborts (a newer warm-up replaced
-  // this one), nothing more is built.
-  async function warm(ctx, options, { signal = null } = {}) {
+  // this one), nothing more is built. A patient warm-up builds only in idle
+  // time (see idle()).
+  async function warm(ctx, options, { signal = null, patient = false } = {}) {
     const character = getCharacter(options.characterId);
     await preload(character.id);
     if (!layers || signal?.aborted) return;
@@ -1126,10 +1146,25 @@
       const image = imageFor(character.id, rel);
       if (!image) continue;
       const spec = layerSpec(character.id, rel, geo, filter);
-      if (!layers.has(spec)) await idle();
+      if (!layers.has(spec)) await idle({ patient, signal });
       if (signal?.aborted) return;
       layers.bitmap(image, spec);
     }
+  }
+
+  // Let every bitmap go but the layers the given frames (draw options) draw.
+  function trim(ctx, frames) {
+    if (!layers) return;
+    const keep = [];
+    for (const options of frames) {
+      const character = getCharacter(options.characterId);
+      const geo = geometry(character, ctx, options);
+      const { pose } = resolvePoses(geo.style, options);
+      for (const { rel, filter } of layersFor(character, geo.style, options, pose)) {
+        keep.push(layerSpec(character.id, rel, geo, filter));
+      }
+    }
+    layers.trim(keep);
   }
 
   function draw(ctx, options) {
@@ -1154,6 +1189,9 @@
     } = options;
     const character = getCharacter(characterId);
     const ready = entry(character.id);
+    // Aged bitmaps go even while frames draw none of them (a custom sprite, or
+    // the drawn fallback).
+    layers?.sweep();
 
     if (customImage && customImage.naturalWidth) {
       const aspect = customImage.naturalWidth / customImage.naturalHeight;
@@ -1467,6 +1505,10 @@
     atlasPose,
     draw,
     warm,
+    trim,
+    // While the overlay is hidden its bitmaps do not age.
+    pauseAging: () => layers?.pause(),
+    resumeAging: () => layers?.resume(),
     effectPlacements,
     drawStateEffects,
     drawSparkle,

@@ -201,14 +201,20 @@ function prefsEvent(characterId, edit = () => {}) {
 const TOP_ROW = { buffy: 222, knight: 149, 'fox-wizard': 148, mallow: 233 };
 
 /**
- * An overlay whose warm-ups wait for the test: each call to
- * BuffyCharacters.warm is held in `warms` until the test settles it. The
+ * An overlay whose warm-ups the test watches. With `hold`, each call to
+ * BuffyCharacters.warm waits in `warms` until the test settles it; without,
+ * it resolves at once. `events` lists the frames drawn and the warm-ups asked
+ * for, in order; `aging` the calls that pause, resume or trim her bitmaps; and
+ * timers of 30 s or more wait in `longTimers` for the test to run them. The
  * canvas reports a top row that depends on the character drawn last, and
  * `frames` counts the frames drawn.
  */
-function bootWarmingOverlay() {
+function bootWarmingOverlay({ hold = true } = {}) {
   const seen = { lastDrawn: null, frames: 0 };
   const warms = [];
+  const events = [];
+  const aging = [];
+  const longTimers = [];
   const overlay = bootOverlay({
     prepare: (window) => {
       const stub = window.HTMLCanvasElement.prototype.getContext;
@@ -227,6 +233,12 @@ function bootWarmingOverlay() {
           },
         });
       };
+      const setTimeout = window.setTimeout.bind(window);
+      window.setTimeout = (fn, ms, ...args) => {
+        if (ms < 30_000) return setTimeout(fn, ms, ...args);
+        longTimers.push({ fn, ms });
+        return 0;
+      };
     },
     before: (window) => {
       const { BuffyCharacters } = window;
@@ -234,19 +246,43 @@ function bootWarmingOverlay() {
       BuffyCharacters.draw = (ctx, options) => {
         seen.lastDrawn = options.characterId;
         seen.frames += 1;
+        events.push({ kind: 'draw', options });
         return draw(ctx, options);
       };
       // jsdom never loads her images, so loading is stubbed as done.
       BuffyCharacters.preload = async () => ({ ready: true });
-      BuffyCharacters.warm = () => new Promise((resolve, reject) => warms.push({ resolve, reject }));
+      BuffyCharacters.warm = (_ctx, options, how = {}) => {
+        events.push({ kind: 'warm', options, how });
+        if (!hold) return Promise.resolve();
+        return new Promise((resolve, reject) => warms.push({ resolve, reject }));
+      };
+      BuffyCharacters.pauseAging = () => aging.push({ kind: 'pause' });
+      BuffyCharacters.resumeAging = () => aging.push({ kind: 'resume' });
+      BuffyCharacters.trim = (_ctx, frames) => aging.push({ kind: 'trim', frames });
     },
   });
   const afterFrames = async (count) => {
     const target = seen.frames + count;
     await waitFor(() => seen.frames >= target, `${count} more frames`);
   };
-  return { ...overlay, seen, warms, afterFrames };
+  return { ...overlay, seen, warms, events, aging, longTimers, afterFrames };
 }
+
+// A state snapshot as the daemon streams it.
+function snapshot(current, seq) {
+  return {
+    current: { message: '', source: 'test', since: Date.now(), seq, ...current },
+    sessions: [],
+    pendingRequests: 0,
+    reaction: null,
+    companion: null,
+    xp: 0,
+    level: 1,
+    mood: 70,
+  };
+}
+
+const drawnPoses = (events) => events.filter((event) => event.kind === 'draw').map((event) => event.options.poseOverride);
 
 test('after a companion switch, the name pill and the bubble move to the new look once it is drawn', async () => {
   const { dom, document, handlers, seen, warms, afterFrames } = bootWarmingOverlay();
@@ -319,6 +355,111 @@ test('a warm-up that fails is logged, and the new look still shows', async () =>
     await waitFor(() => seen.lastDrawn === 'knight', 'the knight on screen');
     assert.equal(warnings.length, 1);
     assert.ok(warnings[0].includes(failure), 'the warning carries the error');
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('the pose the smoother is about to settle on is warmed before a frame draws it', async () => {
+  const { dom, handlers, events } = bootWarmingOverlay({ hold: false });
+  try {
+    handlers.get('prefs')(prefsEvent('buffy'));
+    await waitFor(() => drawnPoses(events).filter((pose) => pose === 'idle').length > 3, 'her idle frames');
+    handlers.get('state')(snapshot({ state: 'done', category: 'completion' }, 2));
+    await waitFor(() => drawnPoses(events).includes('happy'), 'her happy pose');
+
+    const firstHappy = events.findIndex((event) => event.kind === 'draw' && event.options.poseOverride === 'happy');
+    const warmed = events.findIndex((event) => event.kind === 'warm' && event.options.poseOverride === 'happy');
+    assert.ok(warmed >= 0 && warmed < firstHappy, 'the happy pose was warmed before it was drawn');
+    assert.notEqual(events[warmed].how.patient, true, 'and not patiently: it shows 250 ms after it is first wanted');
+    const { width, height, compact, characterId } = events[firstHappy].options;
+    assert.deepEqual(
+      { width, height, compact, characterId },
+      (({ width, height, compact, characterId }) => ({ width, height, compact, characterId }))(events[warmed].options),
+      'at the size and for the look the frames draw',
+    );
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('while she types, every pose a state change would show at once is warmed', async () => {
+  const { dom, handlers, events } = bootWarmingOverlay({ hold: false });
+  try {
+    handlers.get('prefs')(prefsEvent('buffy'));
+    await waitFor(() => drawnPoses(events).filter((pose) => pose === 'idle').length > 3, 'her idle frames');
+    handlers.get('state')(snapshot({ state: 'working', category: 'editing' }, 2));
+    // Typing is drawn without the smoother's pose: frames pick the hand.
+    await waitFor(() => events.filter((event) => event.kind === 'draw' && event.options.state === 'working').length > 30, 'her typing');
+
+    const { poseFor } = dom.window.BuffyCharacters;
+    const exits = new Set([
+      poseFor({ state: 'idle' }),
+      poseFor({ state: 'done' }),
+      poseFor({ state: 'done', celebration: true }),
+      poseFor({ state: 'error' }),
+      poseFor({ state: 'needs-you' }),
+      poseFor({ state: 'working', category: 'reading' }),
+      poseFor({ state: 'working', category: 'compacting' }),
+      poseFor({ state: 'working', category: 'editing', waiting: true }),
+    ]);
+    const typingFrom = events.findIndex((event) => event.kind === 'draw' && event.options.state === 'working' && event.options.poseOverride === null);
+    const exitWarms = events.slice(typingFrom).filter((event) => event.kind === 'warm');
+    const warmed = new Set(exitWarms.map((event) => event.options.poseOverride));
+    for (const pose of exits) assert.ok(warmed.has(pose), `${pose} is warmed while she types`);
+    // Any of them may never be drawn: they take only time the frames leave over.
+    for (const event of exitWarms) assert.equal(event.how.patient, true, `${event.options.poseOverride} is warmed patiently`);
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('hiding pauses the aging of her bitmaps, and a long hide keeps only what the first frames after show draw', async () => {
+  const { dom, handlers, events, aging, longTimers, afterFrames } = bootWarmingOverlay({ hold: false });
+  try {
+    handlers.get('prefs')(prefsEvent('buffy'));
+    await afterFrames(5);
+    handlers.get('visibility')(false);
+    assert.deepEqual(aging.map((call) => call.kind), ['pause']);
+    const lastFrame = events.filter((event) => event.kind === 'draw').at(-1).options;
+
+    assert.equal(longTimers.length, 1, 'a long hide is timed');
+    longTimers[0].fn();
+    const trim = aging.find((call) => call.kind === 'trim');
+    assert.ok(trim, 'a long hide lets the other bitmaps go');
+    assert.ok(trim.frames.some((frame) => frame === lastFrame), 'and keeps the frame she will show first');
+    assert.ok(trim.frames.every((frame) => frame.width === lastFrame.width && frame.height === lastFrame.height));
+
+    handlers.get('visibility')(true);
+    assert.equal(aging.at(-1).kind, 'resume');
+  } finally {
+    dom.window.close();
+  }
+});
+
+test("after a switch to compact, the full size's layers are kept warm, and a resize re-warms the look", async () => {
+  const { dom, handlers, events } = bootWarmingOverlay({ hold: false });
+  const { window } = dom;
+  try {
+    handlers.get('prefs')(prefsEvent('buffy'));
+    const full = { width: window.innerWidth, height: window.innerHeight };
+    // Long enough at the full size for it to count as the full mode's size.
+    await new Promise((resolve) => setTimeout(resolve, 700));
+
+    const before = events.length;
+    Object.defineProperty(window, 'innerWidth', { value: 234, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: 300, configurable: true });
+    window.dispatchEvent(new window.Event('resize'));
+    handlers.get('mode')({ mode: 'compact', scale: 1 });
+    const lookWarm = events.slice(before).find((event) => event.kind === 'warm');
+    assert.ok(lookWarm, 'a resize warms the look at the new size');
+    assert.equal(lookWarm.options.width, 234);
+
+    const fullWarm = () => events.slice(before).find((event) => event.kind === 'warm' && event.options.width === full.width && event.options.compact === false);
+    await waitFor(() => fullWarm(), 'the full size warmed while compact', 3000);
+    assert.equal(events.filter((event) => event.kind === 'draw').at(-1).options.compact, true, 'while frames draw compact');
+    assert.equal(fullWarm().how.patient, true, 'patiently: a switch back may never come');
+    assert.notEqual(lookWarm.how.patient, true, 'while the look at the new size is warmed at once');
   } finally {
     dom.window.close();
   }

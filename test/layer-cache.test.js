@@ -87,15 +87,9 @@ test('bitmaps unused for maxIdleMs are dropped', () => {
   assert.equal(made.length, 3);
 });
 
-test('has() tells whether a layer is cached, without building or refreshing it', () => {
-  let time = 0;
-  const { cache: plain } = setup();
-  assert.equal(plain.has(spec), false);
-  plain.bitmap(image, spec);
-  assert.equal(plain.has({ ...spec }), true);
-  assert.equal(plain.has({ ...spec, filter: 'saturate(0.5)' }), false, 'another filter is another layer');
-  assert.equal(plain.has({ ...spec, width: 512 }), false, 'another size is another layer');
-
+// A cache on a clock the test moves, and the canvases it made.
+function clocked(maxIdleMs = 1000) {
+  const clock = { time: 0 };
   const made = [];
   const cache = createLayerCache({
     createCanvas: (width, height) => {
@@ -103,15 +97,64 @@ test('has() tells whether a layer is cached, without building or refreshing it',
       made.push(1);
       return { width, height, getContext: () => ctx };
     },
-    maxIdleMs: 1000,
-    now: () => time,
+    maxIdleMs,
+    now: () => clock.time,
   });
+  return { cache, made, clock };
+}
+
+test('has() tells whether a layer is cached, without building or refreshing it', () => {
+  const { cache: plain } = setup();
+  assert.equal(plain.has(spec), false);
+  plain.bitmap(image, spec);
+  assert.equal(plain.has({ ...spec }), true);
+  assert.equal(plain.has({ ...spec, filter: 'saturate(0.5)' }), false, 'another filter is another layer');
+  assert.equal(plain.has({ ...spec, width: 512 }), false, 'another size is another layer');
+
+  const { cache, made, clock } = clocked();
   cache.bitmap(image, spec);
-  time = 900;
+  clock.time = 900;
   assert.equal(cache.has(spec), true);
-  time = 1500;
+  clock.time = 1500;
   assert.equal(cache.has(spec), false, 'a layer past maxIdleMs is as good as gone');
   assert.equal(made.length, 1);
+});
+
+test('time spent paused does not age a bitmap', () => {
+  const { cache, made, clock } = clocked();
+  cache.bitmap(image, spec);
+  clock.time = 800;
+  cache.pause();
+  clock.time = 60_000;
+  assert.equal(cache.has(spec), true, 'nothing ages while paused');
+  cache.resume();
+  clock.time = 60_100;
+  assert.equal(cache.has(spec), true, 'it has been in use for 900 ms of running time');
+  cache.bitmap(image, spec);
+  assert.equal(made.length, 1);
+  clock.time = 61_200;
+  assert.equal(cache.has(spec), false, 'it ages again once resumed');
+});
+
+test('a sweep drops aged bitmaps without anything being drawn', () => {
+  const { cache, clock } = clocked();
+  cache.bitmap(image, { ...spec, key: 'old' });
+  clock.time = 600;
+  cache.bitmap(image, { ...spec, key: 'fresh' });
+  clock.time = 1500;
+  cache.sweep();
+  assert.equal(cache.size(), 1);
+  assert.equal(cache.has({ ...spec, key: 'fresh' }), true);
+});
+
+test('trim keeps only the layers it is given', () => {
+  const { cache, made } = setup();
+  for (const key of ['a', 'b', 'c']) cache.bitmap(image, { ...spec, key });
+  cache.trim([{ ...spec, key: 'b' }, { ...spec, key: 'z' }]);
+  assert.equal(cache.size(), 1);
+  assert.equal(cache.has({ ...spec, key: 'b' }), true);
+  cache.bitmap(image, { ...spec, key: 'b' });
+  assert.equal(made.length, 3, 'a kept layer is not rebuilt');
 });
 
 test('a look being drawn survives while another look is warmed', () => {

@@ -7,6 +7,9 @@
  * SVG filters out of the frame loop. The cache is an LRU: a hit is moved to the
  * back, entries unused for more than `maxIdleMs` are dropped from the front,
  * and the front is dropped again once there are more than `limit`.
+ *
+ * Age is counted in running time: while the cache is paused (the overlay is
+ * hidden and draws nothing) no entry gets older.
  */
 (function layerCache(root) {
   'use strict';
@@ -18,20 +21,39 @@
     const idOf = ({ key, source, width, height, filter = null }) =>
       [key, source.x, source.y, source.width, source.height, width, height, filter].join('|');
 
+    let pausedAt = null;
+    let skipped = 0;
+    const runningTime = () => (pausedAt ?? now()) - skipped;
+
+    function pause() {
+      if (pausedAt === null) pausedAt = now();
+    }
+
+    function resume() {
+      if (pausedAt === null) return;
+      skipped += now() - pausedAt;
+      pausedAt = null;
+    }
+
+    // Drop the entries unused for more than maxIdleMs (the front of the map).
+    function sweep(time = runningTime()) {
+      for (const [id, entry] of bitmaps) {
+        if (time - entry.used <= maxIdleMs) break;
+        bitmaps.delete(id);
+      }
+    }
+
     // Whether the layer is cached and fresh, so bitmap() would not build it.
     // Asking does not count as a use.
     function has(spec) {
       const entry = bitmaps.get(idOf(spec));
-      return Boolean(entry) && now() - entry.used <= maxIdleMs;
+      return Boolean(entry) && runningTime() - entry.used <= maxIdleMs;
     }
 
     function bitmap(image, spec) {
       const { source, width, height, filter = null } = spec;
-      const time = now();
-      for (const [oldId, old] of bitmaps) {
-        if (time - old.used <= maxIdleMs) break;
-        bitmaps.delete(oldId);
-      }
+      const time = runningTime();
+      sweep(time);
       const id = idOf(spec);
       const hit = bitmaps.get(id);
       if (hit) {
@@ -49,7 +71,15 @@
       return canvas;
     }
 
-    return { bitmap, has, size: () => bitmaps.size, clear: () => bitmaps.clear() };
+    // Keep only the given layers.
+    function trim(specs) {
+      const keep = new Set(specs.map(idOf));
+      for (const id of [...bitmaps.keys()]) {
+        if (!keep.has(id)) bitmaps.delete(id);
+      }
+    }
+
+    return { bitmap, has, sweep, trim, pause, resume, size: () => bitmaps.size, clear: () => bitmaps.clear() };
   }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = { createLayerCache };

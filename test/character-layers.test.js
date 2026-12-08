@@ -45,7 +45,7 @@ const code = fs.readFileSync(new URL('../overlay/character-system.js', import.me
 
 const cacheCode = fs.readFileSync(new URL('../overlay/layer-cache.js', import.meta.url), 'utf8');
 
-function load({ failing = new Set(), legacy = null, cache = false, idleQueue = null, pixelFace = null, requestIdleCallback = null } = {}) {
+function load({ failing = new Set(), legacy = null, cache = false, idleQueue = null, pixelFace = null, requestIdleCallback = null, cancelIdleCallback = null, clock = null } = {}) {
   const requested = [];
   class FakeImage {
     set src(value) {
@@ -62,7 +62,10 @@ function load({ failing = new Set(), legacy = null, cache = false, idleQueue = n
   // Warm waits on setTimeout when there is no requestIdleCallback; a test can drive it by hand.
   if (idleQueue) sandbox.setTimeout = (fn) => idleQueue.push(fn);
   if (requestIdleCallback) sandbox.requestIdleCallback = requestIdleCallback;
+  if (cancelIdleCallback) sandbox.cancelIdleCallback = cancelIdleCallback;
   if (pixelFace) sandbox.BuffyPixelFace = pixelFace;
+  // The layer cache ages its bitmaps on performance.now(); a test can move it.
+  if (clock) sandbox.performance = { now: () => clock.time };
   if (cache) {
     sandbox.document = {
       createElement: () => {
@@ -74,9 +77,15 @@ function load({ failing = new Set(), legacy = null, cache = false, idleQueue = n
     };
   }
   const context = vm.createContext(sandbox);
-  if (cache) vm.runInContext(cacheCode, context);
+  let layers = null;
+  if (cache) {
+    vm.runInContext(cacheCode, context);
+    // Keep hold of the cache the character system makes, so a test can count it.
+    const { createLayerCache } = context.BuffyLayerCache;
+    context.BuffyLayerCache.createLayerCache = (options) => (layers = createLayerCache(options));
+  }
   vm.runInContext(code, context);
-  return { characters: context.BuffyCharacters, requested, created };
+  return { characters: context.BuffyCharacters, requested, created, layers };
 }
 
 const drawn = (calls) => calls.filter((c) => c.name === 'drawImage').map((c) => c.args[0].src);
@@ -317,6 +326,71 @@ test('a warm-up a newer one replaced builds nothing more', async () => {
   }
   assert.equal(done, true, 'the replaced warm-up ends');
   assert.equal(created.length, 2, 'and builds nothing after it was replaced');
+});
+
+test('a patient warm-up waits for real idle time only, and an abort lets go of its wait', async () => {
+  const asked = [];
+  const cancelled = [];
+  const requestIdleCallback = (fn, options) => asked.push({ fn, options });
+  const cancelIdleCallback = (id) => cancelled.push(id);
+  const { characters, created } = load({ cache: true, requestIdleCallback, cancelIdleCallback });
+  await characters.preload('doll');
+  const { ctx } = recordingContext();
+  const job = new AbortController();
+  let done = false;
+  characters.warm(ctx, WAVE, { signal: job.signal, patient: true }).then(() => {
+    done = true;
+  });
+  await turn();
+  assert.equal(asked.length, 1);
+  assert.equal(asked[0].options?.timeout, undefined, 'no timeout: it waits for idle time however long that takes');
+  job.abort();
+  await turn();
+  assert.equal(done, true, 'an abort ends the wait');
+  assert.deepEqual(cancelled, [1], 'and cancels the idle callback it was waiting on');
+  assert.equal(created.length, 0);
+});
+
+test('drawing a custom sprite still lets aged bitmaps go', async () => {
+  const clock = { time: 0 };
+  const { characters, layers } = load({ cache: true, clock });
+  await characters.preload('doll');
+  const { ctx } = recordingContext();
+  characters.draw(ctx, WAVE);
+  assert.ok(layers.size() >= 8);
+  clock.time = 31_000;
+  characters.draw(ctx, { ...WAVE, customImage: { naturalWidth: 64, naturalHeight: 80 } });
+  assert.equal(layers.size(), 0, 'the custom sprite path touches no layer, yet the aged ones are dropped');
+});
+
+test('her bitmaps do not age while aging is paused', async () => {
+  const clock = { time: 0 };
+  const { characters, created } = load({ cache: true, clock });
+  await characters.preload('doll');
+  const { ctx } = recordingContext();
+  characters.draw(ctx, WAVE);
+  const built = created.length;
+  characters.pauseAging();
+  clock.time = 120_000;
+  characters.resumeAging();
+  characters.draw(ctx, WAVE);
+  assert.equal(created.length, built);
+});
+
+test('trimming keeps what the given frames draw, and lets everything else go', async () => {
+  const { characters, created, layers } = load({ cache: true });
+  await characters.preload('doll');
+  const { ctx } = recordingContext();
+  const idle = { ...WAVE, poseOverride: 'idle' };
+  characters.draw(ctx, WAVE);
+  characters.draw(ctx, idle);
+  const built = created.length;
+  characters.trim(ctx, [idle]);
+  assert.equal(layers.size(), 8, 'base, idle arms, gown, head, glasses, tiara, bow and wand');
+  characters.draw(ctx, idle);
+  assert.equal(created.length, built, 'what the frame draws is kept');
+  characters.draw(ctx, WAVE);
+  assert.equal(created.length, built + 2, 'the waving arms were let go');
 });
 
 test('a pixel-face character hands its face box to the pixel face', async () => {
