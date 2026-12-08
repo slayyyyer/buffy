@@ -1,7 +1,7 @@
 // The tulip skirt: a mint knit cardigan worn open, with ribbed bands, puffed
 // knit sleeves, pink buttons and a pink tulip stitched on its front, over a
 // cream blouse with a Peter Pan collar, and a pink pleated satin skirt.
-import { clothFilters, collar, down, knit, onArc, puffShade, puffSleeve, ribs, sheen, sides, skirt } from '../lib/cloth.mjs';
+import { KNIT_CUFF_RIBS, KNIT_SLEEVE, clothFilters, collar, down, knit, puffShade, puffSleeve, ribs, sheen, sides, skirt } from '../lib/cloth.mjs';
 import { C, MIRROR, REF } from '../lib/geometry.mjs';
 import { n, svg } from '../lib/svg.mjs';
 
@@ -37,11 +37,9 @@ const edgeBand = 'M268 284 L272 284 L268 327 L264 327 Z';
 // Her left front (the viewer's right) is buttoned: three buttons down the
 // middle of its band, which runs from x 270 at her chin to 266 at its hem.
 const BUTTONS = [302, 312, 322].map((y) => [2 * C - (270 - ((y - 284) * 4) / 43), y]);
-// The knit sleeves are as large as the cloud sweater's, and as low, to reach
-// over her arms' round ends beside the cardigan; ribbing round each cuff.
-const SLEEVE = { centre: [229, 306], r: 23 };
-const CUFF = { from: 72, to: 206, inner: 17.5, outer: 25.5 };
-const cuffRibs = ribs(onArc(SLEEVE.centre, CUFF.inner, CUFF.from, CUFF.to), onArc(SLEEVE.centre, CUFF.outer, CUFF.from, CUFF.to), 11);
+// The knit sleeves are the cloud sweater's, to reach over her arms' round ends
+// beside the cardigan; ribbing round each cuff.
+const { cuff: CUFF, ...SLEEVE } = KNIT_SLEEVE;
 // The tulip stitched on her right front (the viewer's left).
 const tulip = 'M255.5 303 L257.5 306.5 L260 302.5 L262.5 306.5 L264.5 303 Q265 309.5 260 310.5 Q255 309.5 255.5 303 Z';
 
@@ -81,7 +79,7 @@ export default function draw() {
     <use href="#front" xlink:href="#front" transform="${MIRROR}"/>
     <g id="sleeve">
       ${puffSleeve({ ...SLEEVE, fill: 'url(#mintPuff)', fold: '#8cbfa7', shine: 0, cuff: { ...CUFF, fill: 'url(#mintRib)', edge: '#8cbfa7' } }).join('\n      ')}
-      <path d="${cuffRibs}" fill="none" stroke="#86bba2" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>
+      <path d="${KNIT_CUFF_RIBS}" fill="none" stroke="#86bba2" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>
     </g>
     <use href="#sleeve" xlink:href="#sleeve" transform="${MIRROR}"/>
   </g>

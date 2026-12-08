@@ -73,6 +73,14 @@ export const ribs = (a, b, count) =>
 // end shows beside the bodice; much lower, waiting's mittens float on the skirt.
 export const SHOULDER = { centre: [231, 302], r: 20 };
 
+// The knit sleeve the cloud sweater and the tulip skirt's cardigan share: a
+// puff larger and lower than SHOULDER, so it reaches over her arm's round end
+// beside a knit body, and its cuff, a rimBand round its lower rim where her
+// arm comes out; and the ribs across that cuff.
+export const KNIT_SLEEVE = { centre: [229, 306], r: 23, cuff: { from: 72, to: 206, inner: 17.5, outer: 25.5 } };
+const { centre: knitCentre, cuff: knitCuff } = KNIT_SLEEVE;
+export const KNIT_CUFF_RIBS = ribs(onArc(knitCentre, knitCuff.inner, knitCuff.from, knitCuff.to), onArc(knitCentre, knitCuff.outer, knitCuff.from, knitCuff.to), 11);
+
 // A band round part of a circle's rim, from `from` to `to` degrees, between
 // radii `inner` and `outer`: a ruffle, a lace or ribbed cuff round a sleeve.
 // Its outer edge is `bumps` scallops, each bulging `depth` past `outer`; with
