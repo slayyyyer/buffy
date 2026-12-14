@@ -748,7 +748,12 @@
   // - while she types, any pose a state change brings, which frames draw at
   //   once without the smoother (see frame());
   // - her layers at the other window sizes she was drawn at, which a switch
-  //   between compact, full and the composer brings back at once.
+  //   between compact, full and the composer brings back at once. These are
+  //   kept for her look and those sizes only, in the pose she is in when
+  //   either changes: a pose or state change builds nothing at a size she is
+  //   not drawn at, since in a larger window one such layer holds the main
+  //   thread for longer than a frame. A switch rebuilds, in its first frames,
+  //   the layers of a pose that changed since.
   // Each set is warmed one layer per idle slot when it changes, and touched
   // again every KEEP_FRESH_MS so the cache does not age it out while it is
   // wanted. The candidate is warmed at once. Typing's exits and the other
@@ -762,30 +767,36 @@
 
   const isTyping = (pose) => pose === 'typingLeft' || pose === 'typingRight';
 
+  // Her look at this device pixel ratio: what her layers depend on, besides
+  // the size, her pose and her hobby.
+  function lookInputs(options) {
+    return [options.characterId, JSON.stringify(options.look), JSON.stringify(options.clothing), window.devicePixelRatio || 1].join('|');
+  }
+
   // What a frame's layers depend on: the look, the size, the pose and the hobby.
   function layerInputs(options) {
     return [
-      options.characterId,
-      JSON.stringify(options.look),
-      JSON.stringify(options.clothing),
+      lookInputs(options),
       options.width,
       options.height,
       options.compact,
       options.poseOverride ?? `${options.state}/${options.category}`,
       options.hobby?.id ?? '',
-      window.devicePixelRatio || 1,
     ].join('|');
   }
 
   // Keep the layers of a frame like `options`, with each of `changes` made,
-  // ready. No changes lets the set age out.
-  function keepWarm(name, options, changes, now, { patient = false } = {}) {
-    const key = changes.length ? `${layerInputs(options)}|${JSON.stringify(changes)}` : '';
+  // ready while `inputs` and the changes stay as they are. Touching them again
+  // warms the frames they were warmed for, not this one. No changes lets the
+  // set age out.
+  function keepWarm(name, inputs, options, changes, now, { patient = false } = {}) {
+    const key = changes.length ? `${inputs}|${JSON.stringify(changes)}` : '';
     const kept = keeps.get(name);
-    if (kept && kept.key === key && (!key || now - kept.at < KEEP_FRESH_MS)) return;
+    const same = kept?.key === key;
+    if (same && (!key || now - kept.at < KEEP_FRESH_MS)) return;
     kept?.job.abort();
     const job = new AbortController();
-    const variants = changes.map((change) => ({ ...options, ...change }));
+    const variants = same ? kept.variants : changes.map((change) => ({ ...options, ...change }));
     keeps.set(name, { key, at: now, job, variants });
     warmEach(variants, { signal: job.signal, patient });
   }
@@ -824,8 +835,8 @@
     let poses = [];
     if (typing) poses = TYPING_EXITS;
     else if (candidatePose !== settledPose) poses = [candidatePose];
-    keepWarm('poses', options, poses.map((pose) => ({ poseOverride: pose })), now, { patient: typing });
-    keepWarm('sizes', options, otherSizes(options, now), now, { patient: true });
+    keepWarm('poses', layerInputs(options), options, poses.map((pose) => ({ poseOverride: pose })), now, { patient: typing });
+    keepWarm('sizes', lookInputs(options), options, otherSizes(options, now), now, { patient: true });
   }
 
   // After a long hide, let her bitmaps go but for those the first frames after

@@ -208,7 +208,8 @@ const TOP_ROW = { buffy: 222, knight: 149, 'fox-wizard': 148, mallow: 233 };
  * for, in order; `aging` the calls that pause, resume or trim her bitmaps; and
  * timers of 30 s or more wait in `longTimers` for the test to run them. The
  * canvas reports a top row that depends on the character drawn last, and
- * `frames` counts the frames drawn.
+ * `frames` counts the frames drawn. Frames get the page's clock moved
+ * `clock.ahead` ms forward, so a test can let time pass for them.
  */
 function bootWarmingOverlay({ hold = true } = {}) {
   const seen = { lastDrawn: null, frames: 0 };
@@ -216,8 +217,11 @@ function bootWarmingOverlay({ hold = true } = {}) {
   const events = [];
   const aging = [];
   const longTimers = [];
+  const clock = { ahead: 0 };
   const overlay = bootOverlay({
     prepare: (window) => {
+      const raf = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (callback) => raf((stamp) => callback(stamp + clock.ahead));
       const stub = window.HTMLCanvasElement.prototype.getContext;
       window.HTMLCanvasElement.prototype.getContext = function getContext(...args) {
         const ctx = stub.apply(this, args);
@@ -266,7 +270,7 @@ function bootWarmingOverlay({ hold = true } = {}) {
     const target = seen.frames + count;
     await waitFor(() => seen.frames >= target, `${count} more frames`);
   };
-  return { ...overlay, seen, warms, events, aging, longTimers, afterFrames };
+  return { ...overlay, seen, warms, events, aging, longTimers, afterFrames, clock };
 }
 
 // A state snapshot as the daemon streams it.
@@ -496,6 +500,77 @@ test("after a switch to compact, the full size's layers are kept warm, and a res
     assert.equal(events.filter((event) => event.kind === 'draw').at(-1).options.compact, true, 'while frames draw compact');
     assert.equal(fullWarm().how.patient, true, 'patiently: a switch back may never come');
     assert.notEqual(lookWarm.how.patient, true, 'while the look at the new size is warmed at once');
+  } finally {
+    dom.window.close();
+  }
+});
+
+// The window sizes main gives the modes at scale 1 (window-state.cjs). Full is
+// the test window's own size.
+const MODE_SIZES = { compose: { width: 420, height: 780 }, cards: { width: 420, height: 760 }, compact: { width: 234, height: 300 } };
+
+// Show her in a mode as main does: resize the window, then send the mode.
+function showMode(window, handlers, mode, size = MODE_SIZES[mode]) {
+  Object.defineProperty(window, 'innerWidth', { value: size.width, configurable: true });
+  Object.defineProperty(window, 'innerHeight', { value: size.height, configurable: true });
+  window.dispatchEvent(new window.Event('resize'));
+  handlers.get('mode')({ mode, scale: 1 });
+}
+
+// Long enough at a size for it to count as a mode's size (500 ms).
+const sizeRemembered = () => new Promise((resolve) => setTimeout(resolve, 700));
+
+const sizeOf = ({ width, height, compact }) => `${width}x${height}${compact ? ' compact' : ''}`;
+const warmedSizes = (events) => events.filter((event) => event.kind === 'warm').map((event) => sizeOf(event.options));
+
+test('in full mode, once the composer and the cards have been open, a pose change warms nothing at their sizes', async () => {
+  const { dom, handlers, events } = bootWarmingOverlay({ hold: false });
+  const { window } = dom;
+  try {
+    handlers.get('prefs')(prefsEvent('buffy'));
+    const full = { width: window.innerWidth, height: window.innerHeight };
+    await sizeRemembered();
+    showMode(window, handlers, 'compose');
+    await sizeRemembered();
+    showMode(window, handlers, 'cards');
+    await sizeRemembered();
+    showMode(window, handlers, 'full', full);
+    await sizeRemembered();
+
+    const from = events.length;
+    handlers.get('state')(snapshot({ state: 'error', category: 'error' }, 2));
+    await waitFor(() => drawnPoses(events.slice(from)).filter((pose) => pose === 'flustered').length > 5, 'her flustered pose');
+    const elsewhere = warmedSizes(events.slice(from)).filter((size) => size !== sizeOf(full));
+    assert.deepEqual(elsewhere, [], 'nothing is warmed at the composer or the cards size');
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('while she is compact, a state change warms nothing at her other sizes, which stay warm in the pose she left them in', async () => {
+  const { dom, handlers, events, clock } = bootWarmingOverlay({ hold: false });
+  const { window } = dom;
+  try {
+    handlers.get('prefs')(prefsEvent('buffy'));
+    await sizeRemembered();
+    showMode(window, handlers, 'compose');
+    await sizeRemembered();
+    showMode(window, handlers, 'compact');
+    await sizeRemembered();
+
+    const from = events.length;
+    handlers.get('state')(snapshot({ state: 'done', category: 'completion' }, 2));
+    await waitFor(() => drawnPoses(events.slice(from)).filter((pose) => pose === 'happy').length > 5, 'her happy pose');
+    const elsewhere = warmedSizes(events.slice(from)).filter((size) => size !== sizeOf({ ...MODE_SIZES.compact, compact: true }));
+    assert.deepEqual(elsewhere, [], 'nothing is warmed at the full or the composer size');
+
+    // Over 10 s later her other sizes are touched again, so the cache keeps
+    // them: in the pose she was in when she left them, not the one she shows.
+    const later = events.length;
+    clock.ahead = 10_500;
+    const touched = () => events.slice(later).filter((event) => event.kind === 'warm' && !event.options.compact);
+    await waitFor(() => touched().length > 0, 'her other sizes touched again');
+    assert.deepEqual([...new Set(touched().map((event) => event.options.poseOverride))], ['idle'], 'in the pose she left them in');
   } finally {
     dom.window.close();
   }
