@@ -82,6 +82,13 @@ This table is at 1.75, on the setup above with the re-review's probe, extended. 
 - About 1 switch to compact in 80 draws one frame between sizes (11 of 890 quick switches), at `2a77065` too. Main resizes the window and then sends the mode, so a frame in between draws her full layout in compact's window. It builds 5 layers no mode uses, which takes 14–16 ms at scale 1 and 42 ms at 1.75. One of three case 3 runs on `0ccad50` at scale 1 built 5 layers back to compact (18.2 / 19.3), most likely for this reason. The first table gives a run without one.
 - Eight gaps of 20–38 ms with nothing built turned up in these 15 runs: three at `2a77065`, four at `54818c3` and one at `0ccad50`. Compact's 23.5 ms at `2a77065` is one of them.
 
+The same events with hardware acceleration on, which is how the app runs. Everything above was measured with it off. This check is at her normal size on a 2× screen, made with page zoom, where a layer is 722,000 px against 552,615 at 1.75. It uses the two probes above without their per-frame readback, in an offscreen window at 60 fps, on one laptop (Intel Iris Xe and NVIDIA RTX 3050 Ti). A gap is the time between frame callbacks, and a shown frame is one the window presents.
+
+- Typing's start after 35 s, two runs per version: `0ccad50` still builds 17 layers in idle slots, but no gap is over 18.3 ms (18.5 at `2a77065`). One shown frame in each of its runs came more than 33 ms after the one before, against one in the two runs of `2a77065`.
+- Typing's first start after launch has one gap of 34.5–35.3 ms (39.7–45.4 at `2a77065`).
+- The pose changes and size switches, one run per version: the worst gaps are 18.1–24.1 ms (18.1–53.5 at `2a77065`). The switches after a pose change have 20.4–21.7 ms (19.7–41.4). No event had more than one shown frame over 33 ms after the one before (up to three at `2a77065`), and compact's state changes had none.
+- With acceleration off at that same size, one run per version, typing's start left 16–18 gaps over 20 ms, up to 50.7 ms, against two at `2a77065`. So on a machine without acceleration, her normal size on a 2× screen hitches as 1.75 does on a standard one.
+
 Raw runs (baseline rows use `--no-cache`; the "Old art, cached" rows use the default cache). Baseline was taken on today's art after adding `rendererMemoryMB` to the probe, which is a probe change only.
 
 Baseline, scale 1:
