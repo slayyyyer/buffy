@@ -85,7 +85,7 @@ This table is at 1.75, on the setup above with the re-review's probe, extended. 
 The same events with hardware acceleration on, which is how the app runs. Everything above was measured with it off. This check is at her normal size on a 2× screen, made with page zoom, where a layer is 722,000 px against 552,615 at 1.75. It uses the two probes above without their per-frame readback, in an offscreen window at 60 fps, on one laptop (Intel Iris Xe and NVIDIA RTX 3050 Ti). A gap is the time between frame callbacks, and a shown frame is one the window presents.
 
 - Typing's start after 35 s, two runs per version: `0ccad50` still builds 17 layers in idle slots, but no gap is over 18.3 ms (18.5 at `2a77065`). One shown frame in each of its runs came more than 33 ms after the one before, against one in the two runs of `2a77065`.
-- Typing's first start after launch has one gap of 34.5–35.3 ms (39.7–45.4 at `2a77065`).
+- Typing's first start after launch has one gap of 34.5–35.3 ms, and 2–3 shown frames over 33 ms after the one before. At `2a77065` it has one gap of 39.7–45.4 ms and one such frame.
 - The pose changes and size switches, one run per version: the worst gaps are 18.1–24.1 ms (18.1–53.5 at `2a77065`). The switches after a pose change have 20.4–21.7 ms (19.7–41.4). No event had more than one shown frame over 33 ms after the one before (up to three at `2a77065`), and compact's state changes had none.
 - With acceleration off at that same size, one run per version, typing's start left 16–18 gaps over 20 ms, up to 50.7 ms, against two at `2a77065`. So on a machine without acceleration, her normal size on a 2× screen hitches as 1.75 does on a standard one.
 
