@@ -522,6 +522,7 @@ const sizeRemembered = () => new Promise((resolve) => setTimeout(resolve, 700));
 
 const sizeOf = ({ width, height, compact }) => `${width}x${height}${compact ? ' compact' : ''}`;
 const warmedSizes = (events) => events.filter((event) => event.kind === 'warm').map((event) => sizeOf(event.options));
+const warmedPoses = (events) => events.filter((event) => event.kind === 'warm').map(({ options }) => `${sizeOf(options)} ${options.poseOverride}`);
 
 test('in full mode, once the composer and the cards have been open, a pose change warms nothing at their sizes', async () => {
   const { dom, handlers, events } = bootWarmingOverlay({ hold: false });
@@ -576,8 +577,8 @@ test('while she is compact, a state change warms nothing at her other sizes, whi
   }
 });
 
-test('a switch after a pose change warms nothing at the sizes she is not drawn at, and every size she has been drawn at stays warm', async () => {
-  const { dom, handlers, events, clock, afterFrames } = bootWarmingOverlay({ hold: false });
+test('a switch after a pose change touches the sizes she is not drawn at in the pose they were warmed in, and warms nothing else there', async () => {
+  const { dom, handlers, events, afterFrames } = bootWarmingOverlay({ hold: false });
   const { window } = dom;
   try {
     handlers.get('prefs')(prefsEvent('buffy'));
@@ -593,19 +594,14 @@ test('a switch after a pose change warms nothing at the sizes she is not drawn a
     // The resize warms her look at the new size at once, so count from there.
     showMode(window, handlers, 'full', full);
     const from = events.length;
-    await sizeRemembered();
-    const elsewhere = warmedSizes(events.slice(from)).filter((size) => size !== sizeOf(full));
-    assert.deepEqual(elsewhere, [], 'nothing is warmed at the compact or the composer size');
+    await afterFrames(5);
+    const atOnce = warmedPoses(events.slice(from)).filter((frame) => !frame.startsWith(`${sizeOf(full)} `));
+    assert.deepEqual(atOnce.sort(), ['234x300 compact idle', '420x780 idle'], 'the size she left and the composer size, once each, idle as they were warmed');
 
-    // Over 10 s later each of them is touched again, the compact size she just
-    // left included, so a switch to any of them finds its layers.
-    const later = events.length;
-    clock.ahead = 10_500;
-    const touched = () => new Set(warmedSizes(events.slice(later)));
-    await waitFor(() => touched().has(sizeOf(MODE_SIZES.compose)), 'the composer size touched again');
-    await afterFrames(2);
-    const sizes = [full, MODE_SIZES.compose, { ...MODE_SIZES.compact, compact: true }].map(sizeOf);
-    assert.deepEqual([...touched()].sort(), sizes.sort(), 'every size she has been drawn at is kept');
+    // And so it stays once the new size counts as a mode's.
+    await sizeRemembered();
+    const since = warmedPoses(events.slice(from)).filter((frame) => !frame.startsWith(`${sizeOf(full)} `));
+    assert.deepEqual(since.sort(), atOnce, 'nothing more is warmed at either');
   } finally {
     dom.window.close();
   }

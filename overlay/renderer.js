@@ -757,9 +757,11 @@
   //   pose that changed since.
   // Each set is warmed one layer per idle slot when it changes, and touched
   // again every KEEP_FRESH_MS so the cache does not age it out while it is
-  // wanted. The candidate is warmed at once. Typing's exits and the other
-  // sizes may never be drawn, so they are warmed patiently: only in idle time
-  // the frames leave over.
+  // wanted. A switch touches the sizes at once too, since typing's exits at
+  // the new size can fill the cache, which drops what was used longest ago.
+  // The candidate is warmed at once. Typing's exits and the other sizes may
+  // never be drawn, so they are warmed patiently: only in idle time the
+  // frames leave over.
   const TYPING_EXITS = ['idle', 'happy', 'celebrate', 'flustered', 'tapping', 'reading', 'waiting', 'squish'];
   const KEEP_FRESH_MS = 10_000; // well inside the cache's 30 s
   const SIZE_SETTLES_MS = 500; // drawn this long, a size is a mode's and not a step of a resize
@@ -787,14 +789,15 @@
   }
 
   // Keep the layers of a frame like `options`, with each of `changes` made,
-  // ready while `inputs` and the changes stay as they are. Touching them again
-  // warms the frames they were warmed for, not this one. No changes lets the
-  // set age out.
-  function keepWarm(name, inputs, options, changes, now, { patient = false } = {}) {
+  // ready while `inputs` and the changes stay as they are. They are touched
+  // again once the last touch is from before `since` or KEEP_FRESH_MS old,
+  // which warms the frames they were warmed for, not this one. No changes lets
+  // the set age out.
+  function keepWarm(name, inputs, options, changes, now, { patient = false, since = -Infinity } = {}) {
     const key = changes.length ? `${inputs}|${JSON.stringify(changes)}` : '';
     const kept = keeps.get(name);
     const same = kept?.key === key;
-    if (same && (!key || now - kept.at < KEEP_FRESH_MS)) return;
+    if (same && (!key || (kept.at >= since && now - kept.at < KEEP_FRESH_MS))) return;
     kept?.job.abort();
     const job = new AbortController();
     const variants = same ? kept.variants : changes.map((change) => ({ ...options, ...change }));
@@ -839,7 +842,8 @@
     if (typing) poses = TYPING_EXITS;
     else if (candidatePose !== settledPose) poses = [candidatePose];
     keepWarm('poses', layerInputs(options), options, poses.map((pose) => ({ poseOverride: pose })), now, { patient: typing });
-    keepWarm('sizes', lookInputs(options), options, rememberedSizes(options, now), now, { patient: true });
+    const sizes = rememberedSizes(options, now);
+    keepWarm('sizes', lookInputs(options), options, sizes, now, { patient: true, since: state.sizeSince });
   }
 
   // After a long hide, let her bitmaps go but for those the first frames after
