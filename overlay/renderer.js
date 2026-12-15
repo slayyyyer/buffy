@@ -109,7 +109,7 @@
       ? globalThis.BuffyPoses.createPoseSmoother()
       : { push: (pose) => pose, reset: () => null, current: () => null },
     lastFrame: null, // the draw options of the last frame
-    sizes: new Map(), // the window sizes she was drawn at for a while (see otherSizes())
+    sizes: new Map(), // the window sizes she was drawn at for a while (see rememberedSizes())
     sizesFor: '',
     sizeKey: '',
     sizeSince: 0,
@@ -749,11 +749,12 @@
   //   once without the smoother (see frame());
   // - her layers at the other window sizes she was drawn at, which a switch
   //   between compact, full and the composer brings back at once. These are
-  //   kept for her look and those sizes only, in the pose she is in when
-  //   either changes: a pose or state change builds nothing at a size she is
-  //   not drawn at, since in a larger window one such layer holds the main
-  //   thread for longer than a frame. A switch rebuilds, in its first frames,
-  //   the layers of a pose that changed since.
+  //   kept for her look and the sizes she was drawn at only, in the pose she
+  //   is in when either changes. So neither a pose or state change nor a
+  //   switch between those sizes builds anything at a size she is not drawn
+  //   at: in a larger window, one such layer holds the main thread for longer
+  //   than a frame. A switch rebuilds, in its first frames, the layers of a
+  //   pose that changed since.
   // Each set is warmed one layer per idle slot when it changes, and touched
   // again every KEEP_FRESH_MS so the cache does not age it out while it is
   // wanted. The candidate is warmed at once. Typing's exits and the other
@@ -812,8 +813,10 @@
     }
   }
 
-  // The sizes she was drawn at for a while at this scale, but this frame's.
-  function otherSizes(options, now) {
+  // The sizes she was drawn at for a while at this scale, once there are two.
+  // This frame's is among them, so a switch leaves the list as it is, and the
+  // size she leaves stays on it.
+  function rememberedSizes(options, now) {
     const scaleKey = `${state.scale}|${window.devicePixelRatio || 1}`;
     if (state.sizesFor !== scaleKey) {
       state.sizesFor = scaleKey;
@@ -827,7 +830,7 @@
       const { width, height, baseY, compact } = options;
       state.sizes.set(key, { width, height, baseY, compact });
     }
-    return [...state.sizes].filter(([other]) => other !== key).map(([, size]) => size);
+    return state.sizes.size > 1 ? [...state.sizes.values()] : [];
   }
 
   function keepReady(options, candidatePose, settledPose, now) {
@@ -836,7 +839,7 @@
     if (typing) poses = TYPING_EXITS;
     else if (candidatePose !== settledPose) poses = [candidatePose];
     keepWarm('poses', layerInputs(options), options, poses.map((pose) => ({ poseOverride: pose })), now, { patient: typing });
-    keepWarm('sizes', lookInputs(options), options, otherSizes(options, now), now, { patient: true });
+    keepWarm('sizes', lookInputs(options), options, rememberedSizes(options, now), now, { patient: true });
   }
 
   // After a long hide, let her bitmaps go but for those the first frames after
