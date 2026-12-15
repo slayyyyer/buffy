@@ -40,7 +40,7 @@ After the final review's fixes: "After the final review's fixes, cached" is insi
 - Scale 1: medianMs 3 ≤ 10.34, p95Ms 3.5 ≤ 11, CPU per frame 0.035 ≤ 0.0817, and cpuPercent 2.1 ≤ 4.92 (all three runs hold 60 fps, so raw CPU counts).
 - Scale 1.75: medianMs 7.7 ≤ 28.71, p95Ms 8.6 ≤ 30.14, CPU per frame 0.0678 ≤ 0.1978. Raw cpuPercent doesn't count, since the baseline holds only 37.7 fps.
 
-Transitions (the final review's I3). The probe covers what the steady probe doesn't: an offscreen Electron window on the software path (60 fps, device scale factor 1, her hobbies, extra gestures and sleep off) loads the real overlay page with its own preload, and is driven over IPC as main.cjs drives it. It sends preferences and state snapshots (so poses go through the real pose smoother), the visibility event, and mode changes that resize the window and then send `mode` (applyMode). It times every frame the renderer asks for, with a 1-px readback, and waits 35 s before each case, so the layers the case needs have aged out. Each cell is the worst frame / the worst gap between frames, in ms, from the event until she settles, at FIX_BASE (`2a77065`) and after the fixes.
+Transitions (the final review's I3). The probe covers what the steady probe doesn't: an offscreen Electron window on the software path (60 fps, device scale factor 1, her hobbies, extra gestures and sleep off) loads the real overlay page with its own preload, and is driven over IPC as main.cjs drives it. It sends preferences and state snapshots (so poses go through the real pose smoother), the visibility event, and mode changes that resize the window and then send `mode` (applyMode). It times every frame the renderer asks for, with a 1-px readback, and waits 35 s before each case, so the layers the case needs have aged out. Each cell is the worst frame / the worst gap between frames, in ms, from the event until she settles, at FIX_BASE (`2a77065`) and after the fixes. Case 3's "after" cells were measured again after R62 (below), on `0ccad50`.
 
 | Event | Scale 1, FIX_BASE | Scale 1, after | Scale 1.75, FIX_BASE | Scale 1.75, after |
 |---|---|---|---|---|
@@ -48,14 +48,39 @@ Transitions (the final review's I3). The probe covers what the steady probe does
 | Case 1: typing starts after 35 s | 15 / 18.5 | 4.4 / 18.2 | 41.4 / 41.8 | 10.1 / 42.8 |
 | Case 1: typing ends after 35 s of typing | 13.4 / 18.2 | 4.1 / 18.2 | 35.8 / 36.8 | 10.9 / 18.3 |
 | Case 2: shown after 35 s hidden (she waves hello) | 28.5 / 29.1 | 4.8 / 18.1 | 100.6 / 101.5 | 12.8 / 18.4 |
-| Case 3: back to full after 35 s compact | 28.6 / 30.3 | 4 / 18.1 | 101.1 / 103.5 | 10.6 / 18.2 |
-| Case 3: back to compact after 35 s full | 16.6 / 18.4 | 1.4 / 18.4 | 40.6 / 42.3 | 3.7 / 18.1 |
+| Case 3: back to full after 35 s compact | 28.6 / 30.3 | 4.7 / 18.8 | 101.1 / 103.5 | 11.2 / 18.1 |
+| Case 3: back to compact after 35 s full | 16.6 / 18.4 | 1.6 / 17.9 | 40.6 / 42.3 | 3.7 / 18.9 |
 | First switch to compact, a size not drawn before | 16.3 / 18.3 | 17.4 / 19 | 40.1 / 149.9 | 42.8 / 44.2 |
 | Startup, its first 2.5 s | 46.8 / 73.3 | 44.9 / 47.5 | 107.2 / 111.3 | 108 / 112.1 |
 
-- After the fixes, frames draw only cached layers in every case but the last two, a new size and startup, which may still rebuild.
+- After the fixes, frames draw only cached layers in every case but the last two, a new size and startup, which may still rebuild. So may a switch to another size once her pose has changed (R62, below).
 - At scale 1, every worst gap after the fixes but startup's is 19 ms or less, about one frame's interval: no frame is missed.
 - At 1.75, a layer built in an idle slot still holds the main thread for 21.6–33.5 ms, because its SVG is rastered when the task that draws it ends. The next frame waits that long. Two more runs at 1.75 gave case 1's worst gap as 29.2 and 29.4 ms, and typing's start as 40.3 and 41.6. Each of those gaps holds exactly one layer built in an idle slot. Case 1's gap starts 11–16 ms after the event, over 200 ms before the smoother shows the pose at 250 ms, and typing's starts 350–368 ms after it, while she types. Neither gap is a frame building a layer: in those runs no frame in either case took more than 11.1 ms.
+
+R62, a fix after the re-review. The first fix wave kept her layers at the other window sizes ready in her current pose. So at 1.75 every pose or state change also built layers at sizes she wasn't drawn at, and dropped frames. Those layers now follow only her look and the list of sizes she has been drawn at. They are warmed in the pose she is in when either changes, then touched every 10 s and at every switch. A pose or state change, or a switch between those sizes, builds nothing at a size she isn't drawn at. In return, a switch made in another pose builds that pose's layers in its first frames. The user accepted that hitch.
+
+This table is at 1.75, on the setup above with the re-review's probe, extended. The composer, full and compact were each drawn for 1.5 s first. `54818c3` is the first fix wave and `0ccad50` is R62. Each cell is the layers built in a frame + in an idle slot, then the worst frame / the worst gap in ms, lowest to highest over the row's runs and events. There are two runs behind each cell, or five for `54818c3` where she isn't typing.
+
+| Event, at 1.75 | `2a77065` | `54818c3` | `0ccad50` |
+|---|---|---|---|
+| Full: a pose change (done, error, reading) | 2 + 0; 45.1–56.6 / 45.5–56.9 | 0 + 4; 10.2–12.8 / 32.5–58.5 | 0 + 2; 10.2–12.5 / 30.1–39.5 |
+| Compact: a state change (needs you, celebration, quiet work) | 0 + 0; 3.9–5.5 / 18.1–23.5 | 0 + 4; 4–6.3 / 23.2–38.1 | 0 + 0; 4.2–5.9 / 18–18.5 |
+| Compact to full after 35 s, pose unchanged | 5 + 0; 104.2–105.2 / 106.2–107.2 | 0 + 0; 10.9–13.3 / 18.2–18.7 | 0 + 0; 12.6 / 18.4–19.4 |
+| Full to compact after 35 s, pose unchanged | 5 + 0; 38.8–40.9 / 40.6–42.6 | 0 + 0; 3.7–8.3 / 17.9–18.8 | 0 + 0; 4.1 / 18.5–18.7 |
+| Compact to full, 1 s after a pose change (happy) | 2 + 0; 49.6–50.4 / 51.6–52.7 | 0 + 0; 10.1–12.3 / 18.1–19.8 | 2 + 0; 46.9–48.8 / 49.3–53.5 |
+| Compact to full, 35 s after a pose change (tapping) | 6 + 0; 124.8–127.2 / 128.2–130.6 | 0 + 0; 13.9–15.3 / 18.4–19.6 | 2 + 0; 36.8–38.2 / 40.2–40.7 |
+| Full to the composer, 1 s after a pose change (flustered) | 6 + 0; 171.1–171.2 / 173.8–174.2 | 0 + 0; 12.3–12.9 / 18.3–20.1 | 2 + 0; 65.2–65.9 / 67.5–68.4 |
+| Compact to full, 1 s after she starts typing | 4 + 0; 39.6–41 / 42.1–43.6 | 0 + 13; 10.4–10.5 / 38.2–38.4 | 2–3 + 14–15; 39.6–40.2 / 42.1–42.5 |
+| Compact to full, after 35 s of typing | 8 + 0; 121.4–122.4 / 125.2–128.4 | 0 + 14; 10.3–10.6 / 37.6–40.8 | 2 + 15; 37.8–39.5 / 40.9–42.9 |
+| Full to the composer while she types | 4 + 0; 45.8–45.9 / 48.4–48.9 | 0 + 13; 13.5–14.6 / 46.4–48.2 | 4 + 13; 43.5–45.1 / 47.5–48.4 |
+
+- The switch cost at 1.75 is one late frame: a gap of 49.3–53.5 ms to full a second after a pose change, 40.2–40.7 ms to full 35 s after one, and 67.5–68.4 ms to the composer. The same switches cost 51.6–52.7, 128.2–130.6 and 173.8–174.2 ms at `2a77065`. At scale 1 only the switch to the composer is late, with a gap of 24.5 ms against 61.
+- The pose those layers were warmed in can be an old one, so this cost comes at any switch made in another pose, not only right after a pose change. A switch in the same pose costs nothing. Neither does a switch to compact, where she has the same layers in every pose.
+- While she types, a switch at 1.75 also warms typing's exits at the new size, which the first fix wave added and R62 keeps. That leaves 11–12 more gaps of 20–48 ms, the last ending 0.6–0.9 s after the switch. `54818c3` had 10–11 of them, ending after 0.4–0.8 s, and `2a77065` had two gaps in all.
+- Typing's start in full at 1.75 leaves 14–16 gaps of 20–39 ms over its first 0.7–0.8 s, against two of 33–41 ms at `2a77065`. The first table gives only the worst one.
+- A pose change in full at 1.75 leaves two idle-slot gaps of 24–40 ms in its first 0.1 s, before the pose shows. `54818c3` left four, up to 58.5 ms, over almost 0.4 s.
+- About 1 switch to compact in 80 draws one frame between sizes (11 of 890 quick switches), at `2a77065` too. Main resizes the window and then sends the mode, so a frame in between draws her full layout in compact's window. It builds 5 layers no mode uses, which takes 14–16 ms at scale 1 and 42 ms at 1.75. One of three case 3 runs on `0ccad50` at scale 1 built 5 layers back to compact (18.2 / 19.3), most likely for this reason. The first table gives a run without one.
+- Eight gaps of 20–38 ms with nothing built turned up in these 15 runs: three at `2a77065`, four at `54818c3` and one at `0ccad50`. Compact's 23.5 ms at `2a77065` is one of them.
 
 Raw runs (baseline rows use `--no-cache`; the "Old art, cached" rows use the default cache). Baseline was taken on today's art after adding `rendererMemoryMB` to the probe, which is a probe change only.
 
