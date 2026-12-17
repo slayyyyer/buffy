@@ -46,7 +46,11 @@ test('the outfits sheet can dress every outfit over one pose', () => {
   assert.throws(() => sheetCells('outfits', { manifest, pose: 'cartwheel' }), /cartwheel/);
 });
 
-test('the sheet runner stops with a message when --pose has no pose after it', async () => {
+test('the sheet runner stops with a message when --pose has no pose after it', async (t) => {
+  if (process.platform === 'linux' && !process.env.DISPLAY) {
+    return t.skip('Electron needs a display to run the sheet runner.');
+  }
+
   // A trailing --pose was once ignored, and the idle sheet drawn over outfits.png.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-sheet-'));
   try {
