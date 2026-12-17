@@ -3,6 +3,34 @@
 Release notes for every Buffy version, newest first. The current feature list,
 install steps, adapter setup and configuration live in [README.md](README.md).
 
+## 4.0.0
+
+- **Buffy is a plush felt robot now.** She is redrawn from scratch as a soft
+  toy: a fuzzy pink felt head, pink headphones, a pixel-art face on a dark plum
+  screen, mitten arms, and stepped boots, where 3.4.0 drew her in flat shapes.
+  All 14 poses and all 19 outfits are redrawn the same way, so no look mixes the
+  two styles, and the app icon, README art, and site screenshots follow her.
+- **She has a tiara.** It is gold with pink heart gems, and a new install starts
+  with it over a blue satin princess dress. An update keeps the look you already
+  saved; the built-in **Tiara** look in **Settings → Companion & wardrobe** puts
+  the new one on.
+- **Her bows, other hats, glasses, and wands are put away.** They were drawn for
+  the old flat head and are not redrawn in felt, so Buffy stops offering them. A
+  saved look that uses them is not rewritten; she just wears it without them.
+  Pip and Mallow keep theirs.
+- **Her outfits keep their own colours under every theme.** Each theme used to
+  tint whatever she wore, so the cranberry dress was only cranberry on Plum. Now
+  only the blue princess dress changes colour with the theme.
+- **Compact mode shows her arms.** The shorter frame used to leave them out.
+- **She takes less work to draw.** Her layers were drawn again from their SVG
+  files on every frame; each one is now drawn once and reused. On the same
+  laptop without graphics acceleration, a frame at Medium takes 3 ms instead of
+  9, and at Huge she runs at 60 frames a second instead of 38.
+- **Daily rotation may start over once.** The built-in Primrose, Quiet morning,
+  and Night garden looks no longer include the pieces that are put away. If she
+  is wearing one of those when you update, rotation goes back to the first look
+  once and carries on from there.
+
 ## 3.4.0
 
 - **Buffy is drawn from scratch as a plush pink cloud robot.** The cream cloud

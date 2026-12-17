@@ -6,7 +6,7 @@ keeps her own little life, and can carry a prompt into Claude without sending
 it for you.
 
 <p align="center">
-  <img src="docs/shots/buffy.png" width="260" alt="Buffy, a fluffy pink cloud robot in a bright princess dress">
+  <img src="docs/shots/buffy.png" width="260" alt="Buffy, a plush pink felt cloud robot with a dark screen face, pink headphones, a gold heart tiara, and a blue satin princess dress">
 </p>
 
 <p align="center">
@@ -31,7 +31,7 @@ Freebuff watcher is inferred and labeled as such.
 
 ## Status
 
-Buffy is at **v3.4.0**. The 2.0 line rebuilt the companion around an
+Buffy is at **v4.0.0**. The 2.0 line rebuilt the companion around an
 asset-driven character system and a request-aware session model; 2.1 added a
 real size control and kept compact mode inside its window; 2.2 added reactions,
 project jumps, sound choices, and per-display corners. 3.0 made the interaction
@@ -63,7 +63,7 @@ session from looking like live work:
 - [x] pose hysteresis so a tool boundary cannot strobe the art
 - [x] readiness reported per adapter in `/health`, `/state`, and `buffy status`
 
-Every release from 2.0.1 through 3.4.0 is written up in
+Every release from 2.0.1 through 4.0.0 is written up in
 [CHANGELOG.md](CHANGELOG.md).
 
 ## Requirements
@@ -100,12 +100,12 @@ Settings → Privacy & Security → Open Anyway**.
 
 ### Direct installers
 
-Buffy **3.4.0** ships for Windows, macOS, and Linux:
+Buffy **4.0.0** ships for Windows, macOS, and Linux:
 
-- **Windows 10/11 (x64):** [installer](https://github.com/slayyyyer/buffy/releases/download/v3.4.0/Buffy-3.4.0-win-x64.exe) · [SHA-256](https://github.com/slayyyyer/buffy/releases/download/v3.4.0/Buffy-3.4.0-win-x64.exe.sha256)
-- **macOS Apple silicon:** [dmg](https://github.com/slayyyyer/buffy/releases/download/v3.4.0/Buffy-3.4.0-mac-arm64.dmg) · [SHA-256](https://github.com/slayyyyer/buffy/releases/download/v3.4.0/Buffy-3.4.0-mac-arm64.dmg.sha256)
-- **macOS Intel:** [dmg](https://github.com/slayyyyer/buffy/releases/download/v3.4.0/Buffy-3.4.0-mac-x64.dmg) · [SHA-256](https://github.com/slayyyyer/buffy/releases/download/v3.4.0/Buffy-3.4.0-mac-x64.dmg.sha256)
-- **Linux x64:** [AppImage](https://github.com/slayyyyer/buffy/releases/download/v3.4.0/Buffy-3.4.0-linux-x86_64.AppImage) · [SHA-256](https://github.com/slayyyyer/buffy/releases/download/v3.4.0/Buffy-3.4.0-linux-x86_64.AppImage.sha256)
+- **Windows 10/11 (x64):** [installer](https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-win-x64.exe) · [SHA-256](https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-win-x64.exe.sha256)
+- **macOS Apple silicon:** [dmg](https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-mac-arm64.dmg) · [SHA-256](https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-mac-arm64.dmg.sha256)
+- **macOS Intel:** [dmg](https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-mac-x64.dmg) · [SHA-256](https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-mac-x64.dmg.sha256)
+- **Linux x64:** [AppImage](https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-linux-x86_64.AppImage) · [SHA-256](https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-linux-x86_64.AppImage.sha256)
 
 The packaged app includes Buffy, the local daemon, and stable hook and CLI
 launchers, so Claude Code does **not** need a Node checkout. Open **Settings →
@@ -133,7 +133,7 @@ Claude connection, and where state lives. Reopen it from the tray or with
 `buffy overlay --onboarding`.
 
 <p align="center">
-  <img src="docs/shots/overlay.png" width="360" alt="Buffy's overlay showing a heart-eyed hello in starry pajamas with a That tickles! bubble and the toolbar">
+  <img src="docs/shots/overlay.png" width="360" alt="Buffy's overlay showing her in her blue princess dress and gold tiara, with the Buffy Idle pill and the toolbar">
 </p>
 
 ## Compose for Claude
@@ -161,7 +161,7 @@ Buffy's composer is a draft tray, not a send button with a text field.
   in-flight handoff.
 
 <p align="center">
-  <img src="docs/shots/compose.png" width="360" alt="Buffy's composer with a draft prompt, a Hi pill, and the Open in Claude button">
+  <img src="docs/shots/compose.png" width="360" alt="Buffy's composer open over her gold tiara, with an empty prompt, the Idle pill, and the Open in Claude button">
 </p>
 
 ## Characters, wardrobe, and poses
@@ -219,7 +219,7 @@ Clothing selections are stored per character. Unavailable art is disabled in
 the choice list rather than silently deleting a saved selection.
 
 <p align="center">
-  <img src="docs/shots/settings.png" width="760" alt="Buffy settings showing the 22-companion roster with Fairy selected, the Size control set to Medium, the live character preview, and the wardrobe chips">
+  <img src="docs/shots/settings.png" width="760" alt="Buffy settings showing the 22-companion roster with Buffy selected, the live preview of her in the blue princess dress, and the look chips">
 </p>
 
 ### Daily rotation
@@ -645,6 +645,10 @@ npm run dist:win
 npm run dist:mac
 npm run dist:linux
 ```
+
+[RELEASING.md](RELEASING.md) has the release path end to end: the version bump,
+the changelog entry, every README and site link, the tests, the tag and push, and
+the cask bump from the published checksums.
 
 ## Verification
 
